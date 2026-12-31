@@ -2,7 +2,7 @@ import {useText} from './uiText.js'
 import {modelCredits} from './modelCredits.js'
 import {commonText} from './commonText.js'
 import React,{useState,useEffect,useRef} from 'react'
-import {MessageSquare,ArrowRight,X,Check,CarFront,Github,UserRound,ArrowUpRight,Box,ChevronDown} from 'lucide-react'
+import {Play,MessageSquare,ArrowRight,X,Check,CarFront,Github,UserRound,ArrowUpRight,Box,ChevronDown} from 'lucide-react'
 import {presets,graphicsSettings,saveGraphics} from './renderQuality.js'
 import {languages,langCode} from './languageOptions.js'
 import {persist} from './storage.js'
@@ -47,13 +47,16 @@ export function Welcome({close,startup=false}){
   const t=useText(commonText)
   return <Sheet title={t('AutoSchema3D Beta')} close={close}>
     <div className="betaNotice">
-      <div className="welcomeCar"/>
+
       <strong>{t('BETA')}</strong>
-      <h2>{t('Welcome to')}<br/>AutoSchema3D</h2>
+      <h2>{t('Welcome to')}<br/>AutoSchema3D</h2><p className="welcomeTagline">Interactive 3D Automotive Engineering Showroom</p><div className="welcomeCar"><img src="./showroom/hero/modelx.webp" alt="Tesla Model X Plaid cutaway"/></div><div className="welcomeFeatures"><span><CarFront size={20}/><b>3D Cutaway Views</b></span><span><Box size={20}/><b>Interactive Engineering</b></span><span><Play size={20}/><b>Guided Animations</b></span></div>
+      <button className="primary apply" onClick={close}>{startup?<>{t('Explore showroom')} <ArrowRight size={18} aria-hidden="true"/></>:t('Close')}</button>
+      <footer className="welcomeLegal">
       <p>{t('AutoSchema3D is an experiment in agentic software development.')}</p>
       <p>{t('Vehicle models and animations are continuously being refined. Some details may differ from real-world specifications.')}</p>
       <small>{t('For repairs, follow the manufacturer’s service manual.')}</small>
-      <button className="primary apply" onClick={close}>{startup?<>{t('Explore showroom')} <ArrowRight size={18} aria-hidden="true"/></>:t('Close')}</button>
+      <small>{t('Vehicle names, logos, trademarks and designs belong to their respective owners. AutoSchema3D is independent and is not affiliated with, sponsored by or endorsed by any vehicle manufacturer. Third-party assets remain subject to their respective licenses.')}</small>
+      </footer>
     </div>
   </Sheet>
 }

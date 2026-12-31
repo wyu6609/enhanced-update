@@ -511,3 +511,22 @@ dialog:has(.betaNotice){width:min(460px,92vw);max-height:94dvh;background:white;
  .player[data-collapsed=true] .chapter{height:auto;min-height:28px}
 }
 .focus .chapterCollapse{display:none}
+
+/* White editorial welcome sheet with existing Model X cutaway asset. */
+dialog:has(.betaNotice) .sheet{background:#fff;width:min(540px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overflow:auto;border-radius:22px}
+.betaNotice .welcomeCar{background:linear-gradient(#c6d4ea33 1px,transparent 1px),linear-gradient(90deg,#c6d4ea33 1px,transparent 1px),url('../public/showroom/hero/modelx.webp') center/contain no-repeat;background-size:22px 22px,22px 22px,contain;aspect-ratio:16/9;width:100%;margin:12px 0;border:1px solid #e1e7ef;border-radius:10px}
+.betaNotice .welcomeTagline{font-size:14px;color:var(--muted);margin:8px 0}
+.welcomeFeatures{display:grid;gap:9px;text-align:left;margin:14px 0}.welcomeFeatures span{display:flex;align-items:center;gap:12px;font-size:14px}.welcomeFeatures svg{color:var(--muted);flex:none}
+.betaNotice small{display:block;font-size:10px;line-height:1.4;color:var(--muted);text-align:left;margin:7px 0}
+@media(max-width:500px){.betaNotice .welcomeCar{aspect-ratio:16/9}.betaNotice .welcomeFeatures{gap:6px;margin:8px 0}.betaNotice .welcomeFeatures span{font-size:12px}.betaNotice h2{font-size:26px}}
+/* Welcome: independent blueprint layer, compact primary content, muted legal footer. */
+dialog:has(.betaNotice){width:min(540px,calc(100vw - 28px));max-height:calc(100dvh - 28px)}
+dialog:has(.betaNotice) .sheet{width:100%;box-sizing:border-box;max-height:calc(100dvh - 30px);overflow-y:auto}
+.betaNotice .welcomeCar{position:relative;isolation:isolate;background:none;border:0;overflow:hidden;height:clamp(100px,23dvh,240px);aspect-ratio:auto}
+.betaNotice .welcomeCar::before{content:"";position:absolute;inset:0;z-index:0;background-image:linear-gradient(#526d94 1px,transparent 1px),linear-gradient(90deg,#526d94 1px,transparent 1px);background-size:22px 22px;opacity:.12;mask-image:radial-gradient(ellipse,black 35%,transparent 85%)}
+.betaNotice .welcomeCar img{position:relative;z-index:1;width:100%;height:100%;object-fit:contain;display:block}
+.betaNotice .welcomeFeatures{padding:8px 0;gap:12px;margin:6px 0 12px}
+.betaNotice .welcomeLegal{border-top:1px solid #f3f4f6;margin-top:16px;padding-top:10px;text-align:left}
+.betaNotice .welcomeLegal :is(p,small){display:block;font-size:11px;color:#6b7280;font-weight:400;line-height:1.4;margin:0 0 7px}
+@media(max-width:500px){.sheet:has(.betaNotice){padding:16px}.betaNotice h2{font-size:24px;margin:6px 0}.betaNotice .welcomeTagline{font-size:12px;margin:6px 0}.betaNotice .welcomeCar{height:clamp(90px,21dvh,180px);margin:8px 0}.betaNotice .welcomeFeatures{gap:10px;padding:5px 0;margin:5px 0 9px}.betaNotice .primary{min-height:46px}}
+@media(max-height:600px){.betaNotice .welcomeCar{height:90px}.betaNotice .welcomeFeatures{gap:6px;padding:0}.betaNotice h2{font-size:22px}}
