@@ -1,3 +1,4 @@
+import {setBatchCulling} from './batchCulling.js'
 import {explodedPitch} from './explodedPitch.js'
 import {refinePaint} from './model/panelNormals.js'
 import {Casting} from './cars/castings.js'
@@ -632,7 +633,7 @@ export async function loadCar({renderer,scene,camera,profile,shadow,environment,
   // batches keep their existing buffers and switch visibility per instance.
   const buried=low?batches.filter(m=>m.userData.keys.every(key=>
     parts.get(key).enclosed||key.startsWith('shell_'))):[]
-  let skipEnclosed=false
+  let skipEnclosed=false,lastCulling
   const skin=glassMaterial(.86,1,glassFade), tires=glassMaterial(.92,.56,glassFade), hardware=glassMaterial(.7,.55,glassFade)
   const contextBatches=batches.map(m=>contextBatch(m,parts,
     m.userData.landmark==='body'?skin:m.userData.landmark==='wheels'?tires:hardware,veil,inspection))
@@ -658,6 +659,13 @@ export async function loadCar({renderer,scene,camera,profile,shadow,environment,
     const [azimuth,elevation,fx,fy,fz,span,weight]=film ? juniperCamera(time) : []
     const painted=film && (state.painted??paintedShot(state.transparency,pose.exterior && juniperReveal(time)===0))
     const mode=painted?'all':(cue===time?pose.mode:shot(cue).mode)
+    // The fitted overview contains every visible assembly. Reuse its batch
+    // draw list while orbiting; restore per-instance culling for close views.
+    const culling=!!(film||mode!=='all'||selected||state.context||state.vision||state.compute||orbit.zoom>1)
+    if(culling!==lastCulling){
+      for(const mesh of batches)setBatchCulling(mesh,culling)
+      lastCulling=culling
+    }
     const installed=film && !painted
     const inspecting=!film && state.context && (mode!=='all' || !!selected)
     const amount=film ? 0 : pose.amount

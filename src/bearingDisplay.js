@@ -1,7 +1,7 @@
 // Keep unchanged controls out of the style/layout work for a moving camera.
 export function updateBearingDisplay(current,compass,views,angle,rotating){
   if(!current)return
-  const text=angle+'°',spin=String(rotating)
+  const text=angle+'\u00b0',spin=String(rotating)
   if(current.textContent===text&&current.dataset.spin===spin)return
   if(current.dataset.spin!==spin)current.dataset.spin=spin
   if(current.textContent!==text){
