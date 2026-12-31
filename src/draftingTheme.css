@@ -1,9 +1,9 @@
-main{--ink:#10254a;--muted:#546882;--paper:#fbfcff;--fill:#eff4fc;--line:#c6d4ea;--red:#1555e7;--tint:#e7efff;--floating:#fbfcfff5;color:var(--ink);background:var(--paper)}
-.brand,.showroom .brand{color:#1555e7}.brand{font-weight:780}.brand b{font-weight:780}
-button:focus-visible,input:focus-visible,a:focus-visible{outline-color:#1555e7!important}
+main{--ink:#10254a;--muted:#546882;--paper:#fbfcff;--fill:#eff4fc;--line:#c6d4ea;--red:#e40920;--tint:#fff1f3;--floating:#fbfcfff5;color:var(--ink);background:var(--paper)}
+.brand,.showroom .brand{color:#e40920}.brand{font-weight:780}.brand b{font-weight:780}
+button:focus-visible,input:focus-visible,a:focus-visible{outline-color:#e40920!important}
 .draftNav{display:flex;align-items:center;justify-content:center;gap:27px;height:100%;font-size:14px;font-weight:640;color:#546882}
 .draftNav a{display:flex;align-items:center;gap:10px;height:100%;padding:4px 7px 0;border-bottom:3px solid transparent;white-space:nowrap;text-decoration:none;color:inherit}
-.draftNav a[aria-current=page]{border-color:#1555e7;color:#1555e7}
+.draftNav a[aria-current=page]{border-color:#e40920;color:#e40920}
 .draftNav small{font:11px Consolas,monospace}.draftNav i{width:48px;border-top:1px solid #c6d4ea}
 .tools .icon{background:transparent}.tools{gap:16px}
 @media(max-width:900px){.draftNav{gap:10px}.draftNav small,.draftNav i{display:none}}

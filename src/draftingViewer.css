@@ -1,6 +1,6 @@
 /* Drafting Room: the live canvas and controls share a responsive technical sheet. */
 html:has(.draftingViewer.studio360),body:has(.draftingViewer.studio360),#root:has(.draftingViewer.studio360){height:auto;min-height:100%;overflow:auto}
-main.draftingViewer{--ink:#10254a;--muted:#526d94;--paper:#fbfcff;--red:#1555e7;--line:#c6d4ea;--edge:#c6d4ea;--soft:#eef3fb;--tint:#e8efff;--pad:4.2vw}
+main.draftingViewer{--ink:#10254a;--muted:#526d94;--paper:#fbfcff;--red:#e40920;--line:#c6d4ea;--edge:#c6d4ea;--soft:#eef3fb;--tint:#fff1f3;--pad:4.2vw}
 main.draftingViewer.studio360{height:auto;min-height:100dvh;background:var(--paper)}
 .draftingViewer>header{height:78px;flex:none;border-bottom:1px solid var(--line);padding:0 var(--pad);background:white}
 .draftViewerNav{display:flex;align-self:stretch;align-items:stretch;gap:28px;margin:auto;white-space:nowrap}
@@ -53,7 +53,7 @@ main.draftingViewer.studio360{height:auto;min-height:100dvh;background:var(--pap
 .draftPartsList button img{width:48px;height:36px;object-fit:contain;mix-blend-mode:multiply;flex:none}
 .draftPartsList button span{flex:1}
 .draftPartsList button small{font:11px ui-monospace,monospace;color:var(--muted)}
-.draftPartsList button[aria-pressed=true]{background:#e8efff;color:var(--red);border-radius:5px;border-color:transparent}
+.draftPartsList button[aria-pressed=true]{background:#fff1f3;color:var(--red);border-radius:5px;border-color:transparent}
 .draftXray{display:flex;justify-content:space-between;padding:14px 22px;font-size:13px;flex:none;min-height:54px;border-top:1px solid var(--line)}
 .draftXray i{width:37px;height:21px;border-radius:21px;background:#bdcbe0;position:relative}
 .draftXray i:after{content:"";position:absolute;left:3px;top:3px;width:15px;height:15px;border-radius:50%;background:white;transition:transform .15s}
@@ -66,7 +66,7 @@ main.draftingViewer.studio360{height:auto;min-height:100dvh;background:var(--pap
 .draftRotation[aria-pressed=true] i{background:var(--red)}
 .draftBearing{display:none}
 .draftSpread{display:flex;align-items:center;justify-content:flex-end;gap:22px;margin-left:auto;min-width:0;width:min(520px,50%)}
-.draftSpread .primary{height:50px;min-width:145px;border-radius:6px;gap:10px;font-size:15px;padding:0 16px;background:var(--red);color:white;box-shadow:0 4px 8px #1555e712}
+.draftSpread .primary{height:50px;min-width:145px;border-radius:6px;gap:10px;font-size:15px;padding:0 16px;background:var(--red);color:white;box-shadow:0 4px 8px #e4092012}
 .draftSpread input{flex:1;width:0;min-width:50px;accent-color:var(--red)}
 .draftSpread output{font:13px ui-monospace,monospace;color:var(--red);width:36px;flex:none;text-align:right}
 .draftDock .scTour{height:50px;border-left:1px solid var(--line);padding-left:30px;min-width:135px;white-space:normal;flex:none;color:var(--ink);font-size:14px;gap:10px}
