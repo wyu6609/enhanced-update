@@ -1,8 +1,14 @@
+# Enhanced Update
+
+A separate Drafting Room edition of AutoSchema3D. The original site and release workflow remain independent.
+
+**[Open Enhanced Update](https://wyu6609.github.io/enhanced-update/)**
+
 # AutoSchema3D
 
 Explore how **104 vehicles from 19 manufacturers** work in an interactive 3D viewer. See through the bodywork, separate mechanical assemblies, and follow the flow of power from an engine or battery to the wheels. AutoSchema3D runs in a desktop or mobile browser.
 
-**[Open the showroom](https://wyu6609.github.io/AutoSchema3D/) · [Watch the Tesla Model S Plaid tour](https://wyu6609.github.io/AutoSchema3D/models/animation/en/)**
+**[Open the showroom](https://wyu6609.github.io/enhanced-update/) · [Watch the Tesla Model S Plaid tour](https://wyu6609.github.io/AutoSchema3D/models/animation/en/)**
 
 **[Current roadmap · Stabilization phases 1–5](docs/stabilization.md)**. Phase 1 focuses on loading speed and reliability. New vehicles are on hold while we improve the existing catalog.
 

@@ -1,10 +1,10 @@
 const keys = {
-  muted: 'autoschema3d-muted-v1',
-  effects: 'autoschema3d-effects-v1',
-  paint: 'autoschema3d-paint-v1',
-  language: 'autoschema3d-language-v1',
-  graphics: 'autoschema3d-graphics-v1',
-  featuredVehicle: 'autoschema3d-featured-vehicle-v1',
+  muted: 'enhanced-update-muted-v1',
+  effects: 'enhanced-update-effects-v1',
+  paint: 'enhanced-update-paint-v1',
+  language: 'enhanced-update-language-v1',
+  graphics: 'enhanced-update-graphics-v1',
+  featuredVehicle: 'enhanced-update-featured-vehicle-v1',
 }
 
 export function read(key, fallback) {

@@ -1,6 +1,12 @@
 // Each headline and description has a deliberate break for the car artwork.
 // Keep model, trim, engine designation and proprietary system names intact.
 export const homeText={
+  'Overview':['\u6982\u89c8','\u0905\u0935\u0932\u094b\u0915\u0928','\u09b8\u0982\u0995\u09cd\u09b7\u09bf\u09aa\u09cd\u09a4 \u09ac\u09bf\u09ac\u09b0\u09a3'],
+  'Navigation':['\u5bfc\u822a','\u0928\u0947\u0935\u093f\u0917\u0947\u0936\u0928','\u09a8\u09c7\u09ad\u09bf\u0997\u09c7\u09b6\u09a8'],
+  'Inspect':['\u68c0\u67e5','\u0928\u093f\u0930\u0940\u0915\u094d\u0937\u0923','\u09aa\u09b0\u09bf\u09a6\u09b0\u09cd\u09b6\u09a8'],
+  'Motors':['\u7535\u673a','\u092e\u094b\u091f\u0930','\u09ae\u09cb\u099f\u09b0'],
+  'Transmission':['\u53d8\u901f\u5668','\u091f\u094d\u0930\u093e\u0902\u0938\u092e\u093f\u0936\u0928','\u099f\u09cd\u09b0\u09be\u09a8\u09cd\u09b8\u09ae\u09bf\u09b6\u09a8'],
+  'Drivetrain':['\u9a71\u52a8\u7cfb\u7edf','\u0921\u094d\u0930\u093e\u0907\u0935\u091f\u094d\u0930\u0947\u0928','\u09a1\u09cd\u09b0\u09be\u0987\u09ad\u099f\u09cd\u09b0\u09c7\u09a8'],
   'Exterior':['外观','बाहरी हिस्सा','বাইরের অংশ'],
   'Cutaway':['剖视图','आंतरिक बनावट','ভেতরের গঠন'],
   'Reveal the vehicle interior':['显示车辆内部','गाड़ी का अंदरूनी हिस्सा दिखाएँ','গাড়ির ভেতর দেখুন'],

@@ -12,7 +12,7 @@ export function viewerFailure(error,graphics,online){
 export function retryModuleLoad(error,host=window){
   if(!/failed to fetch dynamically imported module|importing a module script failed|error loading dynamically imported module|unable to preload CSS/i.test(error?.message))return false
   if(host.navigator.onLine===false)return false
-  const key='autoschema3d-module-retry'
+  const key='enhanced-update-module-retry'
   try{
     const now=Date.now()
     if(now-Number(host.sessionStorage.getItem(key))<60000)return false

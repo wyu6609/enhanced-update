@@ -1,5 +1,9 @@
 // Simplified Chinese (both narration variants), Hindi, Bengali.
 export const viewerText={
+  'Overview':['概览','अवलोकन','সংক্ষিপ্ত বিবরণ'],
+  'Showroom':['展厅','शोरूम','শোরুম'],
+  'Animation':['动画','एनिमेशन','অ্যানিমেশন'],
+  'Exploded view':['分解视图','विस्फोटित दृश्य','বিচ্ছিন্ন দৃশ্য'],
   'View mode':['查看模式','दृश्य मोड','ভিউ মোড'],
   'Share showroom':['分享展厅','शोरूम साझा करें','শোরুম শেয়ার করুন'],
   '360° Showroom':['360° 展厅','360° शोरूम','৩৬০° শোরুম'],

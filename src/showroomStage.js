@@ -113,14 +113,14 @@ export function createShowroomStage({scene,world=scene,renderer,shadow,grid,came
     const inspecting=!!(xray||context)
     if(!weight||lights||inspecting)resetLighting()
     else studio(orbit.yaw)
-    plinth.visible=weight>0
-    if(!plinth.visible)return
+    // Drafting Room uses the real floor grid throughout, without a circular dais.
+    // Keep the calibrated camera fit and lighting; only the stage surface changes.
+    plinth.visible=false
+    if(!weight)return
     if(!handoff?.active){
       const focus=(selected||part)?smoothstep(orbit.zoom,1,2.5):0
       if(focus<1)frame(orbit,doors,weight*(1-focus),handoff,fit)
     }
-    if(weight===1)grid.visible=false
-    else grid.material.uniforms.strength.value*=1-weight
 
     const finish=platformFinish(orbit.pitch,inspecting,transparency)
     plinth.position.set(fit.x,fit.y-1.85*amount,fit.z)

@@ -22,8 +22,12 @@ import './app.css'
 import './home.css'
 import './reveal.css'
 import {RevealControl} from './RevealControl.jsx'
-import {specs} from './specs/index.js'
+import {specs,specDetails} from './specs/index.js'
+import {viewerText} from './viewerText.js'
+import './draftingTheme.css'
+import './draftingHome.css'
 
+const draftText={...viewerText,...homeText}
 const tabs={showroom:'Showroom',vehicles:'Vehicles'}
 const tabUrl=key=>location.pathname+location.search+'#'+key
 function currentTab(){
@@ -177,7 +181,35 @@ function attachShowroom(track,rail,placeholder,lastIndex,lang,t){
     make.textContent=car.make
     name.textContent=modelOf(car)
     const spec=specs[car.id]
-    details.textContent=[car.spec.split('·')[0].trim(),spec?.engine,spec?.drive].filter(Boolean).join(' · ')
+    details.textContent=car.spec
+    root.querySelector('.vehicleYear').textContent=car.spec.split('\u00b7')[0].trim()
+    const values=specDetails(car.id).rows
+    const columns=root.querySelectorAll('.draftSpecs strong')
+    columns[0].textContent=spec?.engine||'\u2014'
+    columns[1].textContent=values.find(([key])=>key==='Transmission')?.[1]||'\u2014'
+    columns[2].textContent=spec?.drive||'\u2014'
+    const choices=root.querySelector('.draftChoices')
+    const systems=car.systems.filter(([key])=>key!=='all').slice(0,5)
+    for(const [i,link] of Array.from(choices.children).entries()){
+      const entry=systems[i];link.hidden=!entry
+      if(!entry)continue
+      const [key,label]=entry
+      link.href=destination(car,false,lang)+'?component='+encodeURIComponent(key)
+      const img=link.querySelector('img')
+      img.hidden=true;img.removeAttribute('src');img.dataset.src='./thumbs/'+car.id+'-'+key+'.webp'
+      link.querySelector('span').textContent=t(label)
+    }
+    root.querySelector('.draftPowerLabel').textContent=t(spec?.fuel==='ev'?'Motors':'Engine')
+    const annotation=root.querySelector('.draftAnnotation')
+    const known=['civictyper','rav4','juniper','supra'].includes(car.id)
+    annotation.hidden=!known
+    if(known){
+      const entry=systems[0]
+      annotation.href=destination(car,false,lang)+'?component='+encodeURIComponent(entry[0])
+      annotation.querySelector('span').textContent=t(entry[1])
+    }
+    const nav=document.querySelector('.draftNavShowroom')
+    if(nav)nav.href=destination(car,false,lang)
     meter.style.marginLeft=(74*index/Math.max(1,slides.length-1))+'%'
     explore.href=destination(car,false,lang)
     watch.href=destination(car,true,lang)
@@ -192,6 +224,7 @@ function attachShowroom(track,rail,placeholder,lastIndex,lang,t){
         return
       }
       art.focus(index)
+      for(const img of choices.querySelectorAll('a:not([hidden]) img'))img.src=img.dataset.src
       loadThumbnail(rail.children[index],true)
       if(!limited)thumbnails(index)
       idleTimer=setTimeout(()=>{
@@ -213,7 +246,7 @@ function attachShowroom(track,rail,placeholder,lastIndex,lang,t){
 }
 
 function Hero({lang,lastIndex,navigate,sheet}){
-  const t=useText(homeText)
+  const t=useText(draftText)
   const stage=useRef(null),placeholder=useRef(null)
   const change=useCallback((...args)=>stage.current.select(...args),[])
   const {rail,track,handlers,move,select}=useCarousel(lastIndex.current,change,slides.length)
@@ -227,25 +260,27 @@ function Hero({lang,lastIndex,navigate,sheet}){
     <div hidden><span ref={placeholder} className="loadingCar"><Car aria-hidden="true" strokeWidth={1.15}/><span/></span></div>
     <div className="heroLayout">
 
+      <div className="draftParts"><div className="draftPartsTitle"><small>{t('Inspect')}</small><strong>{t('Components')}</strong></div><div className="draftChoices">{Array.from({length:5},(_,i)=><a key={i}><img alt="" width="65" height="39" decoding="async" onLoad={e=>{e.currentTarget.hidden=false}} onError={e=>{e.currentTarget.hidden=true}}/><span/></a>)}</div></div>
       <div className="heroActions">
         <a className="exploreLink" onClick={e=>launch(e,selected(),false,t,true)}>
           {t('Enter Showroom')} <ArrowRight strokeWidth={2.6}/>
         </a>
         <a className="watchLink" onClick={e=>launch(e,selected(),true,t,true)}>
-          <Play/> {t('Watch animation')}
+          <Play/> {t('Animation')}
         </a>
       </div>
       <div className="displayCar" data-reveal="true">
         <div className="carTrack" ref={track}/>
-        <RevealControl t={t}/>
+        <RevealControl t={t}/><a className="draftAnnotation"><b>01</b><span/></a>
       </div>
       <p className="revealHint">{t('Drag to compare')}</p>
       <div className="heroFooter">
         <div className="featureName">
-          <span className="vehicleMake"/>
+          <div className="draftEyebrow"><i/><span className="vehicleMake"/><span>/</span><span className="vehicleYear"/></div>
           <div className="modelLabel" aria-live="polite" aria-atomic="true"><h1><strong/></h1></div>
           <span className="vehicleSpecs"/>
         </div>
+        <div className="draftSpecs"><div><small className="draftPowerLabel">{t('Engine')}</small><strong/></div><div><small>{t('Transmission')}</small><strong/></div><div><small>{t('Drivetrain')}</small><strong/></div></div>
         <div className="revealCatalog">
         <a className="browseCars" href={tabUrl('vehicles')} onClick={e=>navigate(e,'vehicles')}>
           <LayoutGrid size={20} strokeWidth={1.95}/>{t('All vehicles')} <small>{slides.length}</small>
@@ -384,6 +419,7 @@ function Home(){
         <span aria-live="polite">{results.length}</span>
       </div>}
       <Brand/>
+      <nav className="draftNav" aria-label={t('Navigation')}><a aria-current={tab==='showroom'?'page':undefined} href={tabUrl('showroom')} onClick={e=>navigate(e,'showroom')}><small>01</small>{t('Overview')}</a><i/><a className="draftNavShowroom" href={destination(cars[slides[lastIndex.current].id],false,lang)}><small>02</small>{t('Showroom')}</a></nav>
       <div className="tools">
         {tab==='showroom'?
           <a className="wideBrowse" href={tabUrl('vehicles')} onClick={e=>navigate(e,'vehicles')}>

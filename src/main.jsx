@@ -1,4 +1,4 @@
-import {ShowroomDock,PartsDrawer} from './Showroom360.jsx'
+import {DraftingDock as ShowroomDock,DraftingParts,DraftingPresets} from './DraftingControls.jsx'
 import {commonText} from './commonText.js'
 import {vehiclePreview} from './vehiclePreview.js'
 import {PartInspector} from './PartInspector.jsx'
@@ -35,16 +35,19 @@ import './app.css'
 import './mobileViewer.css'
 import './showroom360.css'
 import './viewerDesignEight.css'
+import './draftingTheme.css'
+import './draftingViewer.css'
 
 // Keep all relative assets (including audio) rooted at the app across pushState.
 const root=new URL('.',document.baseURI)
 document.querySelector('base').href=root.href
-const shareRoot=import.meta.env.DEV ? 'https://wyu6609.github.io/AutoSchema3D/' : root
+const shareRoot=import.meta.env.DEV ? 'https://wyu6609.github.io/enhanced-update/' : root
 function readView(){
   const route=parseRoute(location.pathname,root.pathname)
   const saved=read('language','en')
   return {car:cars[route?.id??'rav4'],film:!!route?.film,
     directEngine:engineLink(route?.id,route?.film,location.search),
+    component:new URLSearchParams(location.search).get('component'),
     lang:route?.lang??(Object.hasOwn(languages,saved)?saved:'en')}
 }
 
@@ -474,12 +477,23 @@ function App(){
     if(mobile||window.innerWidth<980)setDrawer(false)
     if(models[car.id]){
       const url=new URL(location.href)
+      url.searchParams.delete('component')
       if(name==='engine')url.searchParams.set('part',models[car.id].part)
       else url.searchParams.delete('part')
       history.replaceState(null,'',url)
     }
     v.system(name,step)
   }
+  const draftEntry=useRef(null)
+  useEffect(()=>{
+    if(v.loading||v.error||film)return
+    const key=car.id+'|'+(view.component||'')
+    if(draftEntry.current===key)return
+    draftEntry.current=key
+    const component=view.component
+    if(component&&car.systems.some(([id])=>id===component))choosePart(component)
+    else if(!view.directEngine)v.spread(.85)
+  },[v.loading,v.error,car.id,film,view.component])
   useLayoutEffect(()=>{
     if(!v.loading&&!v.error)registerCache()
   },[v.loading,v.error])
@@ -503,11 +517,13 @@ function App(){
   useEffect(()=>primeCache(lang,car.id),[lang,car.id])
   function navigate(change){
     const next={...view,...change}
+    if(next.car!==car)next.component=null
     if(next.car!==car || next.film!==film || (film && next.lang!==lang)){
       const url=new URL(routePath(next.car.id,next.film,next.lang),root)
       url.search=location.search
       if(models[car.id])url.searchParams.delete('part')
       if(next.car!==car || !next.film)url.searchParams.delete('t')
+      if(next.car!==car)url.searchParams.delete('component')
       next.directEngine=!!(!next.film && next.car===car && models[car.id]?.part && v.inspectionMode===(car.electric?'hybrid':'engine'))
       if(next.directEngine)url.searchParams.set('part',models[car.id].part)
       history.pushState(null,'',url)
@@ -557,17 +573,10 @@ function App(){
     ? car.name.slice(car.make.length).trim() : ''
   return <LanguageContext.Provider value={lang}>
     <TourDialogs.Provider value={dialogs}>
-  <main inert={startup} aria-busy={startup} className={['designEightViewer',inside?'seated':'',closing?'savings':'',mobile?'mobileViewer':'',film?'film':'studio360',drawer?'partsOpen':'',focus?'focus':'',v.switching?'switching':'',v.error?'loadFailed':''].join(' ')}>
+  <main inert={startup} aria-busy={startup} className={['draftingViewer',inside?'seated':'',closing?'savings':'',mobile?'mobileViewer':'',film?'film':'studio360',drawer?'partsOpen':'',focus?'focus':'',v.switching?'switching':'',v.error?'loadFailed':''].join(' ')}>
     <header>
       <Brand/>
-      {!phoneLayout&&<div className="viewerModes" role="group" aria-label={t('View mode')}>
-        <button className={film?'modeToggle':''} aria-pressed={!film} disabled={!film||modeDisabled} onClick={switchMode}>
-          <Rotate3D size={18}/>{t('360° Showroom')}
-        </button>
-        <button className={film?'':'modeToggle'} aria-pressed={film} disabled={film||modeDisabled} onClick={switchMode}>
-          <Play size={15} fill="currentColor"/>{t('Guided Tour')}
-        </button>
-      </div>}
+      <nav className="draftViewerNav" aria-label={t('View mode')}><a href="./"><small>01</small> {t('Overview')}</a><a href={'./'+routePath(car.id,false)} aria-current={!film?'page':undefined}><small>02</small> {t('Showroom')}</a>{film&&<button onClick={switchMode}>{t('Guided Tour')}</button>}</nav>
       <div className="tools">
         {!mobile&&<><button className="language" onClick={()=>open('language')} aria-label={t('Narration language, {language}',{language:languages[lang]})}><Languages size={20}/><span>{languages[lang]}</span><ChevronDown size={14}/></button>
         <Icon label={t('Display settings')} icon={Settings2} onClick={()=>open('settings')}/></>}
@@ -580,7 +589,7 @@ function App(){
     </header>
     <section className="stage" data-make={car.make} data-xray={v.wholeCarXray||undefined} data-night={night||undefined} aria-label={t('3D vehicle viewer')}>
       <div className="glow" ref={v.glow} aria-hidden="true"/>
-      {!film&&!inside&&<PartsDrawer key={'parts-'+car.id} {...{car,v,drawer,setDrawer,layout,setLayout,choosePart}}/>}
+      {!film&&!inside&&<DraftingParts key={'parts-'+car.id} {...{car,v,choosePart}}/>}
       <div className="row identity">
         <div className="vehicleName" data-long={car.name.length>=27||undefined}>
           {mobile&&<span className="mobile360"><Rotate3D size={14}/>{t('360° Showroom')}</span>}
@@ -599,7 +608,13 @@ function App(){
           </button>}
         </div>
         {film&&!closing&&<Transparency v={v}/>}
+        {!film&&!inside&&<DraftingPresets v={v}/>}
         <div className="viewTools">
+          {!inside&&!film&&!modeDisabled&&<OperatingModes key={car.id} car={car} v={v}
+        choose={choosePart} onStart={()=>{
+          if(v.mode!=='all')choosePart('all')
+          else if(v.transparency===0)v.setTransparency(undefined)
+        }}/>}
           {!film&&<SoundToggle v={v}/>}
           {showDoors&&<DoorControls key={car.id} v={v}/>}
           {film&&Number.isFinite(visionStart(car.id))&&<button className="icon visionJump"
@@ -617,12 +632,8 @@ function App(){
           <Icon label={t(focus?'Exit expanded view':'Expand view')} icon={focus?Minimize:Maximize} onClick={()=>setFocus(!focus)}/>
         </div>
       </div>
-      {!inside&&!film&&!modeDisabled&&<OperatingModes key={car.id} car={car} v={v}
-        choose={choosePart} onStart={()=>{
-          if(v.mode!=='all')choosePart('all')
-          else if(v.transparency===0)v.setTransparency(undefined)
-        }}/>}
       <div className="viewport" aria-busy={v.loading}>
+        {!film&&!inside&&<><span className="draftStageLabel">{t(v.amount?'Exploded view':'Full vehicle')}</span><span className="draftDragHint">{t('Drag to rotate')}</span></>}
         <canvas onDoubleClick={mobile?v.reset:undefined} style={{visibility:v.loading||v.error?'hidden':'visible'}} ref={v.canvas} tabIndex={0} role="img" aria-label={inside?t('Drag or use arrows to look around'):t('{name} 3D model. Drag or use arrows to orbit, pinch or use plus and minus to zoom.',{name:car.name})}/>
         {v.inspecting&&!modeDisabled&&<span className="partPin" ref={v.partPin} aria-hidden="true" hidden/>}
         <div key={car.id} ref={v.markers} className="markers" data-language={lang} hidden={v.loading||!film||!labels} aria-hidden="true">
@@ -649,7 +660,7 @@ function App(){
         <Icon icon={RotateCcw} label={t('Reset view')} onClick={v.reset}/>
       </div>}
       {v.inspecting&&!modeDisabled&&<PartInspector {...{v,car,lang,track,watchChapter,choosePart}}/>}
-      {!film&&!inside&&<ShowroomDock {...{car,v,choosePart,staged,focus,percentage}} transparent={<Transparency v={v} inspection/>} tour={mobile&&<button className="scTour" aria-label={t('Guided Tour')} title={t('Guided Tour')} disabled={modeDisabled} onClick={switchMode}><Play size={19}/><span>{t('Guided Tour')}</span></button>}/>}
+      {!film&&!inside&&<ShowroomDock {...{car,v,choosePart,staged,focus,percentage}} transparent={<Transparency v={v} inspection/>} tour={<button className="scTour" aria-label={t('Guided Tour')} title={t('Guided Tour')} disabled={modeDisabled} onClick={switchMode}><Play size={19}/><span>{t('Animation')}</span></button>}/>}
       <div className="dock" hidden={!film}>
         <Transport {...{car,v,track,lang,index,film,cc,setCC}}/>
       </div>

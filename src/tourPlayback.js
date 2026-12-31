@@ -34,7 +34,7 @@ export function tourDialogs(ref){
   }
 }
 
-const bookmarkKey='tour-quality-bookmark'
+const bookmarkKey='enhanced-update-tour-quality-bookmark'
 
 // Consume on this reload only. A different visit or a different narration
 // must not pick up the old timestamp or autoplay intent.

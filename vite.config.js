@@ -177,7 +177,7 @@ function offlineAssets() {
 
 // A proxy or service worker can omit Content-Length. These are sizes of
 // the packed files before any extra HTTP content encoding.
-export default defineConfig({ base: './',
+export default defineConfig({ cacheDir: '.cache/vite', base: './',
   define: {
     __PANEL_SIZES__: JSON.stringify({
       rav4:statSync(new URL('./public/rav4/hybrid-v2.dat',import.meta.url)).size,

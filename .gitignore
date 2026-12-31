@@ -5,3 +5,5 @@ dist-frames/
 .DS_Store
 
 /3dCARSfiles/
+
+/.cache/

@@ -1,4 +1,4 @@
-name: Deploy AutoSchema3D to GitHub Pages
+name: Deploy Enhanced Update to GitHub Pages
 
 on:
   push:
@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: autoschema3d-pages
+  group: enhanced-update-pages
   cancel-in-progress: false
 
 jobs:
