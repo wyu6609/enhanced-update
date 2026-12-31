@@ -46,7 +46,7 @@ export function useStudio(car, film, lang, track, labels, directEngine=false, mo
   const [headlights,setHeadlights]=useState('off')
   const [panels,setPanels]=useState({keys:[]})
   const [xray,setXray]=useState(false)
-  const [follow,setFollow]=useState(true)
+  const follow=false
   // Undefined follows the storyboard. Zero and 75 are valid manual choices.
   const [glass,setGlass]=useState({})
   const glassKey=film?'tour':'inspection'
@@ -659,7 +659,7 @@ export function useStudio(car, film, lang, track, labels, directEngine=false, mo
   }
   return {partPin,partFocused,focusPart,heading,compass,views,steer,canvas,audioProps,operation,operate,pauseOperation,repaint,muted,toggleMute,effects,changeEffects,
     captureSound:stream=>s.sound?.capture(stream),captureFrame,markers,glow,loading:!!loading,switching:loading==='switch',progress,status,transfer,error,mode,spin,selected,amount,time,playing,audioError,
-    inspectionMode:s.inspection?.mode,follow,toggleFollow:()=>setFollow(on=>!on),inspecting,transparency,setTransparency,automatic:override===undefined,
+    inspectionMode:s.inspection?.mode,follow,inspecting,transparency,setTransparency,automatic:override===undefined,
     seated,sit,panels,doorTargets,moveDoor,headlights,switchLights,xray,wholeCarXray,toggleXray,select,rotate,system,spread:adjustSpread,toggle,seek,startFilm,play,zoom:factor=>s.controls.zoom(factor),
     reset:()=>{leavePart(false);if(!s.look){closeDoors();setHeadlights('off')}s.controls.reset()}}
 }

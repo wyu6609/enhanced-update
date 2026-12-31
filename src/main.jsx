@@ -15,7 +15,7 @@ import { createRoot } from 'react-dom/client'
 import {MessageSquare, ArrowLeft, ChevronDown, ChevronLeft, ChevronRight, Layers, Play, Pause, Settings2,
   Check, RotateCcw, Plus, Minus, Maximize, Minimize, X, Volume2, VolumeX,
   Captions, Tags, SkipBack, SkipForward, Languages, ListVideo, Rotate3D,
-  Box, Combine, Download, Cpu, Share2, ScanLine, ScanSearch, Search, Ellipsis, Info} from 'lucide-react'
+  Box, Combine, Download, Cpu, Share2, ScanLine, Search, Ellipsis, Info} from 'lucide-react'
 import {Specs} from './specs/Specs.jsx'
 import {visionStart,savingsStart} from './animation/teslaSequence.js'
 import {defaultTransparency} from './animation/transparency.js'
@@ -456,8 +456,6 @@ function App(){
   useLayoutEffect(()=>{if(sheet)setDrawer(false)},[sheet])
   const track=useSoundtrack(car.id,lang)
   const v=useStudio(car,film,lang,track,labels,view.directEngine,mobile)
-  const manualExterior=film&&!v.automatic&&v.transparency===0
-  const following=v.follow&&!manualExterior
   useEffect(()=>{
     if(!mobile&&sheet==='more')open(null)
   },[mobile,sheet])
@@ -552,7 +550,6 @@ function App(){
   },[sheet,mobile,inside,drawer])
   function watchChapter(start){
     if(modeDisabled||film)return
-    if(!v.follow)v.toggleFollow()
     v.startFilm(start)
     navigate({film:true})
   }
@@ -625,7 +622,6 @@ function App(){
             title={t('Cameras & AI')} aria-label={t('Cameras & AI')} disabled={v.loading||!!v.error}
             onClick={()=>{
               v.setTransparency(undefined)
-              if(!v.follow)v.toggleFollow()
               v.seek(visionStart(car.id))
               if(!v.playing)v.play()
             }}>
@@ -651,9 +647,7 @@ function App(){
         <Icon label={t('Look forward')} icon={RotateCcw} onClick={v.reset}/>
       </div>}
       {!v.loading&&!v.error&&!closing&&<div className="orbit">
-        {film?<button type="button" className={'icon xray followPart'+(following?' active':'')} aria-pressed={following}
-          disabled={manualExterior} title={t(manualExterior?'Full car':following?'Show whole car':'Follow the narrated part')} aria-label={t('Follow part')} onClick={v.toggleFollow}>
-          <ScanSearch aria-hidden="true" size={18}/>{t('Focus')}</button>:
+        {!film&&
           <button type="button" className={'icon xray'+(v.xray?' active':'')} aria-label={t('X-ray')} title={t('X-ray')} aria-pressed={v.xray} onClick={v.toggleXray}>
             <ScanLine size={18}/>{t('X-ray')}
           </button>}
