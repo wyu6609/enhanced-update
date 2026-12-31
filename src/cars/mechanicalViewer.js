@@ -53,7 +53,7 @@ function visibleIn(part,mode) {
 // A single hierarchy drives picking, component separation and the film camera.
 // Keep original finishes by reference so a cutaway never changes stored colors.
 export async function mechanicalViewer({renderer,profile,scene,camera,shadow,grid,progress,glassFade,frameCamera,handoff,signal},
-    {id,motor:createEngine,chassis,cabin,exterior,chapters,flow,tourTime,panels:buildPanels=createPanelMotion,tourSpans={},rearSuspensionView=false}) {
+    {id,motor:createEngine,chassis,cabin,exterior,loadBody,chapters,flow,tourTime,panels:buildPanels=createPanelMotion,tourSpans={},rearSuspensionView=false}) {
   const parts=[], materials=new Set(), geometry=new Set(), hits=[], sealedCells=[]
   const skin=glassMaterial(.84,1,glassFade)
   const tires=glassMaterial(1.03,.58,glassFade)
@@ -80,10 +80,10 @@ export async function mechanicalViewer({renderer,profile,scene,camera,shadow,gri
     signal?.throwIfAborted()
     return create({part,profile,id})
   }
-  const body=Object.hasOwn(donors,fleetSource(id))?import('./fleetBody.js').then(m=>m.loadFleet(id,{signal,profile})).catch(error=>{
+  const body=(loadBody?loadBody({signal,profile}):Object.hasOwn(donors,fleetSource(id))?import('./fleetBody.js').then(m=>m.loadFleet(id,{signal,profile})):null)?.catch(error=>{
     if(signal?.aborted||error?.name==='AbortError'||typeof document==='undefined')throw error
     console.warn('Using fallback body for '+id,error)
-  }):null
+  })
   // Observe early aborts while the engine and chassis are being built.
   // The original promise still propagates its error to each awaiting stage.
   body?.catch(()=>{})

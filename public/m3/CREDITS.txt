@@ -1,0 +1,14 @@
+BMW M3 Competition, modified
+Author: VTX (https://sketchfab.com/VTX_car)
+Source: https://sketchfab.com/3d-models/bmw-m3-competition-641603169bfa4285a297a59883c653de
+License: Creative Commons Attribution-NonCommercial-ShareAlike 4.0
+https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+Supplied locally by the user as bmw_m3_competition.glb.
+Adapted for AutoSchema3D: baked static skinning, scaled to a 2,857 mm wheelbase,
+registered wheels, separated service parts, compressed geometry without
+triangle reduction, repacked textures, retained modified exterior and attached
+inner lamps to the trunk lid. The sealed
+source drivetrain and earlier display were replaced with illustrated working
+mechanical assemblies and MY2024 instruments. This adapted model remains under
+the same CC BY-NC-SA 4.0 license. No endorsement by BMW or the original author.

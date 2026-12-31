@@ -891,7 +891,7 @@ function settings(id,config) {
     ...config.running,
   }
   // Also support stand-alone chassis builds that supply their own spec.
-  const fit=factoryFitments[id]??{
+  const fit=config.wheelFit??factoryFitments[id]??{
     pattern:running.pattern,count:running.spokes,finish:'silver',lugs:running.lugs,
     tread:running.slick?'slick':running.terrain?'terrain':'touring'
   }
@@ -926,11 +926,12 @@ export function performanceChassis({part,profile,id,config,collectExhaust}) {
   for(const axle of c.axles) {
     const {x,z,radius:y,rim,width,sign}=axle
     const key=[y,rim,width,axle.rimWidth].join('/')
-    if(!templates.has(key))templates.set(key,roadWheel(c,axle))
+    // Imported wheel sets fill the rotating hubs during body installation.
+    if(!config.importedWheels&&!templates.has(key))templates.set(key,roadWheel(c,axle))
     for(const s of sides) {
       const label=axle.label+side(s).toLowerCase()
       const tire=part(label+Math.round(rim/.0127)+'-inch wheel and tire','wheels',[sign*.299,.054,s*1.16])
-      const mesh=templates.get(key).clone()
+      const mesh=config.importedWheels?new T.Group():templates.get(key).clone()
       mesh.position.set(x,y,s*z)
       if(s<0)mesh.rotation.y=Math.PI
       tire.add(mesh)
