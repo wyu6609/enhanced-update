@@ -494,3 +494,20 @@ dialog:has(.betaNotice){width:min(460px,92vw);max-height:94dvh;background:white;
 :root{--interface-tint:color-mix(in srgb,var(--interface-accent) 8%,white)}
 .primary,.play,.quality button[aria-pressed=true],.viewerModes button[aria-pressed=true],.revealHero .heroActions .exploreLink,.draftSpread .primary,.draftAnnotation b,.revealHandle{color:var(--interface-on-accent)!important}
 .accentSettings{margin:16px 0;border:1px solid var(--line);border-radius:12px;padding:12px}.accentSettings summary{display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:650;list-style:none;min-height:32px}.accentSettings summary::-webkit-details-marker{display:none}.accentSettings summary svg:last-child{margin-left:auto}.accentSettings[open] summary svg:last-child{transform:rotate(180deg)}.accentDot{width:23px;height:23px;border-radius:50%;border:1px solid #8885;flex:none}.accentFields{display:flex;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}.accentFields input[type=color]{width:48px;height:42px;padding:3px;border:1px solid var(--line);border-radius:8px;background:transparent;cursor:pointer}.accentFields input[type=text]{min-width:0;flex:1;width:100px;padding:10px;border:1px solid var(--line);border-radius:8px;font:600 14px monospace}.accentFields button{color:var(--red);min-height:44px;padding:0 6px}.accentSettings p{font-size:12px;margin:10px 0 0}
+
+.player{position:relative;gap:12px;padding-top:clamp(11px,1.9vh,26px)}
+.chapterCollapse{position:absolute;right:var(--pad,12px);top:2px;width:32px;height:24px;display:grid;place-items:center;border:0;background:var(--fill);border-radius:8px;color:var(--ink);z-index:2}
+.player .chapterRail[hidden]{display:none}
+.player[data-collapsed=true]{gap:0;padding-block:4px max(4px,env(safe-area-inset-bottom))}
+.player[data-collapsed=true] .chapter{height:auto;min-height:28px;padding-right:40px}
+.player[data-collapsed=true] .chapter .arrows{display:none}
+.player .chapterRail button{padding-block:clamp(8px,1.3vh,18px);gap:5px}
+@media(max-width:830px){
+ .player{gap:6px;padding-top:9px}
+ .player .chapter{height:50px;padding-right:42px}
+ .player .chapterRail button{padding:5px 9px;gap:3px}
+ .player .chapterRail{grid-auto-columns:clamp(132px,37vw,158px)}
+ .player .chapterCollapse{right:8px}
+ .player[data-collapsed=true] .chapter{height:auto;min-height:28px}
+}
+.focus .chapterCollapse{display:none}

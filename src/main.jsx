@@ -279,10 +279,13 @@ function Chapters({v,track,lang,index,film,cc,focus}){
   const t=useText(viewerText)
   const rail=useRef()
   const [browsing,setBrowsing]=useState(false)
+  const [collapsed,setCollapsed]=useState(false)
+  const autoCollapsed=useRef(false)
+  useEffect(()=>{if(!film){autoCollapsed.current=false;setCollapsed(false);return}if(index>=1&&!autoCollapsed.current){autoCollapsed.current=true;setCollapsed(true)}},[film,index])
   const cue=cc?track.captions.find(c=>v.time>=c.start&&v.time<c.end):null
   const move=d=>rail.current.scrollBy({left:d*rail.current.clientWidth*.8,behavior:'smooth'})
   useLayoutEffect(()=>{
-    if(!film)return
+    if(!film||collapsed)return
     const list=rail.current
     const active=list.children[index]
     if(!active || focus || browsing)return
@@ -296,9 +299,10 @@ function Chapters({v,track,lang,index,film,cc,focus}){
     const observer=new ResizeObserver(reveal)
     observer.observe(list)
     return ()=>observer.disconnect()
-  },[film,index,track,focus,browsing])
+  },[film,index,track,focus,browsing,collapsed])
   const title=track.title(v.time)
-  return <section className="player" aria-label={t('Animation chapters')} inert={!film}>
+  return <section className="player" data-collapsed={collapsed} aria-label={t('Animation chapters')} inert={!film}>
+    <button type="button" className="chapterCollapse" aria-expanded={!collapsed} aria-controls="animation-chapter-rail" aria-label={t('Chapters')} onClick={()=>setCollapsed(c=>!c)}><ChevronDown size={16} style={{transform:collapsed?'rotate(180deg)':undefined}}/></button>
     <div className="row chapter">
       <h2><ListVideo size={20}/>{t('Chapters')} <small>{index+1} / {track.chapters.length}</small></h2>
       <div className="caption" lang={langCode[lang]} aria-live="off">{track.retry?<button onClick={track.retry}>{t('Retry captions')}</button>:cue?.text}</div>
@@ -307,7 +311,7 @@ function Chapters({v,track,lang,index,film,cc,focus}){
         <Icon label={t('More chapters')} icon={ChevronRight} onClick={()=>move(1)}/>
       </div>
     </div>
-    <div className="chapterRail" ref={rail}
+    <div className="chapterRail" id="animation-chapter-rail" ref={rail} hidden={collapsed}
       onFocus={e=>{
         if(!e.target.matches(':focus-visible'))return
         setBrowsing(true)
@@ -667,7 +671,7 @@ function App(){
       {v.switching&&<VehicleLoading car={car} progress={v.progress} status={status}/>}
     </section>
     <div className="tray" hidden={!film}>
-      <Chapters {...{v,track,lang,index,film,cc,focus}}/>
+      <Chapters key={car.id} {...{v,track,lang,index,film,cc,focus}}/>
     </div>
     <audio {...v.audioProps}/>
     {sheet==='specs'&&<Sheet title={t('Vehicle specs')} close={close}>

@@ -188,17 +188,7 @@ function attachShowroom(track,rail,placeholder,lastIndex,lang,t){
     columns[0].textContent=spec?.engine||'\u2014'
     columns[1].textContent=values.find(([key])=>key==='Transmission')?.[1]||'\u2014'
     columns[2].textContent=spec?.drive||'\u2014'
-    const choices=root.querySelector('.draftChoices')
     const systems=car.systems.filter(([key])=>key!=='all').slice(0,5)
-    for(const [i,link] of Array.from(choices.children).entries()){
-      const entry=systems[i];link.hidden=!entry
-      if(!entry)continue
-      const [key,label]=entry
-      link.href=destination(car,false,lang)+'?component='+encodeURIComponent(key)
-      const img=link.querySelector('img')
-      img.hidden=true;img.removeAttribute('src');img.dataset.src='./thumbs/'+car.id+'-'+key+'.webp'
-      link.querySelector('span').textContent=t(label)
-    }
     root.querySelector('.draftPowerLabel').textContent=t(spec?.fuel==='ev'?'Motors':'Engine')
     const annotation=root.querySelector('.draftAnnotation')
     const known=['civictyper','rav4','juniper','supra'].includes(car.id)
@@ -224,7 +214,6 @@ function attachShowroom(track,rail,placeholder,lastIndex,lang,t){
         return
       }
       art.focus(index)
-      for(const img of choices.querySelectorAll('a:not([hidden]) img'))img.src=img.dataset.src
       loadThumbnail(rail.children[index],true)
       if(!limited)thumbnails(index)
       idleTimer=setTimeout(()=>{
@@ -260,7 +249,6 @@ function Hero({lang,lastIndex,navigate,sheet}){
     <div hidden><span ref={placeholder} className="loadingCar"><Car aria-hidden="true" strokeWidth={1.15}/><span/></span></div>
     <div className="heroLayout">
 
-      <div className="draftParts"><div className="draftPartsTitle"><small>{t('Inspect')}</small><strong>{t('Components')}</strong></div><div className="draftChoices">{Array.from({length:5},(_,i)=><a key={i}><img alt="" width="65" height="39" decoding="async" onLoad={e=>{e.currentTarget.hidden=false}} onError={e=>{e.currentTarget.hidden=true}}/><span/></a>)}</div></div>
       <div className="heroActions">
         <a className="exploreLink" onClick={e=>launch(e,selected(),false,t,true)}>
           {t('Enter Showroom')} <ArrowRight strokeWidth={2.6}/>
