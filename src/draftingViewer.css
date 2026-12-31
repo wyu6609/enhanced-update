@@ -304,3 +304,16 @@ main.draftingViewer.studio360{height:auto;min-height:100dvh;background:var(--pap
  .draftingViewer.film>header .tools .modeToggle{font-size:11px;padding:0 8px;gap:3px;min-width:0;white-space:normal;line-height:1.1;flex:0 1 auto}
  .draftingViewer.film>header .tools .modeToggle svg{display:none}
 }
+/* Drafting layout owns the canvas grid cell; legacy showroom offsets must not shift it. */
+@media(min-width:721px){
+ .draftingViewer.studio360:not(.focus):not(.seated) .stage .viewport{position:relative;inset:auto;grid-area:car;justify-self:stretch;align-self:stretch;width:auto;min-width:0;max-width:100%;margin:0;mask-image:none}
+ .draftingViewer.studio360:not(.focus):not(.seated) .stage .draftParts{grid-area:parts;min-width:0;max-width:100%;position:relative;z-index:2}
+}
+/* Give mobile component cards breathing room above the separation slider. */
+@media(max-width:720px) and (orientation:portrait){
+ .draftingViewer.studio360:not(.focus):not(.seated) .stage{--parts-height:84px}
+ .draftingViewer.studio360 .draftPartsList{padding-bottom:8px;box-sizing:border-box;min-height:0}
+ .draftingViewer.studio360 .draftPartsList button{min-height:44px;flex-shrink:0;line-height:1.15}
+ .draftingViewer.studio360 .draftPartsList button span{overflow-wrap:anywhere}
+ .draftingViewer.studio360:not(.focus):not(.seated) .stage:has(.draftParts[data-collapsed=true]){--parts-height:38px}
+}
