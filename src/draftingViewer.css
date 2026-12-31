@@ -317,3 +317,51 @@ main.draftingViewer.studio360{height:auto;min-height:100dvh;background:var(--pap
  .draftingViewer.studio360 .draftPartsList button span{overflow-wrap:anywhere}
  .draftingViewer.studio360:not(.focus):not(.seated) .stage:has(.draftParts[data-collapsed=true]){--parts-height:38px}
 }
+/* Reserve room for two-line component labels and focus outlines on phones. */
+@media(max-width:720px) and (orientation:portrait){
+ .draftingViewer.studio360:not(.focus):not(.seated) .stage{--parts-height:102px}
+ .draftingViewer.studio360 .draftPartsList{padding:4px 8px 9px;gap:7px;align-items:stretch;box-sizing:border-box}
+ .draftingViewer.studio360 .draftPartsList button{height:54px;min-height:54px;padding:4px 5px;gap:3px;box-sizing:border-box;justify-content:center;line-height:1.2}
+ .draftingViewer.studio360 .draftPartsList button img{height:20px;flex:none}
+ .draftingViewer.studio360 .draftPartsList button span{flex:none;min-height:24px;display:grid;place-items:center;text-align:center;font-size:10px;line-height:12px}
+ .draftingViewer.studio360:not(.focus):not(.seated) .stage:has(.draftParts[data-collapsed=true]){--parts-height:38px}
+}
+@media(max-width:720px) and (orientation:portrait){
+ .draftingViewer.studio360 .stage .orbit .icon{width:32px;height:32px;min-width:32px;min-height:32px;padding:0}
+ .draftingViewer.studio360 .stage .orbit .icon svg{width:16px;height:16px}
+}
+/* Compact the expanded mobile controls without scaling the canvas or clipping labels. */
+@media(max-width:720px) and (orientation:portrait){
+ .draftingViewer.studio360:not(.focus):not(.seated) .stage{--parts-height:87px;--dock-height:73px}
+ .draftingViewer.studio360 .draftPartsList{padding:3px 6px 7px;gap:6px}
+ .draftingViewer.studio360 .draftPartsList button{height:46px;min-height:46px;padding:3px 2px;gap:2px}
+ .draftingViewer.studio360 .draftPartsList button img{height:17px}
+ .draftingViewer.studio360 .draftPartsList button span{font-size:9px;line-height:10px;min-height:20px;overflow-wrap:normal;word-break:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;text-align:center}
+ .draftingViewer.studio360 .draftPartsToggle{min-height:22px;font-size:12px}
+ .draftingViewer.studio360:not(.focus):not(.seated) .draftDock{min-height:73px;padding:2px 3px 5px;grid-template-rows:20px 38px;row-gap:4px}
+ .draftingViewer.studio360 .draftDock :is(.draftRotation,.primary,.scTour){height:38px;min-height:38px;font-size:12px}
+ .draftingViewer.studio360 .draftDock :is(.draftRotation,.primary,.scTour) svg{width:16px;height:16px}
+ .draftingViewer.studio360 .draftSpread input{height:20px}
+ .draftingViewer.studio360:not(.focus):not(.seated) .stage:has(.draftParts[data-collapsed=true]){--parts-height:38px;--dock-height:0px}
+ .draftingViewer.studio360 .stage:has(.draftParts[data-collapsed=true]) .draftPartsToggle{min-height:36px}
+}
+@media(max-width:720px) and (orientation:portrait){
+ .draftingViewer.studio360:not(.focus):not(.seated) .stage{--parts-height:78px;--dock-height:66px}
+ .draftingViewer.studio360 .draftPartsList{padding:2px 6px 6px;gap:5px}
+ .draftingViewer.studio360 .draftPartsList button{height:42px;min-height:42px;padding:2px;gap:1px}
+ .draftingViewer.studio360 .draftPartsList button img{height:15px}
+ .draftingViewer.studio360 .draftPartsToggle{min-height:20px}
+ .draftingViewer.studio360:not(.focus):not(.seated) .draftDock{min-height:66px;grid-template-rows:18px 35px;row-gap:3px}
+ .draftingViewer.studio360 .draftDock :is(.draftRotation,.primary,.scTour){height:35px;min-height:35px}
+ .draftingViewer.studio360 .draftSpread input{height:18px}
+ .draftingViewer.studio360:not(.focus):not(.seated) .stage:has(.draftParts[data-collapsed=true]){--parts-height:38px;--dock-height:0px}
+ .draftingViewer.studio360 .stage:has(.draftParts[data-collapsed=true]) .draftPartsToggle{min-height:36px}
+}
+/* Consolidate mobile camera tools into one compact segmented toolbar. */
+@media(max-width:720px) and (orientation:portrait){
+ .draftingViewer.studio360 .stage .orbit{gap:0;padding:0;border:1px solid var(--line);border-radius:8px;background:white;overflow:hidden}
+ .draftingViewer.studio360 .stage .orbit .icon{width:29px;height:29px;min-width:29px;min-height:29px;border:0;border-radius:0;margin:0;box-shadow:none}
+ .draftingViewer.studio360 .stage .orbit .icon+.icon{border-top:1px solid var(--line)}
+ .draftingViewer.studio360 .stage .orbit .icon svg{width:15px;height:15px}
+ .draftingViewer.studio360 .stage .orbit .icon.active{background:var(--tint);color:var(--red)}
+}
