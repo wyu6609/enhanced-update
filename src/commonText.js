@@ -1,5 +1,8 @@
 // English keys, then Simplified Chinese, Hindi and Bengali.
 export const commonText={
+  'Interface color':['界面颜色','इंटरफ़ेस रंग','ইন্টারফেসের রং'],
+  'Choose any color or enter a HEX value.':['选择任意颜色或输入十六进制值。','कोई भी रंग चुनें या HEX मान डालें।','যেকোনো রং বেছে নিন বা HEX মান লিখুন।'],
+  'Reset color':['重置颜色','रंग रीसेट करें','রং রিসেট করুন'],
   'AutoSchema3D showroom':['AutoSchema3D 展厅','AutoSchema3D शोरूम','AutoSchema3D শোরুম'],
   'Display settings':['显示设置','डिस्प्ले सेटिंग','ডিসপ্লে সেটিংস'],
   'AutoSchema3D Beta':['AutoSchema3D 测试版','AutoSchema3D बीटा','AutoSchema3D বিটা'],

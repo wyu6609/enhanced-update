@@ -57,7 +57,7 @@
 .scPresets button img{width:100%;min-height:0;max-height:42px;object-fit:contain;mix-blend-mode:multiply}
 .scPresets button svg{margin:6px}
 .scPresets button:hover{background:var(--soft)}
-.scPresets button[aria-pressed=true]{color:var(--red);background:#fff1f3;box-shadow:inset 0 0 0 1.25px #e40920}
+.scPresets button[aria-pressed=true]{color:var(--red);background:var(--interface-tint, #fff1f3);box-shadow:inset 0 0 0 1.25px var(--interface-accent, #e40920)}
 .scSliders{display:flex;position:relative;flex:1;min-width:0;flex-direction:column;gap:4px;border-left:1px solid var(--edge);padding-left:clamp(14px,2vw,27px)}
 .scSpread{gap:clamp(10px,1.2vw,21px)}
 .scSpread input[type=range]{width:0;flex:1;height:36px}

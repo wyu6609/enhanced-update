@@ -5,11 +5,11 @@ button,input{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 button{cursor:pointer;background:none;border:0;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:9px;font-weight:600;transition:background .16s,color .16s,box-shadow .16s}
 button:disabled{cursor:default}
 button svg{flex:none}
-button:focus-visible,input:focus-visible{outline:3px solid #e6162c80;outline-offset:2px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent-alpha-80);outline-offset:2px}
 button:active:not(:disabled){transform:scale(.98)}
 main{
-  --ink:#191a1d;--muted:#676b74;--paper:white;--fill:#f4f5f7;--line:#e6e7ea;--red:#e40920;
-  --tint:#fff1f3;--floating:#ffffffed;--pad:clamp(24px,3.75vw,85px);
+  --ink:#191a1d;--muted:#676b74;--paper:white;--fill:#f4f5f7;--line:#e6e7ea;--red:var(--interface-accent, #e40920);
+  --tint:var(--interface-tint, #fff1f3);--floating:#ffffffed;--pad:clamp(24px,3.75vw,85px);
   --lift:0 5px 22px #191c260c,0 1px 3px #191c2609;
   color:var(--ink);background:var(--paper);font:500 14px/1.35 DM,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;
   height:100%;display:flex;flex-direction:column;isolation:isolate;
@@ -27,7 +27,7 @@ header{height:68px;padding:0 var(--pad);flex:none;border-bottom:1px solid var(--
 .language{height:42px;gap:8px}
 .icon{width:41px;height:41px;border-radius:50%;flex:none}
 a.icon{display:inline-flex;align-items:center;justify-content:center;color:inherit;cursor:pointer}
-a.icon:focus-visible{outline:3px solid #e6162c80;outline-offset:2px}
+a.icon:focus-visible{outline:3px solid var(--accent-alpha-80);outline-offset:2px}
 .tools .icon,.arrows .icon,.sheet .icon{background:var(--fill)}
 .orbit .xray{font-size:10px;font-weight:700;flex-direction:column;gap:1px;line-height:1.1}
 .icon.active,.icon:hover:not(:disabled),.component:hover:not(:disabled),.option:hover{color:var(--red);background:var(--tint)}
@@ -93,7 +93,7 @@ main[aria-busy=true],.switching .stage>:not(.loader),.switching .components,.swi
 .stage .loadInfo{position:static;font-family:inherit;color:var(--muted)}
 .stage .loadInfo b{color:var(--ink)}
 .orbit{position:absolute;top:49%;right:var(--pad);transform:translateY(-50%);display:flex;flex-direction:column;border-radius:26px;padding:3px;gap:3px}
-.primary,.play{background:var(--red);color:white;box-shadow:0 2px 4px #e4092022}
+.primary,.play{background:var(--red);color:white;box-shadow:0 2px 4px var(--accent-alpha-22)}
 .primary{height:44px;border-radius:30px;padding:0 21px;font-size:15px;white-space:nowrap}
 .bar .primary{min-width:140px}
 .primary:hover,.play:hover{background:#c6061b}
@@ -127,7 +127,7 @@ dialog::backdrop{background:#0b12243d;backdrop-filter:blur(5px)}
 .option svg{color:var(--red);margin-left:auto}
 .sheet:has(.vehicleFilter){display:flex;flex-direction:column;max-height:calc(88dvh - 2px);padding:20px 18px 12px}
 .pickerSearch{display:flex;align-items:center;gap:9px;flex:none;min-height:44px;margin-bottom:10px;border:1px solid var(--line);border-radius:13px;padding:0 4px 0 12px;color:var(--muted)}
-.pickerSearch:focus-within{border-color:var(--red);box-shadow:0 0 0 2px #e6162c18}
+.pickerSearch:focus-within{border-color:var(--red);box-shadow:0 0 0 2px var(--accent-alpha-18)}
 .pickerSearch input{flex:1;min-width:0;height:42px;border:0;outline:0;background:none;color:var(--ink);font-size:16px;padding:0}
 .pickerSearch input::-webkit-search-cancel-button{display:none}
 .pickerSearch button{width:40px;height:40px;border-radius:50%}
@@ -488,3 +488,9 @@ dialog:has(.betaNotice){width:min(460px,92vw);max-height:94dvh;background:white;
 @media(max-height:740px){.welcomeCar{width:66%;margin:0 auto 6px}.betaNotice p{font-size:14px;margin:8px 0}}
 .about .showWelcome{display:flex;align-items:center;gap:12px;min-height:44px;text-align:start}
 .about .showWelcome:hover,.about .showWelcome:focus-visible{color:var(--red)}
+
+/* User-selectable interface accent; vehicle paint remains independent. */
+:root{--interface-accent:#e40920;--interface-tint:#fff1f3;--interface-on-accent:#fff;--accent-alpha-80:color-mix(in srgb,var(--interface-accent) 50%,transparent);--accent-alpha-22:color-mix(in srgb,var(--interface-accent) 13%,transparent);--accent-alpha-18:color-mix(in srgb,var(--interface-accent) 9%,transparent);--accent-alpha-36:color-mix(in srgb,var(--interface-accent) 21%,transparent);--accent-alpha-40:color-mix(in srgb,var(--interface-accent) 25%,transparent);--accent-alpha-14:color-mix(in srgb,var(--interface-accent) 8%,transparent);--accent-alpha-1a:color-mix(in srgb,var(--interface-accent) 10%,transparent);--accent-alpha-12:color-mix(in srgb,var(--interface-accent) 7%,transparent);}
+:root{--interface-tint:color-mix(in srgb,var(--interface-accent) 8%,white)}
+.primary,.play,.quality button[aria-pressed=true],.viewerModes button[aria-pressed=true],.revealHero .heroActions .exploreLink,.draftSpread .primary,.draftAnnotation b,.revealHandle{color:var(--interface-on-accent)!important}
+.accentSettings{margin:16px 0;border:1px solid var(--line);border-radius:12px;padding:12px}.accentSettings summary{display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:650;list-style:none;min-height:32px}.accentSettings summary::-webkit-details-marker{display:none}.accentSettings summary svg:last-child{margin-left:auto}.accentSettings[open] summary svg:last-child{transform:rotate(180deg)}.accentDot{width:23px;height:23px;border-radius:50%;border:1px solid #8885;flex:none}.accentFields{display:flex;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}.accentFields input[type=color]{width:48px;height:42px;padding:3px;border:1px solid var(--line);border-radius:8px;background:transparent;cursor:pointer}.accentFields input[type=text]{min-width:0;flex:1;width:100px;padding:10px;border:1px solid var(--line);border-radius:8px;font:600 14px monospace}.accentFields button{color:var(--red);min-height:44px;padding:0 6px}.accentSettings p{font-size:12px;margin:10px 0 0}

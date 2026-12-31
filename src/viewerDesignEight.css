@@ -1,7 +1,7 @@
 /* AutoSchema 08 · 360° showroom. The existing stage and renderer retain their sizing. */
 main.designEightViewer.studio360 {
-  --red:#e40920; --ink:#14161a; --muted:#535a64; --soft:#eff1f3;
-  --edge:#dfe3e8; --line:#e4e7eb; --tint:#fff1f3;
+  --red:var(--interface-accent, #e40920); --ink:#14161a; --muted:#535a64; --soft:#eff1f3;
+  --edge:#dfe3e8; --line:#e4e7eb; --tint:var(--interface-tint, #fff1f3);
   --lift:0 6px 24px #1823310a,0 1px 3px #18233106;
   --font08:'Segoe UI',DM,system-ui,sans-serif;
   --corner08:13px;
