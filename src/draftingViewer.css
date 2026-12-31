@@ -167,3 +167,81 @@ main.draftingViewer.studio360{height:auto;min-height:100dvh;background:var(--pap
  .draftingViewer.studio360.seated .stage{grid-template-rows:116px minmax(450px,70dvh)}
 }
 @media(max-height:540px) and (min-width:721px){.draftingViewer.studio360 .stage{grid-template-rows:104px 400px 94px}}
+/* Fit the technical sheet to the actual phone viewport, including short phones. */
+@media(max-width:720px) and (orientation:portrait){
+ html:has(.draftingViewer.studio360),body:has(.draftingViewer.studio360),#root:has(.draftingViewer.studio360){height:100%;min-height:0;overflow:hidden}
+ main.draftingViewer.studio360{height:100dvh;min-height:0;overflow:auto;padding-bottom:env(safe-area-inset-bottom)}
+ .draftingViewer.studio360>header{height:clamp(44px,8dvh,60px)}
+ .draftingViewer.studio360:not(.focus):not(.seated) .stage{--identity-height:clamp(82px,15dvh,116px);--parts-height:clamp(98px,17dvh,132px);--dock-height:clamp(84px,15dvh,116px);display:grid;flex:1;min-height:0;height:auto;grid-template-rows:var(--identity-height) minmax(120px,1fr) var(--parts-height) var(--dock-height)}
+ .draftingViewer.studio360:not(.focus):not(.seated) .identity{height:var(--identity-height);min-height:0;padding:6px 0 28px}
+ .draftingViewer.studio360:not(.focus):not(.seated) .viewport{min-height:0;height:100%}
+ .draftingViewer.studio360:not(.focus):not(.seated) .orbit{top:auto;bottom:calc(var(--parts-height) + var(--dock-height) + 10px);right:30px}
+ .draftingViewer.studio360:not(.focus):not(.seated) .part{top:auto;bottom:calc(var(--parts-height) + var(--dock-height) + 10px)}
+ .draftPartsHeading{padding:5px 10px 2px}.draftPartsHeading h2{font-size:15px}
+ .draftXray{min-height:32px;padding:4px 10px}
+ .draftPartsList{min-height:0;padding:3px 8px 5px;align-items:stretch}
+ .draftPartsList button{min-height:0;height:100%;padding:3px;gap:2px}
+ .draftPartsList button img{height:clamp(23px,4.5dvh,35px)}
+ .draftDock{grid-template-rows:30px 44px;padding:3px 0 4px;gap:4px}
+ .draftDock .draftRotation,.draftSpread .primary,.draftDock .scTour{height:44px}
+ .draftSpread input{height:30px}
+ .draftingViewer.studio360.focus .stage,.draftingViewer.studio360.seated .stage{flex:1;min-height:0;height:auto;grid-template-rows:minmax(0,1fr)}
+ .draftingViewer.studio360.focus .viewport,.draftingViewer.studio360.seated .viewport{min-height:0}
+}
+@media(max-width:720px) and (orientation:portrait){
+ .draftDock{column-gap:10px;row-gap:4px;grid-template-columns:44px minmax(0,1fr) minmax(95px,.68fr)}
+ .draftDock .draftRotation{width:44px;outline-offset:2px}
+ .draftDock .draftRotation:focus-visible{outline-offset:1px;outline-width:2px}
+ .draftDock .draftRotation[aria-pressed=true]{outline-offset:1px;outline-width:2px}
+}
+@media(max-width:720px) and (orientation:portrait){
+ .draftingViewer.studio360>header{height:44px}
+ .draftingViewer.studio360:not(.focus):not(.seated) .stage{--identity-height:82px;--parts-height:90px;--dock-height:82px}
+ .draftingViewer.studio360:not(.focus):not(.seated) .stage:has(.draftParts[data-collapsed=true]){--parts-height:34px}
+ .draftParts[data-collapsed=true] .draftPartsList{display:none}
+ .draftPartsHeading{grid-column:1/-1;padding:0 9px}
+ .draftPartsToggle{width:100%;min-height:30px;justify-content:space-between;font-size:14px}
+ .draftPartsToggle[aria-expanded=true] svg{transform:rotate(180deg)}
+ .draftPartsList button{font-size:10px;min-width:68px}
+ .draftPartsList button img{height:24px}
+ .draftingViewer.studio360 .orbit{gap:4px;background:transparent;border:0;right:24px}
+ .draftingViewer.studio360 .orbit .icon{width:36px;height:36px;border:1px solid var(--line);border-radius:6px;background:#fffffff0}
+ .draftingViewer.studio360 .orbit .icon.active{color:var(--red);background:var(--tint);border-color:var(--red)}
+ .draftDock{padding:2px 0;grid-template-rows:30px 44px}
+ .draftInlineTransparency{grid-column:1/-1;grid-row:1;min-width:0;display:flex;align-items:center}
+ .draftInlineTransparency .transparency{position:static;width:100%;min-width:0;height:30px;box-shadow:none;background:none;border:0;padding:0;transform:none}
+ .draftInlineTransparency .transparency input{grid-area:auto;width:auto;flex:1}
+ .draftDock[data-mobile-xray=true] .primary:disabled{opacity:.45}
+}
+@media(min-width:721px){.draftingViewer.studio360 .orbit .xray{display:none}}
+@media(max-width:720px) and (orientation:portrait){
+ .draftingViewer.studio360:not(.focus):not(.seated) .stage{--dock-height:94px}
+ .draftDock{padding:3px 2px 12px;column-gap:10px;row-gap:5px;align-content:start}
+ .draftDock .draftRotation{outline-offset:1px}
+ .draftPartsHeading h2{width:100%;margin:0}
+ .draftPartsToggle{width:100%;padding:0 4px;justify-content:space-between;outline-offset:-2px}
+ .draftPartsToggle:focus-visible{outline:2px solid var(--red);outline-offset:-2px;border-radius:4px}
+ .draftingViewer.studio360 .orbit .xray{display:flex}
+}
+@media(max-width:720px) and (orientation:portrait){
+ .draftingViewer.studio360:not(.focus):not(.seated) .stage{--dock-height:98px;padding-bottom:0}
+ .draftingViewer.studio360:not(.focus):not(.seated) .draftDock{box-sizing:border-box;min-height:98px;align-self:stretch;padding:4px 3px 15px;grid-template-rows:30px 44px;row-gap:5px}
+ .draftPartsHeading h2,.draftPartsHeading .draftPartsToggle{flex:1;width:100%}
+ .draftPartsHeading .draftPartsToggle{display:flex;justify-content:space-between}
+}
+@media(max-width:720px) and (max-height:700px) and (orientation:portrait){
+ .draftingViewer.studio360:not(.focus):not(.seated) .stage{--identity-height:78px;--dock-height:100px}
+ .draftingViewer.studio360:not(.focus):not(.seated) .draftDock{min-height:100px;padding-bottom:17px}
+}
+@media(max-width:720px){
+ .draftingViewer.studio360 .orbit .xray{display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:0;gap:0;padding:0;white-space:nowrap}
+ .draftingViewer.studio360 .orbit .xray svg{width:19px;height:19px;flex:none}
+}
+@media(max-width:720px) and (orientation:portrait){
+ .draftingViewer.studio360 .finishPanel{position:fixed;top:auto;left:50%;right:auto;bottom:max(14px,calc(env(safe-area-inset-bottom) + 10px));transform:translateX(-50%);width:min(370px,calc(100vw - 32px));max-height:calc(100dvh - 120px);padding:8px 14px 10px}
+ .draftingViewer.studio360 .identity .vehicleName{align-self:start;padding-top:5px}
+ .draftingViewer.studio360 .identity .byline{bottom:5px;gap:5px}
+ .draftingViewer.studio360 .identity .finishToggle{border-radius:50%;outline-offset:1px}
+ .draftingViewer.studio360 .identity .finishToggle:focus-visible{outline:2px solid var(--red);outline-offset:1px}
+ .draftingViewer.studio360 .identity h1 button[data-as-model]{gap:3px}
+}

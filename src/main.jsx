@@ -590,7 +590,7 @@ function App(){
     </header>
     <section className="stage" data-make={car.make} data-xray={v.wholeCarXray||undefined} data-night={night||undefined} aria-label={t('3D vehicle viewer')}>
       <div className="glow" ref={v.glow} aria-hidden="true"/>
-      {!film&&!inside&&<DraftingParts key={'parts-'+car.id} {...{car,v,choosePart}}/>}
+      {!film&&!inside&&<DraftingParts key={'parts-'+car.id} {...{car,v,choosePart,mobile}}/>}
       <div className="row identity">
         <div className="vehicleName" data-long={car.name.length>=27||undefined}>
           {mobile&&<span className="mobile360"><Rotate3D size={14}/>{t('360° Showroom')}</span>}
@@ -658,7 +658,7 @@ function App(){
         <Icon icon={RotateCcw} label={t('Reset view')} onClick={v.reset}/>
       </div>}
       {v.inspecting&&!modeDisabled&&<PartInspector {...{v,car,lang,track,watchChapter,choosePart}}/>}
-      {!film&&!inside&&<ShowroomDock {...{car,v,choosePart,staged,focus,percentage}} transparent={<Transparency v={v} inspection/>} tour={<button className="scTour" aria-label={t('Guided Tour')} title={t('Guided Tour')} disabled={modeDisabled} onClick={switchMode}><Play size={19}/><span>{t('Animation')}</span></button>}/>}
+      {!film&&!inside&&<ShowroomDock {...{car,v,choosePart,staged,focus,percentage,mobile}} transparent={<Transparency v={v} inspection/>} tour={<button className="scTour" aria-label={t('Guided Tour')} title={t('Guided Tour')} disabled={modeDisabled} onClick={switchMode}><Play size={19}/><span>{t('Animation')}</span></button>}/>}
       <div className="dock" hidden={!film}>
         <Transport {...{car,v,track,lang,index,film,cc,setCC}}/>
       </div>
