@@ -1,6 +1,7 @@
 import {typeRManual} from './cars/typeRManual.js'
 import {touringCar} from './cars/touringCar.js'
 import {interior} from './cars/civictyperInterior.js'
+import {hondaTypeR,typeRConfig,typeRPlumbing} from './directory/hondaTypeR.js'
 
 // US standard 2021 Type R. Retain the K20C1 and four-seat interior layout,
 // with FK8 axle spacing, track widths, 20-inch tires and manual final drive.
@@ -46,7 +47,8 @@ function details({begin,box,nose,tail,trim,black,lens,daylight,red,led,accent,pa
 }
 
 export function loadCar(studio){
-  return touringCar(studio,'fk8',config,{
+  return touringCar(studio,'fk8',typeRConfig(config),{
+    plumbing:typeRPlumbing,auxiliaries:hondaTypeR,
     details,interior,transmission:typeRManual,manual:true,smoke:true,accent:0xd9182d,
     roofStart:-.19,roofFinish:.757,deck:1.899,division:.136,
   },['all','engine','boost','intake','gearbox','drive','suspension','brakes','exhaust'])

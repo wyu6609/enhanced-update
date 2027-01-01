@@ -463,7 +463,16 @@ function structure(c) {
   for(const axle of c.axles) {
     const {x,radius:y,front:first,label,sign:d}=axle
     const point=(dx,dy,w)=>[x+dx,y+dy,w]
-    cross.box(iron,point(d*.413,.125,0),[.066,.077,r.rail*2])
+    const honda=first&&['accord','civic','hrv'].includes(c.id)
+    if(honda){
+      // Tie the rails together below the Honda cooling stack. The generic
+      // member would intersect the passenger-side accessory drive.
+      const x=r.radiatorX+(c.id==='accord'?0:.082)
+      const height=c.id==='hrv'?.284:.269
+      cross.box(iron,[x,height,0],[.051,.031,r.rail*2])
+      for(const s of sides)cross.bar(slate,[x,height,s*r.rail],
+        [x,c.tire+.124,s*r.rail],.059,.056)
+    }else cross.box(iron,point(d*.413,.125,0),[.066,.077,r.rail*2])
     if(axle.suspension==='beam')continue
     const bar=item(label+'anti-roll bar and links','suspension',[d*.39,-.075,0])
     const ford=first&&(isBronco(c.id)||c.id==='edge')
@@ -484,6 +493,7 @@ function structure(c) {
       sub.bar(slate,right,point(0,0,-r.rail),.049,.056)
       sub.bar(slate,left,point(.167,.138,r.rail),.053,.056)
     }
+    const pivot=honda?(r.frontPivot??.307):.307
     for(const s of sides) {
       const v=uprightZ(axle)
       if(!ford&&!c.design?.stabilizer){
@@ -493,17 +503,17 @@ function structure(c) {
         bar.disk(black,point(.253*d,.04,s*r.rail),Z,.024,.047)
       }
       if(solid||edge||c.design?.cradle)continue
-      sub.box(slate,point(0,-.066,s*.307),[.388,.056,.069],.009)
+      sub.box(slate,point(0,-.066,s*pivot),[.388,.056,.069],.009)
       for(const t of sides) {
-        const p=point(.159*t,-.061,s*.306), q=point(.159*t,.122,s*r.rail)
+        const p=point(.159*t,-.061,s*(pivot-.001)), q=point(.159*t,.122,s*r.rail)
         sub.bar(iron,p,q,.066,.071)
         joints(sub,q,Y)
       }
     }
     if(solid)continue
     if(!edge&&!c.design?.cradle)for(const t of sides) {
-      sub.path(slate,[point(.18*t,-.062,-.307),point(.18*t,-.072,-.204),point(.18*t,-.122,0),
-        point(.18*t,-.072,.204),point(.18*t,-.062,.307)],.026)
+      sub.path(slate,[point(.18*t,-.062,-pivot),point(.18*t,-.072,-.204),point(.18*t,-.122,0),
+        point(.18*t,-.072,.204),point(.18*t,-.062,pivot)],.026)
     }
     if(!first && r.rearSteer) {
       // Rear spindle actuator and toe links share the outer knuckle hard points.
@@ -999,6 +1009,7 @@ function settings(id,config) {
     tips:2,tip:[rear-.012,Math.max(.184,floor-.022),width*.323],tipRadius:.045,tipColor:silver,
     ...config.running,
   }
+  if(id==='accord'||id==='civic')Object.assign(running,{rail:.489,frontPivot:.448})
   // Also support stand-alone chassis builds that supply their own spec.
   const fit=config.wheelFit??factoryFitments[id]??{
     pattern:running.pattern,count:running.spokes,finish:'silver',lugs:running.lugs,

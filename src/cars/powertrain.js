@@ -122,7 +122,16 @@ export function powertrain({part,profile,id}) {
     for(const s of sides)sleeve(steel,x,y,z+s*24,45,35,6)
   })
   surface(intake('Duct and panel air cleaner',[-.3,.3,.45],true),({box,tube,disk})=>{
-    const x=hybrid?-127:0,y=hybrid?118:352, z=hybrid?247:234
+      if(hybrid){
+        tube(deep,32,[[-127,118,247],[-127,118,294],[-153,233,297],[-121,366,301],[-48,422,308]])
+        for(let i=0;i<6;i++)disk(rubber,-149+i*2,261+i*10,298,35,5,0)
+        box(trim,83,422,319,284,103,149)
+        box(deep,83,443,319,294,8,159)
+        for(let i=-4;i<=4;i++)box(rubber,83+i*29,476,319,13,7,124)
+        for(const x of [-29,187])for(const z of [240,398])box(steel,x,449,z,13,24,5)
+        return
+      }
+      const x=0,y=352,z=234
     tube(deep,33,[[x,y,z],[x,y,303],[-109,279,399],[-170,277,482]])
     for(let i=0;i<5;i++)disk(rubber,x,y,z+6*i,36,3)
     box(trim,-203,267,480,140,111,194)

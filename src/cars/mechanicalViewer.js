@@ -58,7 +58,7 @@ function visibleIn(part,mode) {
 // Keep original finishes by reference so a cutaway never changes stored colors.
 export async function mechanicalViewer({renderer,profile,scene,camera,shadow,grid,progress,glassFade,frameCamera,handoff,signal,preview,loadLog,takeBody},
     {id,motor:createEngine,chassis,cabin,exterior,loadBody,chapters,flow,tourTime,panels:buildPanels=createPanelMotion,tourSpans={},rearSuspensionView=false}) {
-  const detailed=detailedVehicle(id)
+  const detailed=detailedVehicle(id)||['accord','hrv','civic','pilot','passport','civictyper','fk8','crv'].includes(id)
   const finishesByMaterial=new Map()
   function serviceFinish(p,base){
     if(!base.isMeshStandardMaterial||!base.vertexColors)return base

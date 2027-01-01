@@ -1,6 +1,7 @@
 import {factoryFitments} from './factoryFitments.js'
 import {factoryTire} from './factoryTire.js'
 import {camryDrive} from './iceDrive.js'
+import {crvService} from './crvService.js'
 import {crvBattery} from './crvBattery.js'
 import {crvRatio,crvMotorRate} from './hybridFlow.js'
 import * as T from 'three'
@@ -366,6 +367,13 @@ function cooling({honda,item,axle,low}) {
     pipes.path(black,[p,add(p,X,.066),[x+.14,mount[1],-.489],add(mount,X,-.066),mount],.019,18,10)
     for(const point of [p,mount])pipes.disk(steel,point,X,.022,.023)
   }
+  if(honda){
+    const tank=item('Engine coolant reserve tank and lid','cooling',[-.34,.37,-.53])
+    tank.box(0xa7c7db,[-1.875,.763,-.443],[.093,.112,.075],.015)
+    tank.box(0xe1e5df,[-1.875,.812,-.443],[.098,.036,.081],.009)
+    tank.disk(carbon,[-1.875,.842,-.443],Y,.024,.022,18)
+    return
+  }
   const bottle=item('Coolant recovery tank and pressure cap','cooling',[-.266,.287,.446])
   const pos=[x+.112,y+.122,.532]
   bottle.box(0xa7c7db,pos,[.108,.133,.104],.02)
@@ -445,6 +453,7 @@ export function platform({part,profile,id,trdBody=false,collectExhaust}) {
     crvBattery(c)
     repairKit(c)
     auxiliaryBattery(c)
+    crvService(c)
     finish()
   }
   // Keep road wheels and half shafts phased with the output stubs of the

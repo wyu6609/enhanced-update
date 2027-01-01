@@ -1,3 +1,5 @@
+import {hondaFour} from './hondaFour.js'
+import {hondaV6,passportCoolantPath} from './hondaV6.js'
 import {fordCoolantPath} from './fordEngineBay.js'
 import {accessories,storage,transverseSilencer,detailedVehicle} from './serviceHardware.js'
 import {hondaCVT,hondaAutomatic} from '../cars/hondaTransmissions.js'
@@ -378,6 +380,12 @@ export function directoryConfig(id,vehicle=vehicles[id]) {
   if(id==='venue'&&v.trim==='SE'&&drive==='fwd')venueHardware(motor,running,design,axis,tire,clearance)
   if(motor.frontIntercooler)motor.coolerX=(running.radiatorX??front+.255)-.09
   configureTransmission(id,motor,design)
+  if(id==='passport')design.coolantPath=passportCoolantPath
+  const service=['pilot','passport'].includes(id)?hondaV6:['accord','civic','hrv'].includes(id)?hondaFour:null
+  if(service){
+    const base=design.auxiliaries
+    design.auxiliaries=c=>{base?.(c);service(c)}
+  }
   return {id,front,rear,rearBumper:id.startsWith("bronco")?rear-.32:undefined,axis,length,width,height,base:-axis+tire+.11,trackFront,trackRear,
     floor:id==='bronco2'?.52:id==='broncosport'?.49:id==='venue'?.303:id==='tucson'?.364:id==='sonata'?.235:id==='santafe'?.391:id==='palisade'?.41:id==='pilot'?.445:id==='passport'?.465:floor,clearance,tire,tireRear,drive,motor,running,design,style:v.kind}
 }

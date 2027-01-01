@@ -215,10 +215,20 @@ function conventionalSupply(build,id,type,x,y,z){
     master.disk(steel,[x+t*.078,y,z],X,.036,.011,18)
     master.disk(black,[x+t*.044,y+.035,z],Y,.015,.034,14)
   }
-  master.box(0xd9d6bd,[x,y+.077,z],[.159,.065,.091],.014)
-  master.box(0xf4f1e0,[x,y+.078,z],[.162,.007,.094])
-  master.disk(black,[x-.037,y+.118,z],Y,.033,.024,22)
-  master.disk(0xe8b523,[x-.037,y+.131,z],Y,.021,.003,18)
+  if(id==='crv'){
+    // Remote brake-fluid supply on the opposite side of the hybrid cowl.
+    master.box(0xd9d6bd,[-1.236,.882,-.361],[.114,.086,.095],.012)
+    master.box(0xf4f1e0,[-1.236,.889,-.361],[.119,.008,.1])
+    master.disk(black,[-1.252,.939,-.361],Y,.035,.028,24)
+    master.disk(0xe8b523,[-1.252,.954,-.361],Y,.019,.004,20)
+    for(const t of signs)master.path(black,[[-1.236+t*.026,.849,-.361],[-1.175+t*.015,.805,-.36],
+      [-1.138+t*.015,.78,-.247],[-1.131+t*.015,.764,.16],[-1.129+t*.015,.728,.34],[x+t*.044,y+.05,z]],.007,24)
+  }else{
+    master.box(0xd9d6bd,[x,y+.077,z],[.159,.065,.091],.014)
+    master.box(0xf4f1e0,[x,y+.078,z],[.162,.007,.094])
+    master.disk(black,[x-.037,y+.118,z],Y,.033,.024,22)
+    master.disk(0xe8b523,[x-.037,y+.131,z],Y,.021,.003,18)
+  }
   const labels={schematic:'Brake assist unit (schematic)',vacuum:'Vacuum brake booster',electric:'Electric brake booster',servo:'Tandem motor cylinder',
     accumulator:'Hydraulic brake booster',electronic:'Electronically controlled brake booster'}
   const assist=build(labels[type],[.29,.14,.26*driver],

@@ -444,6 +444,10 @@ export async function loadFleet(id,{signal,profile}={}){
     }
     fitDoors(id,groups,materials)
     fitLids(id,groups,materials)
+    if(id==='civictyper'||id==='fk8'){
+      const {clearTypeRBay}=await import('../directory/hondaTypeR.js')
+      clearTypeRBay(id,groups,moveIslands)
+    }
     fitLights(id,groups,names,materials,finishes)
     fitDoorCards(id,groups)
     fitSensorMount(id,groups.get('windshield'))
