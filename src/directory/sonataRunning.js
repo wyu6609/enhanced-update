@@ -401,16 +401,17 @@ function fuelTank({item}){
   tank.box(matte,[.747,.288,0],[.483,.073,.362],.028)
   tank.disk(cast,[.768,.32,.247],Y,.053,.015,20)
   tank.disk(black,[.768,.331,.247],Y,.043,.011,18)
+  // Tuck the filler beneath the imported panel's inward taper.
   const neck=item('Fuel filler neck, vent and cap','frame',[.162,.078,.315])
   const path=[[.941,.219,.361],[.991,.165,.439],[1.024,.183,.537],[1.04,.219,.63],
     [1.092,.326,.661],[1.211,.369,.66],[1.298,.47,.668],[1.378,.526,.662],
     [1.406,.589,.658],[1.411,.737,.649],[1.412,.785,.672],
-    [1.422,.809,.738],[1.446,.891,.815],[1.489,.954,.851]]
+    [1.422,.809,.699],[1.446,.891,.73],[1.489,.954,.761]]
   neck.path(grey,path,.017,37,10)
   neck.path(black,path.map(v=>add(v,X,-.022)),.004,34,8)
-  neck.disk(grey,[1.489,.954,.85],Z,.024,.042,20)
-  neck.disk(matte,[1.489,.954,.872],Z,.034,.017,24)
-  neck.box(black,[1.489,.954,.881],[.051,.011,.006],.002)
+  neck.disk(grey,[1.489,.954,.76],Z,.024,.042,20)
+  neck.disk(matte,[1.489,.954,.782],Z,.034,.017,24)
+  neck.box(black,[1.489,.954,.791],[.051,.011,.006],.002)
 }
 
 // GDI 8AT 2WD. A flex at the engine, then the two-step can, a long

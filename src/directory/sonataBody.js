@@ -12,6 +12,7 @@ const sides=[-1,1],label=s=>s>0?'Left':'Right'
 const run=(a,b,n)=>seq(n,t=>mix(a,b,t))
 const soft=(v,e=.65)=>Math.sign(v)*Math.abs(v)**e
 const bell=(d,w)=>Math.exp(-((d/w)**2))
+const doorOffset=(s,rear)=>[rear?.345:-.353,.021,s*1.568]
 const hinge=spline([[.184,-.884],[.288,-.896],[.552,-.932],[.716,-.933],[.861,-.917],[.982,-.853]])
 const post=spline([[.194,.239],[.541,.217],[.739,.221],[.909,.244],[1.035,.271]])
 const dogleg=spline([[.206,.761],[.271,.826],[.378,.91],[.478,.987],[.59,1.061],
@@ -107,7 +108,7 @@ function flanks(c,s){
   // a door joint. Every crease, valley and door pocket is sampled explicitly.
   for(const rear of [false,true]){
     const a=rear?post:hinge,b=rear?dogleg:post,id=tag+(rear?' rear':' front')
-    const [px,py]=pulls[+rear],offset=[rear?.345:-.353,.021,s*1.568]
+    const [px,py]=pulls[+rear],offset=doorOffset(s,rear)
     begin(id+' door',offset)
     const grid=[],n=steps(90)
     const marks=[sill,x=>lower(x)-.056,lower,x=>lower(x)+.023,
@@ -159,22 +160,33 @@ function flanks(c,s){
 
 function doorCard(c,s,rear,id,[delta]){
   const {begin,skin,bead,box,rod,black,trim,silver,seal,leather,belt}=c
-  const left=rear?post:hinge,right=rear?dogleg:post
+  const fit=c.cabinOnly
+  // The imported skin starts just above the SEL sill and has a slightly
+  // lower beltline. Return the liner to its folded edges at each height.
+  const bottom=fit?.308:.272
+  const left=rear?post:fit?y=>hinge(y)+.028:hinge,right=rear?dogleg:post
+  const hem=spline([[.30,.853],[.38,.89],[.514,.911],[.68,.918],
+    [.803,.891],[.921,.844],[1.028,.774]])
   const at=(t,y,d=0)=>{
     const x=mix(left(y)+.016,right(y)-.016,t)
     return [x,y,s*((rear?.788:.794)+.023*curve(.358,.269,y)-d)]
   }
   begin(id+' door card',[delta,.137,s*1.129],'cab')
   const edge=seq(42,t=>{
+    if(fit){
+      const y=rear?mix(.975,1.017,t):mix(.942,.975,t)
+      return [mix(left(y)+.016,right(y)-.016,t),y,s*hem(y)]
+    }
     const x=mix(intersect(left,belt)+.016,intersect(right,belt)-.016,t)
     return [x,belt(x)-.012,s*(c.width(x,belt(x))-.012)]
   })
-  const card=(u,d=0)=>edge.map((p,j)=>at(j/42,mix(.272,p[1],u),d))
+  const card=(u,d=0)=>edge.map((p,j)=>at(j/42,mix(bottom,p[1],u),d))
   skin(trim,[card(.001,-.025),card(.027),card(.37),card(.87),card(.97),card(1,-.008),edge])
   for(const t of [0,1])skin(trim,seq(31,q=>{
-    const p=at(t,mix(.272,edge[t*42][1],q))
-    return [p,[p[0],p[1],p[2]+.037*s]]
+    const p=at(t,mix(bottom,edge[t*42][1],q))
+    return [p,[p[0],p[1],fit?s*hem(p[1]):p[2]+.037*s]]
   }))
+  if(fit)skin(trim,[card(.001,-.025),card(.001,-.059)])
   const line=(t,y,d=0)=>at(t,y+(rear?.045:.025)*t,d)
   const inset=(f,d)=>run(.037,.914,32).map(t=>line(t,
     mix(.555+.019*curve(.24,.13,t),.849-.119*curve(.21,.82,t),f),d))
@@ -189,14 +201,14 @@ function doorCard(c,s,rear,id,[delta]){
     box(black,...line(u,.617+.103*curve(.422,.11,u),z),.037,.014,.025,.006)
     box(silver,...line(u,.625+.103*curve(.422,.11,u),z),.008,.002,.021)
   }
-  const pocket=(a,d)=>run(.188,.858,26).map(t=>at(t,.31+a+.059*curve(.582,.858,t),d))
+  const pocket=(a,d)=>run(.188,.858,26).map(t=>at(t,(fit?.334:.31)+a+.059*curve(.582,.858,t),d))
   skin(trim,[pocket(.137,.001),pocket(0,.004),pocket(.017,.053),pocket(.116,.055),
     pocket(.127,.041),pocket(.038,.035)])
   for(let i=0;i<11;i++)bead(seal,[at(.036,.393+.013*i,.011),at(.157+.001*i,.388+.013*i,.011)],.004)
   if(!rear)rod(black,at(.055,.899),at(.055,.899,.017),.031,22)
 }
 
-function glasshouse(c){
+function glasshouse(c,cabinOnly){
   const {begin,bead,box,rod,skin,belt,cowl,rx,screen,backlight,side,short,paint,black,trim,
     silver,seal,glass,tint}=c
   const n=short?40:68,ts=seq(n,t=>t)
@@ -210,16 +222,18 @@ function glasshouse(c){
     const reveal=.0081*bell(Math.abs(v)-.937,.019)
     return [x,roofLine(t)-mix(.053,.058,t)*a+arc*(.019*(a-a**7)-reveal),z+v*.018*arc]
   }
-  begin('Steel roof',[.191,1.261,0])
-  const roofTs=[...ts,.476].sort((a,b)=>a-b)
-  skin(paint,roofTs.map(t=>run(-1,1,short?120:172).map(v=>roof(t,v))))
-  for(const s of sides)bead(trim,ts.map(t=>roof(t,s*.937)),.006)
-  begin('Roof bows and windshield headers',[.181,1.113,0])
-  for(const x of [.031,.288,.634,.946])skin(trim,[[-.029,.007],[-.022,.028],[.021,.029],[.029,.007]]
-    .map(([dx,h])=>run(-1,1,56).map(v=>{
-      const [a,y,z]=roof(x+dx,v)
-      return [a,y-h,z]
-    })))
+  if(!cabinOnly){
+    begin('Steel roof',[.191,1.261,0])
+    const roofTs=[...ts,.476].sort((a,b)=>a-b)
+    skin(paint,roofTs.map(t=>run(-1,1,short?120:172).map(v=>roof(t,v))))
+    for(const s of sides)bead(trim,ts.map(t=>roof(t,s*.937)),.006)
+    begin('Roof bows and windshield headers',[.181,1.113,0])
+    for(const x of [.031,.288,.634,.946])skin(trim,[[-.029,.007],[-.022,.028],[.021,.029],[.029,.007]]
+      .map(([dx,h])=>run(-1,1,56).map(v=>{
+        const [a,y,z]=roof(x+dx,v)
+        return [a,y-h,z]
+      })))
+  }
   begin('Headlining and visors',[.214,.959,0],'cab')
   skin(liner,ts.map(t=>run(-1,1,38).map(v=>{
     const [x,y,z]=roof(t,v)
@@ -238,6 +252,7 @@ function glasshouse(c){
   rod(trim,[-.341,1.293,0],[-.228,1.218,0],.017)
   box(trim,-.207,1.231,0,.041,.078,.264,.019)
   box(silver,-.186,1.231,0,.006,.061,.247,.003)
+  if(cabinOnly)return
   begin('Black roof antenna',[.564,1.346,0])
   const fin=(x,h,w)=>seq(22,t=>[x,h+.012*Math.cos(t*Math.PI*2),w*Math.sin(t*Math.PI*2)])
   skin(black,[fin(.871,1.385,.005),fin(.933,1.402,.035),fin(1.037,1.396,.041),
@@ -346,7 +361,7 @@ function glasshouse(c){
   }
 }
 
-export function sonataBody({part,config,vehicle,profile}){
+export function sonataBody({part,config,vehicle,profile,cabinOnly=false}){
   const shell=[]
   const kit=builder((name,system,offset)=>{
     const group=part(name,system,offset)
@@ -355,7 +370,7 @@ export function sonataBody({part,config,vehicle,profile}){
   })
   const short=profile?.tier==='Low'||profile?.tier==='Medium'
   if(short)kit.bead=continuousTrim(kit)
-  const c={...kit,...surfaces(config),short,vehicle,
+  const c={...kit,...surfaces(config),short,vehicle,cabinOnly,
     paint:material('Metallic pearl',styleFor('sonata',vehicle).color,.421,.218),
     black:material('Gloss black',0x0b0f15,.347,.206),
     trim:material('Grained black',0x25282f,.074,.641),
@@ -368,12 +383,20 @@ export function sonataBody({part,config,vehicle,profile}){
     leather:material('Soft urethane',0x282b33,.05,.591),
     lcd:material('Display',0x0f1927,.143,.122,0x0c1522),
     ink:material('Instrument markings',0xeff5fe,.162,.171,0x434f56)}
-  for(const s of sides)flanks(c,s)
-  glasshouse(c)
-  sonataFront(c)
-  sonataRear(c)
+  // Keep the SEL cabin on its original datums without tessellating a second
+  // shell when the shared DN8 panels have loaded.
+  if(cabinOnly){
+    for(const s of sides)for(const rear of [false,true]){
+      doorCard(c,s,rear,label(s)+(rear?' rear':' front'),doorOffset(s,rear))
+    }
+  }else for(const s of sides)flanks(c,s)
+  glasshouse(c,cabinOnly)
+  if(!cabinOnly){
+    sonataFront(c)
+    sonataRear(c)
+  }
   sonataCabin(c)
   sonataControls(c)
   kit.finish()
-  registerTrim(shell,{...c,w:config.width/2})
+  if(!cabinOnly)registerTrim(shell,{...c,w:config.width/2})
 }
