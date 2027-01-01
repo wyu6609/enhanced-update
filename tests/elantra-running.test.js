@@ -15,7 +15,7 @@ function near(actual,expected,tolerance=.0005){
     'Expected '+expected+' +/- '+tolerance+' m, got '+actual+' m')
 }
 
-test('2024 Elantra SE pairs the port-injected Atkinson four with a chain IVT',()=>{
+test('2021 Elantra SE pairs the port-injected Atkinson four with a chain IVT',()=>{
   const c=directoryConfig(id)
   const {motor:m,running:r}=c
   assert.equal(c.drive,'fwd')
@@ -27,8 +27,9 @@ test('2024 Elantra SE pairs the port-injected Atkinson four with a chain IVT',()
   assert.deepEqual(m.firing,[1,3,4,2])
   assert.equal(vehicle.tire,'195/65R15')
   assert.deepEqual([r.spokes,r.rimWidth,r.wheelOffset,r.lugRadius],[5,6,.042,.05715])
-  near(-c.front-c.axis,.92)
-  near(c.rear-c.axis,1.07)
+  assert.equal(vehicle.year,2021)
+  near(-c.front-c.axis,.895)
+  near(c.rear-c.axis,1.06)
   const regular=directoryConfig('elantra',{...vehicle,trim:'SEL'})
   assert.notEqual(regular.design.rearSuspension,c.design.rearSuspension)
   assert.equal(regular.design.transmission,c.design.transmission)

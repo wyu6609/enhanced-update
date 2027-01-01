@@ -61,7 +61,7 @@ const split={
 // Front hub to bumper, mm. Same-generation references used where noted
 // in docs/directory-silhouettes.md. Rear overhang is always the remainder.
 const measuredFront={
-  corolla:935,elantra:920,tucson:895,venue:790,sportage:904,cx5:965,cx50:960,outback:1021,
+  corolla:935,elantra:895,tucson:895,venue:790,sportage:904,cx5:965,cx50:960,outback:1021,
   pilot:1018.54,palisade:965,santafe:915,sonata:950,
 }
 const spokes={

@@ -12,7 +12,7 @@ import {bodySurfaces} from '../src/directory/surfacing.js'
 const close=(a,b,msg)=>assert.ok(Math.abs(a-b)<.0005,msg+' '+a+' vs '+b)
 
 test('Directory axle stations use the measured bumper offsets where available',()=>{
-  for(const [id,mm] of Object.entries({corolla:935,elantra:920,kona:860,tucson:895,venue:790,sportage:904,
+  for(const [id,mm] of Object.entries({corolla:935,elantra:895,kona:860,tucson:895,venue:790,sportage:904,
     cx5:965,cx50:960,outback:1021,pilot:1018.54,palisade:965,santafe:915,sonata:950,explorer:856})){
     const c=directoryConfig(id)
     close(-c.axis-c.front,mm*.001,id)
