@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>404 · Page not found | AutoSchema3D</title>
+  <base href="/enhanced-update/">
+  <script>
+    // Vite and standalone previews serve the project at the origin root.
+    const base = document.querySelector('base')
+    if (!location.pathname.startsWith(new URL(base.href).pathname)) base.href = '/'
+  </script>
+  <link rel="icon" href="favicon.ico">
+  <style>
+    @font-face{font-family:DM;src:url(fonts/dm-sans.woff2) format('woff2');font-display:swap}
+    *{box-sizing:border-box}
+    body{margin:0;background:white;color:#15171e;font:16px DM,system-ui,sans-serif;--red:#c71132}
+    a{color:inherit;text-decoration:none}
+    a:focus-visible{outline:3px solid #335cee;outline-offset:4px}
+    header{padding:18px 5%;border-bottom:1px solid #eceef2}
+    header a{display:inline-flex;align-items:center;gap:8px;color:var(--red);font-size:20px;font-weight:800;letter-spacing:-.9px}
+    main{text-align:center;padding:clamp(20px,6vh,72px) 16px 36px}
+    figure{position:relative;isolation:isolate;margin:0 auto 16px;width:min(100%,720px,88vh);aspect-ratio:2.05}
+    figure:before{content:"";position:absolute;inset:0 -2%;background:linear-gradient(#e6eaf1 1px,transparent 1px),linear-gradient(90deg,#e6eaf1 1px,transparent 1px);background-size:28px 28px;mask-image:radial-gradient(ellipse,#000,transparent 74%)}
+    strong{position:absolute;inset:0;color:#e5e9ef;font-size:min(30vw,214px,26vh);line-height:.83;letter-spacing:-.07em;padding-right:.07em;font-weight:900}
+    figure img{position:absolute;width:76%;left:12%;bottom:0;mix-blend-mode:multiply}
+    .shell{clip-path:inset(0 50% 0 0)}
+    .inside{clip-path:inset(0 0 0 50%)}
+    figure:after{content:"";position:absolute;inset:29% auto 2% 50%;width:2px;background:var(--red);border-radius:2px}
+    small{color:var(--red);font-weight:800;letter-spacing:.15em;font-size:12px}
+    h1{font-size:clamp(32px,5vw,52px);line-height:1.05;letter-spacing:-.055em;margin:10px 0}
+    p{color:#575f70;line-height:1.5;margin:0 auto 26px}
+    nav{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+    nav a{border-radius:30px;border:1px solid #d6dae1;padding:13px 22px;font-weight:700;font-size:15px}
+    nav a:first-child{background:var(--red);border-color:transparent;color:white}
+    nav a:hover{box-shadow:0 4px 16px #13243824}
+    @media(max-width:460px){nav{flex-direction:column;max-width:290px;margin:auto}main{padding-top:10vh}}
+    @media(max-height:520px){figure{display:none}main{padding-top:24px}}
+  </style>
+</head>
+<body>
+  <header><a href="./"><img src="mark.svg" width="25" height="25" alt="">AutoSchema3D</a></header>
+  <main>
+    <figure aria-hidden="true">
+      <strong>404</strong>
+      <img class="shell" src="showroom/exterior/taycanct.webp" alt="">
+      <img class="inside" src="showroom/hero/taycanct.webp" alt="">
+    </figure>
+    <small>ERROR 404</small>
+    <h1>Page not found</h1>
+    <p>This link may be outdated or the address may be incorrect.</p>
+    <nav aria-label="Explore AutoSchema3D">
+      <a href="./">Back to showroom</a>
+      <a href="taycanct/exploded/">Explore the Taycan in 3D</a>
+    </nav>
+  </main>
+</body>
+</html>

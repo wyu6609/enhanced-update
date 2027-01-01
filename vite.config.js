@@ -12,6 +12,23 @@ import {cpSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, unli
 import {join} from 'node:path'
 import {parseRoute, routeDirectories} from './src/routes.js'
 
+// GitHub Pages serves the public 404 document for missing navigations.
+// Mirror it locally before Vite can rewrite unknown URLs to the app shell.
+function missingPages() {
+  function install(server) {
+    server.middlewares.use((req, res, next) => {
+      if (!['GET','HEAD'].includes(req.method) || !req.headers.accept?.includes('text/html')) return next()
+      const path = req.url.split('?')[0]
+      if (['/', '/index.html', '/404.html', '/plaid', '/plaid/', '/plaid/index.html'].includes(path)
+          || parseRoute(path) || path.startsWith('/docs/') || /\.[^/]+$/.test(path) && !path.endsWith('.html')) return next()
+      res.writeHead(404, {'Content-Type':'text/html; charset=utf-8', 'Cache-Control':'no-store'})
+      res.end(readFileSync(new URL('./public/404.html', import.meta.url)))
+    })
+  }
+  return {name:'missing-pages', configureServer:install, configurePreviewServer:install}
+}
+
+
 // Serve the same entry at clean URLs in development. Let Vite handle its
 // normal module transforms, HMR and query parameters.
 function devRoutes() {
@@ -193,4 +210,4 @@ export default defineConfig({ cacheDir: '.cache/vite', base: './',
     }),
   },
   build:{rollupOptions:{input:{index:'index.html',plaid:'plaid/index.html'}}},
-  plugins: [react(),devRoutes(),offlineAssets()] })
+  plugins: [react(),devRoutes(),missingPages(),offlineAssets()] })
