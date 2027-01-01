@@ -12,6 +12,24 @@ import {cpSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, unli
 import {join} from 'node:path'
 import {parseRoute, routeDirectories} from './src/routes.js'
 
+import alignment from './src/revealAlignment.json' with {type:'json'}
+import {revealPaths, revealAlignment, hasDetailOverlay, originalArtworkFamily, desktopArtworkFamily, desktopArtworkQuery} from './src/artworkSources.js'
+
+// Inline only the featured vehicles' geometry. Missing URLs must work without the app bundle.
+function missingDocument() {
+  const html = readFileSync(new URL('./public/404.html',import.meta.url),'utf8')
+  const featured = [...html.matchAll(/^ +\['([a-z0-9]+)',/gm)].map(match=>match[1])
+  function pairs(family) {
+    return Object.fromEntries(featured.map(id=>{
+      const {hero,exterior} = revealPaths(id,family)
+      const box = revealAlignment(id,family,alignment)
+      return [id,{hero,exterior,box,overlay:hasDetailOverlay(id,family)}]
+    }))
+  }
+  const art = {query:desktopArtworkQuery, mobile:pairs(originalArtworkFamily), desktop:pairs(desktopArtworkFamily)}
+  return html.replace('/* showroom-data */ null',JSON.stringify(art))
+}
+
 // GitHub Pages serves the public 404 document for missing navigations.
 // Mirror it locally before Vite can rewrite unknown URLs to the app shell.
 function missingPages() {
@@ -19,10 +37,14 @@ function missingPages() {
     server.middlewares.use((req, res, next) => {
       if (!['GET','HEAD'].includes(req.method) || !req.headers.accept?.includes('text/html')) return next()
       const path = req.url.split('?')[0]
-      if (['/', '/index.html', '/404.html', '/plaid', '/plaid/', '/plaid/index.html'].includes(path)
+      if (path === '/404.html') {
+        res.setHeader('Content-Type','text/html; charset=utf-8')
+        return res.end(missingDocument())
+      }
+      if (['/', '/index.html', '/plaid', '/plaid/', '/plaid/index.html'].includes(path)
           || parseRoute(path) || path.startsWith('/docs/') || /\.[^/]+$/.test(path) && !path.endsWith('.html')) return next()
       res.writeHead(404, {'Content-Type':'text/html; charset=utf-8', 'Cache-Control':'no-store'})
-      res.end(readFileSync(new URL('./public/404.html', import.meta.url)))
+      res.end(missingDocument())
     })
   }
   return {name:'missing-pages', configureServer:install, configurePreviewServer:install}
@@ -136,6 +158,7 @@ function offlineAssets() {
     name: 'autoschema3d-offline-assets',
     apply: 'build',
     writeBundle({dir}, bundle) {
+      writeFileSync(join(dir,'404.html'),missingDocument())
       // Only replace the production copies. Keep the full import for
       // development, and version both files together for returning visitors.
       const source=join(dir,'juniper/juniper-v2')

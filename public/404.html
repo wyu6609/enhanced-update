@@ -25,6 +25,11 @@
     figure:before{content:"";position:absolute;inset:0 -2%;background:linear-gradient(#e6eaf1 1px,transparent 1px),linear-gradient(90deg,#e6eaf1 1px,transparent 1px);background-size:28px 28px;mask-image:radial-gradient(ellipse,#000,transparent 74%)}
     strong{position:absolute;inset:0;color:#e5e9ef;font-size:min(30vw,214px,26vh);line-height:.83;letter-spacing:-.07em;padding-right:.07em;font-weight:900}
     figure img{position:absolute;width:76%;left:12%;bottom:0;mix-blend-mode:multiply}
+    .pair{position:absolute;width:76%;left:12%;bottom:0;aspect-ratio:2;mix-blend-mode:multiply}
+    .pair img,.outer{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:normal}
+    .outer{overflow:hidden;clip-path:inset(0 50% 0 0)}
+    .overlay .outer{clip-path:none}
+    .masked{mask:url(showroom/details/mobile/m2-mask.svg) center/100% 100% no-repeat}
     .shell{clip-path:inset(0 50% 0 0)}
     .inside{clip-path:inset(0 0 0 50%)}
     figure:after{content:"";position:absolute;inset:29% auto 2% 50%;width:2px;background:var(--red);border-radius:2px}
@@ -44,16 +49,76 @@
   <main>
     <figure aria-hidden="true">
       <strong>404</strong>
-      <img class="shell" src="showroom/exterior/taycanct.webp" alt="">
-      <img class="inside" src="showroom/hero/taycanct.webp" alt="">
+      <noscript>
+        <img class="shell" src="showroom/exterior/taycanct.webp" alt="">
+        <img class="inside" src="showroom/hero/taycanct.webp" alt="">
+      </noscript>
     </figure>
     <small>ERROR 404</small>
     <h1>Page not found</h1>
     <p>This link may be outdated or the address may be incorrect.</p>
     <nav aria-label="Explore AutoSchema3D">
       <a href="./">Back to showroom</a>
-      <a href="taycanct/exploded/">Explore the Taycan in 3D</a>
+      <a id="explore" href="taycanct/exploded/">Explore the Taycan in 3D</a>
     </nav>
   </main>
+  <script>
+    // Pick once so both halves and the destination always share a vehicle.
+    const vehicles = [
+        ['juniper', 'Model Y Juniper'],
+        ['models', 'Model S Plaid'],
+        ['model3', 'Model 3'],
+        ['modelx', 'Model X Plaid'],
+        ['cybertruck', 'Cybertruck'],
+        ['gt3rs', '911 GT3 RS'],
+        ['taycanct', 'Taycan'],
+        ['chiron', 'Chiron'],
+        ['divo', 'Divo'],
+        ['f90', 'M5 Competition'],
+        ['g90', 'M5'],
+        ['m3', 'M3 Competition'],
+        ['x6', 'X6 M Competition'],
+        ['m2', 'M2'],
+        ['rs3', 'RS 3'],
+        ['rs5', 'RS 5'],
+        ['rs7r', 'RS7-R']
+    ]
+    // Local review links can repeat a specific split without changing live selection.
+    const preview = ['localhost','127.0.0.1'].includes(location.hostname)
+      && new URLSearchParams(location.search).get('preview')
+    const [id, model] = vehicles.find(([key]) => key === preview) || vehicles[Math.floor(Math.random() * vehicles.length)]
+    const figure = document.querySelector('figure')
+    const art = /* showroom-data */ null
+    if (art && id !== 'taycanct') {
+      const desktop = matchMedia(art.query).matches && !navigator.userAgentData?.mobile &&
+        !/Android|iPhone|iPad|iPod|Mobile|Windows Phone|IEMobile|Opera Mini/i.test(navigator.userAgent) &&
+        !(navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+      const {hero, exterior, box, overlay} = (desktop ? art.desktop : art.mobile)[id]
+      const [width,height,left,top] = box.map(value => value + '%')
+      // Clip the fixed frame, independently of the exterior's scale and offset.
+      const pair = document.createElement('div')
+      pair.className = overlay ? 'pair overlay' : 'pair'
+      const outer = document.createElement('div')
+      outer.className = 'outer'
+      const shell = new Image(), inside = new Image()
+      shell.alt = inside.alt = ''
+      Object.assign(shell.style, {width,height,left,top})
+      shell.src = exterior
+      inside.src = hero
+      inside.className = overlay && id === 'm2' ? 'inside masked' : 'inside'
+      outer.append(shell)
+      pair.append(outer,inside)
+      figure.append(pair)
+    } else for (const [side, folder] of [['shell', 'exterior'], ['inside', 'hero']]) {
+      const image = new Image()
+      image.className = side
+      image.alt = ''
+      image.src = 'showroom/' + folder + '/' + id + '.webp'
+      figure.append(image)
+    }
+    const explore = document.getElementById('explore')
+    explore.href = id + '/exploded/'
+    explore.textContent = 'Explore the ' + model + ' in 3D'
+  </script>
 </body>
 </html>
