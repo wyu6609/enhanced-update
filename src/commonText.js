@@ -9,10 +9,6 @@ export const commonText={
   'AutoSchema3D Beta':['AutoSchema3D 测试版','AutoSchema3D बीटा','AutoSchema3D বিটা'],
   'BETA':['测试版','बीटा','বিটা'],
   'Welcome to':['欢迎使用','स्वागत है','স্বাগতম'],
-  'AutoSchema3D is an experiment in agentic software development.':[
-    'AutoSchema3D 是一次用 AI 智能体开发软件的实验。',
-    'AutoSchema3D एआई एजेंटों से सॉफ़्टवेयर बनवाने का एक प्रयोग है।',
-    'AutoSchema3D হলো এআই এজেন্ট দিয়ে সফটওয়্যার তৈরির একটি পরীক্ষা।'],
   'Vehicle models and animations are continuously being refined. Some details may differ from real-world specifications.':[
     '车辆模型和动画仍在持续完善中。部分细节可能与实车规格有所不同。',
     'गाड़ियों के मॉडल और एनिमेशन में लगातार सुधार हो रहा है। कुछ विवरण असली गाड़ियों से अलग हो सकते हैं।',
