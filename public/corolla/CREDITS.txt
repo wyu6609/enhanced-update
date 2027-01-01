@@ -1,0 +1,11 @@
+Toyota Corolla 2020 by ItsDiyor
+https://sketchfab.com/ItsDiyor
+https://sketchfab.com/3d-models/toyota-corolla-2020-6d7d34ee42734d1ab28a6b1f1c5fc4fc
+Licensed under Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+
+Adapted for AutoSchema3D from toyota_corolla_2020.glb. Rescaled and
+registered to the axles, separated the panels, glazing and trim for
+articulation, replaced finishes and removed duplicate geometry. Integrated
+with the app's cabin, running gear and powertrain. Indexed, quantized and
+compressed for delivery as body.bin. No endorsement implied.

@@ -26,14 +26,14 @@ export const vehicles = {
     ],
   },
   corolla: {
-    make: 'Toyota', name: 'Toyota Corolla', year: 2024, trim: 'LE', kind: 'sedan',
-    length: 4630, width: 1781, height: 1435, wheelbase: 2700, frontTrack: 1532, rearTrack: 1549, clearance: 135,
-    tire: '205/55R16', drive: 'FWD', engine: '2.0L I4', cc: 1987, bore: 80.5, stroke: 97.6, hp: 169, torque: 151,
-    transmission: 'CVT', frontSuspension: 'MacPherson', rearSuspension: 'Torsion beam', seats: 5, mpg: [32,41,35],
+    make: 'Toyota', name: 'Toyota Corolla', year: 2020, trim: 'SE', kind: 'sedan',
+    length: 4636, width: 1781, height: 1435, wheelbase: 2700, frontTrack: 1532, rearTrack: 1549, clearance: 135,
+    tire: '225/40R18', drive: 'FWD', engine: '2.0L I4', cc: 1987, bore: 80.5, stroke: 97.6, hp: 169, torque: 151,
+    transmission: 'CVT', frontSuspension: 'MacPherson', rearSuspension: 'Multi-link', seats: 5, mpg: [31,40,34],
     sources: [
-      'https://www.toyota.com/content/dam/toyota/brochures/pdf/2024/corolla_ebrochure.pdf',
-      'https://www.edmunds.com/toyota/corolla/2024/st-402009106/features-specs/',
-      'https://www.manuals.ca/toyota/corolla-2024/manual?p=387',
+      'https://www.toyota.com/content/dam/toyota/brochures/pdf/2020/corolla_ebrochure.pdf',
+      'https://pressroom.toyota.com/driving-and-design-highlight-the-all-new-2020-toyota-corolla/',
+      'https://pressroom.toyota.com/all-new-2020-toyota-corolla-ready-to-rock-the-sedan-world/',
     ],
   },
   altima: {
