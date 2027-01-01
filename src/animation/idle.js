@@ -5,7 +5,7 @@ import {lexusExhaustOutlets} from '../cars/lexusExhaust.js'
 // used by imported shells. Coordinates are in assembled metres, +X aft.
 const slopes={
   accord:.6,civic:.6,hrv:.8,grandhighlander:.751,explorer:.8,edge:.536,
-  elantra:.922,kona:.355,venue:.484,tucson:.873,sonata:.885,pilot:1,
+  elantra:.922,kona:.355,venue:.484,tucson:.873,sonata:.885,sonatahybrid:.6,pilot:1,
 }
 const sides=[1,-1]
 export function exhaustPorts(id,{tip:[x,y,z],tips,tipRadius:r=.04,tipPitch=2.25*r,tipAxis,outerTipInset=0,downTip}){

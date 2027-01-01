@@ -313,7 +313,7 @@ function canopy(c){
   box(silver,-.241,1.233,0,.004,.067,.225)
 }
 
-export function sonataHybridBody({part,config,vehicle,profile}){
+export function sonataHybridBody({part,config,vehicle,profile,cabinOnly=false}){
   const shell=[]
   const kit=builder((name,system,offset)=>{
     const group=part(name,system,offset)
@@ -331,6 +331,12 @@ export function sonataHybridBody({part,config,vehicle,profile}){
     liner:material('Wheel liner',0x171a1e,.071,.783),
     silver:material('Satin chrome',0xc2cad6,.719,.195),
     glass:material('Laminated glass',0x263a53,.178,.14,0,.506)}
+  if(cabinOnly){
+    // The imported shell already supplies the exterior, windows and mirrors.
+    sonataCabin(c,true)
+    kit.finish()
+    return
+  }
   for(const s of [-1,1])flank(c,s)
   canopy(c)
   sonataEnds(c)

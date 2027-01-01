@@ -301,10 +301,10 @@ export function sonataSilencer({item,join,axis,running:r}){
   rear.box(steel,muffler,[.318,.136,.235],.047)
   const tips=item('Twin exhaust outlet trim','exhaust',[.45,-.093,-.474])
   for(const s of sides){
-    const a=tz+s*.034
-    rear.path(iron,[[x+.15,y,z+s*.035],[x+.193,y,z+s*.035],[tx-.101,ty,a],[tx-.062,ty,a]],.024)
-    tips.lathe(steel,[tx,ty,a],X,[[.024,-.08],[.03,-.063],[.03,0],[.026,0],[.025,-.071]],26)
-    tips.disk(black,[tx-.045,ty,a],X,.025,.005,24)
+    const a=tz+s*.034,axis=[.8,-.6,0]
+    rear.path(iron,[[x+.15,y,z+s*.035],[x+.193,y,z+s*.035],[tx-.096,ty+.054,a],[tx-.05,ty+.0375,a]],.024)
+    tips.lathe(iron,[tx,ty,a],axis,[[.024,-.08],[.03,-.063],[.03,0],[.026,0],[.025,-.071]],26)
+    tips.disk(black,[tx-.036,ty+.027,a],axis,.025,.005,24)
   }
 }
 

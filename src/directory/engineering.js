@@ -159,7 +159,7 @@ export function directoryConfig(id,vehicle=vehicles[id]) {
       cradle:sonataCradle,stabilizer:sonataStabilizer,fuelTank:sonataTank})
     Object.assign(running,{rimWidth:6.5,lugs:5,lugRadius:.05715,finish:0x939fa8,edge:0xd4dce0,
       rail:.502,frontPivot:.451,tankFront:axis-.94,rotor:12*.0127,rotorRear:11.2*.0127,ventedRear:false,groundClearance:clearance,
-      radiatorX:front+.215,radiatorY:.435,radiatorWidth:.787,tips:2,tip:[rear-.1,.207,-.565],tipRadius:.03})
+      radiatorX:front+.215,radiatorY:.435,radiatorWidth:.787,tips:2,tip:[rear-.257,.252,-.565],tipRadius:.03})
   }
   if(id==='grandhighlander'&&v.trim==='XLE'){
     Object.assign(design,{wheel:grandHighlanderWheel,silencer:grandHighlanderSilencer})

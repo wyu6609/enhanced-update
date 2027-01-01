@@ -2,7 +2,7 @@ import {seq,material,mix} from '../cars/bodyKit.js'
 
 // Left-hand-drive Blue trim. The fixed rear cushion clears the traction
 // battery. A column shifter leaves both cupholders free on the console.
-export function sonataCabin({begin,bead,rod,box,skin,black,silver,seal,belt,side}){
+export function sonataCabin({begin,bead,rod,box,skin,black,silver,seal,belt,side},imported=false){
   const cloth=material('Charcoal fabric',0x272b32,.051,.823)
   const weave=material('Woven fabric',0x414650,.046,.762)
   const panel=material('Soft touch',0x1c2028,.12,.57)
@@ -12,21 +12,61 @@ export function sonataCabin({begin,bead,rod,box,skin,black,silver,seal,belt,side
   const red=material('Red switch',0xeb3631,.112,.382,0x480100)
   const cab=(name,offset)=>begin(name,offset,'cab')
   cab('Interior carpet and luggage floor',[0,.377,0])
-  box(seal,-.246,.337,0,1.278,.018,1.328)
-  box(seal,1.871,.528,0,.464,.027,1.236)
-  box(seal,1.434,.528,0,.41,.027,.879)
+  if(imported){
+    // Carpet climbs the toe board and wraps the battery tray, leaving the
+    // pack itself independent for the exploded and regenerative views.
+    const floor=[[-.998,.749],[-.916,.462],[-.776,.346],[.393,.346],[.534,.35],
+      [.545,.466],[.565,.504],[.991,.504],[1.103,.538],[1.248,.542]]
+    skin(weave,floor.map(([x,y])=>[[x,y,-.687],[x,y,.687]]))
+    for(const side of [-1,1]){
+      skin(panel,floor.map(([x,y])=>{
+        const sill=x<.77?.319:Math.min(.688,.319+(x-.77)*.925)
+        const edge=side*(x<.91?.817:.817-(x-.91)*.36)
+        return [[x,y,side*.687],[x,Math.max(sill,y-.015),side*.713],
+          [x,sill,side*.751],[x,sill,edge],[x,sill-.037,edge]]
+      }))
+      box(seal,.765,.433,side*.616,.439,.138,.14,.026)
+      box(silver,-.281,.326,side*.771,.519,.005,.027,.002)
+    }
+    box(panel,.092,.376,0,.773,.084,.183,.031)
+  }else{
+    box(seal,-.246,.337,0,1.278,.018,1.328)
+    box(seal,1.871,.528,0,.464,.027,1.236)
+    box(seal,1.434,.528,0,.41,.027,.879)
+  }
   box(panel,1.522,.955,0,.636,.041,1.332,.02)
   for(const s of [-1,1]){
     const label=s>0?'Left':'Right'
-    cab(label+' B pillar',[.163,.426,.949*s])
-    skin(panel,seq(31,t=>{
-      const x=.309+.062*t,y=.321+1.011*t,z=.815-.141*Math.max(0,(t-.611)/.389)
-      return [[x-.061,y,s*z],[x-.061,y,s*(z-.034)],[x+.044,y,s*(z-.034)],[x+.044,y,s*z]]
-    }))
+    if(!imported){
+      cab(label+' B pillar',[.163,.426,.949*s])
+      skin(panel,seq(31,t=>{
+        const x=.309+.062*t,y=.321+1.011*t,z=.815-.141*Math.max(0,(t-.611)/.389)
+        return [[x-.061,y,s*z],[x-.061,y,s*(z-.034)],[x+.044,y,s*(z-.034)],[x+.044,y,s*z]]
+      }))
+    }
     for(const row of [0,1]){
-      const a=row?.365:-.875,b=row?1.002:.226,m=mix(a,b,.464)
+      const [a,b]=imported?(row?[.32,1.17]:[-.875,.195]):(row?[.365,1.002]:[-.875,.226])
+      const m=mix(a,b,.464)
       cab(label+(row?' rear':' front')+' door trim',[row?.217:-.224,.28,s*.955])
-      skin(panel,seq(26,t=>{
+      if(imported){
+        // Follow the donor beltline and rise over the rear tire. Close the
+        // inside edge against the steel skin so opened doors have depth.
+        const sections=seq(34,t=>{
+          const x=mix(a,b,t)
+          const top=row?.976+.043*x:.980+.017*x
+          const outer=row?.832-.05*x:.818-.012*x
+          const bottom=row?Math.max(.321,.331+1.09*(x-.79)):.317
+          const shoulder=Math.max(.687,bottom+.028)
+          return [[x,top,s*outer],[x,top-.014,s*.747],[x,.811,s*.728],
+            [x,shoulder,s*.737],[x,mix(shoulder,bottom,.6),s*.725],[x,bottom,s*.741],
+            [x,bottom,s*.838],[x,.738,s*.841],[x,top,s*outer]]
+        })
+        skin(panel,sections)
+        for(const end of [sections[0],sections.at(-1)]){
+          const center=[end[0][0],mix(end[0][1],end[5][1],.5),s*.784]
+          skin(panel,[end,end.map(()=>center)])
+        }
+      }else skin(panel,seq(26,t=>{
         const x=mix(a,b,t)
         return [side(s,x,belt(x)-.004,-.014),[x,belt(x)-.018,s*.758],[x,.802,s*.728],
           [x,.674,s*.737],[x,.552,s*.723],[x,.349,s*.738],[x,.279,s*.633]]
@@ -62,6 +102,12 @@ export function sonataCabin({begin,bead,rod,box,skin,black,silver,seal,belt,side
       box(black,x+.11,y+.159,z-Math.sign(z)*w*.451,.06,.092,.041,.01)
       box(red,x+.11,y+.206,z-Math.sign(z)*w*.451,.044,.01,.027)
     }
+  }
+  if(imported){
+    cab('Inside mirror and forward camera',[-.28,.96,0])
+    rod(black,[-.395,1.313,0],[-.267,1.246,0],.015)
+    box(black,-.265,1.233,0,.045,.075,.247,.019)
+    box(silver,-.241,1.233,0,.004,.067,.225)
   }
   cab('Dashboard and full-width vents',[-.458,.961,0])
   box(panel,-.777,.806,0,.314,.251,1.529,.062)
