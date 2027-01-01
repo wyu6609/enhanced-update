@@ -11,4 +11,6 @@ vehicle's axle and bumper stations, isolated doors, trims, glass, mirrors,
 hood, trunk and lights, re-created finishes and added wheel wells and a
 firewall. Replaced the wheels with the app's working suspension, wheels and
 brakes. Simplified, indexed, quantized and compressed the geometry for web
-delivery. No endorsement implied.
+delivery. Restored source-resolution painted panels and preserved split
+normals at folded edges; refined exterior trim with orientation-aware
+compression. No endorsement implied.
