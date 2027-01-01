@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {builder,material} from './bodyKit.js'
+import {installTaycanBadges} from './taycanctBadges.js'
 
 // Ddiaz Design, 2021 Taycan Turbo S Cross Turismo. See public/taycanct/CREDITS.txt.
 // The car keeps the working powertrain, brake hardware and rotating wheels.
@@ -88,10 +89,12 @@ function installTaycan(part,batches,bytes,offset){
     offset+=length*2
     g.setAttribute('normal',new T.BufferAttribute(new Int8Array(bytes,offset,count*3).slice(),3,true))
     offset+=count*3+count%2
+    if(key==='hood'&&finish==='gold')continue // Replaced by the shaped enamel crest.
     const mesh=new T.Mesh(g,palette[finish])
     mesh.name=group.name
     group.add(mesh)
   }
+  installTaycanBadges(groups.get('hood'),groups.get('gate'))
   groups.get('gate').userData.doorHinge=new T.Vector3(1.602,1.329,0)
   groups.get('portR').userData.chargeHinge={axis:[-1,0,0],point:[-1.056,.812,-.948]}
   for(const key of ['socketL','socketR']){
