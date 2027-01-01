@@ -24,6 +24,39 @@ for(const [side,s] of [['L',1],['R',-1]]){
   labels['quarter'+side]=[name+' fixed quarter glass',[.7,.85,1.1*s]]
 }
 
+// The two flat recesses above the kidneys stop up to 27 mm below the bonnet.
+// Follow the measured G80 leading edge (lateral distance, depth, height in mm).
+function fitGrilleSurround(geometry){
+  const edge=[[0,-2149,719],[30,-2151,720],[60,-2153,726],[78,-2153,731],[100,-2152,732],[150,-2149,731],
+    [210,-2145,730],[270,-2141,728],[320,-2136,725],[340,-2133,720],
+    [380,-2121,711],[420,-2109,702],[450,-2100,697]]
+  const {position,normal}=geometry.attributes
+  const changed=[]
+  for(let i=0;i<position.count;i++){
+    const x=position.getX(i)*1000,y=position.getY(i)*1000,z=Math.abs(position.getZ(i))*1000
+    if(z>=450||x< -2220||x> -2050||y<675)continue
+    const j=edge.findIndex(row=>row[0]>z)
+    const [a,b,c]=edge[j-1],[d,e,f]=edge[j],t=(z-a)/(d-a)
+    const depth=b+(e-b)*t-x
+    if(depth< -4||depth>70)continue
+    // Ease into the existing bumper and tuck the rear edge under the hood.
+    const taper=(1-T.MathUtils.smoothstep(z,420,450))
+    const blend=taper*(1-T.MathUtils.smoothstep(depth,0,70))
+    const height=c+(f-c)*t
+    const target=height+.75-.48*depth
+    position.setX(i,(x+2.5*blend)/1000)
+    position.setY(i,(y+Math.max(0,target-y)*blend)/1000)
+    changed.push(i)
+  }
+  // Preserve the artist's normals everywhere outside the repaired lip.
+  const original=normal.clone()
+  geometry.computeVertexNormals()
+  for(const i of changed)original.copyAt(i,normal,i)
+  geometry.setAttribute('normal',original)
+  geometry.computeBoundingBox()
+  geometry.computeBoundingSphere()
+}
+
 export async function loadM3({signal,profile}={}){
   signal?.throwIfAborted()
   const local=typeof document==='undefined'
@@ -72,6 +105,7 @@ export async function loadM3({signal,profile}={}){
       group.traverse(m=>{if(!m.isMesh)return
         const original=m.material
         if(original.name==='Material.032'&&!['hood','roof','aero'].includes(key)){
+          if(key==='shell')fitGrilleSurround(m.geometry)
           if(!paint.has(original)){const finish=original.clone();finish.name='Metallic pearl';finish.userData.bodyPaint=true;paint.set(original,finish)}
           m.material=paint.get(original)
         }
