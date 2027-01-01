@@ -317,7 +317,11 @@ export function directoryConfig(id,vehicle=vehicles[id]) {
   }
   if(id==='rogue')design.linkage=compressionLinkage
   if(id==='gr86'){
-    Object.assign(motor,{finalDrive:4.1,wheelRate:1/4.1})
+    // 2022 US base 6MT. Rotor specs and gearing follow the Toyota brochure.
+    Object.assign(motor,{compression:12.5,finalDrive:4.1,wheelRate:1/4.1,ratios:[3.626,2.189,1.541,1.213,1,.767]})
+    Object.assign(running,{rimWidth:7.5,lugs:5,lugRadius:.05,rotor:.147,rotorRear:.145,
+      pistons:2,ventedRear:false,groundClearance:clearance,tip:[rear-.134,.269,.439],tipRadius:.052,
+      radiatorX:-1.87,radiatorY:.412,radiatorWidth:.71})
     design.transmission=gr86Manual
   }
   if(cvt)design.transmission=variator
@@ -343,10 +347,10 @@ export function directoryConfig(id,vehicle=vehicles[id]) {
     floor:id==='venue'?.303:id==='tucson'?.364:id==='sonata'?.235:id==='santafe'?.391:id==='palisade'?.41:id==='pilot'?.445:id==='passport'?.465:floor,clearance,tire,tireRear,drive,motor,running,design,style:v.kind}
 }
 
-export function loadDirectoryCar(studio,id,buildExterior=exterior) {
+export function loadDirectoryCar(studio,id,buildExterior=exterior,loadBody) {
   const vehicle=vehicles[id],config=directoryConfig(id,vehicle)
   return mechanicalViewer(studio,{
-    id,chapters:config.motor.parallelHybrid?sonataHybridChapters:
+    id,loadBody,chapters:config.motor.parallelHybrid?sonataHybridChapters:
       config.motor.turbos?chapters.map(mode=>mode==='intake'?'air':mode):chapters,
     tourSpans:config.motor.parallelHybrid?{hybrid:1.27,pack:1.44,regen:3.65}:undefined,
     rearSuspensionView:true,

@@ -1,0 +1,12 @@
+2022 Toyota GR86 - EU by Ddiaz Design
+https://sketchfab.com/ddiaz-design
+https://sketchfab.com/3d-models/2022-toyota-gr86-eu-2724aadbf88b4706a26cf7d1b2332d0c
+Source and adapted asset 2022.bin licensed CC BY-NC-SA 4.0
+https://creativecommons.org/licenses/by-nc-sa/4.0/
+Noncommercial use only. Share adaptations under the same license.
+
+Changes include scaling to the GR86 axle frame, separating moving panels,
+regrouping the cabin, retaining selected textures, adapting glass and paint,
+and replacing static wheel assemblies with independently animated running gear.
+The EU visual donor is paired with the US base 6MT illustration. Geometry,
+trim details and internal clearances are illustrative and are not factory CAD.

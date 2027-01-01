@@ -324,17 +324,17 @@ export const additions={
     style: [0xb81826,0.326,0.476,0.635,0.69,0.756,0.657,0.902,0.672,0.502,"low","round",0.222,0.069,0.05,0.426,0.995,0.015],
   },
   gr86: {
-    make: "Toyota", name: "Toyota GR86", year: 2024, trim: "Base", kind: "coupe",
+    make: "Toyota", name: "Toyota GR86", year: 2022, trim: "Base", kind: "coupe",
     length: 4265, width: 1775, height: 1310, wheelbase: 2575, frontTrack: 1520, rearTrack: 1550, clearance: 130,
     tire: "215/45R17", drive: "RWD", engine: "2.4L boxer 4", cc: 2387, bore: 94, stroke: 86, hp: 228, torque: 184,
     transmission: "6-speed manual", frontSuspension: "MacPherson", rearSuspension: "Double wishbone", seats: 4, mpg: [20,26,22],
     sources: [
-      "https://www.toyota.com/content/dam/toyota/brochures/pdf/2024/gr86_ebrochure.pdf",
-      "https://www.fueleconomy.gov/feg/noframes/47556.shtml",
+      "https://www.toyota.com/content/dam/toyota/brochures/pdf/2022/gr86_ebrochure.pdf",
+      "https://media.toyota.co.uk/wp-content/uploads/sites/5/pdf/220523M-GR86-Tech-Spec.pdf",
       "https://pressroom.toyota.com/drivers-rejoice-toyota-debuts-all-new-gr-86/",
-      "https://www.oremorautomotive.com/inventory/new-2024-toyota-gr86-base-rwd-2d-coupe-jf1znbb1xr9757528/",
+      "https://pressroom.toyota.com/toyota-announces-pricing-on-all-new-2022-gr86/",
     ],
-    split: 0.5, spokes: 10,
+    frontOverhang: 860, split: 860/1690, spokes: 10,
     style: [0x233c60,0.326,0.476,0.635,0.69,0.756,0.657,0.902,0.672,0.553,"low","hook",0.21,0.069,0.05,0.426,0.995,0.015],
   },
   corollahatch: {

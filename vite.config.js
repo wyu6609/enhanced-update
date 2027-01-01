@@ -42,7 +42,7 @@ export function routeDocument(template, directory, preload) {
     tags.push(preload.main, preload.viewer, preload[id])
     // The browser can start the current car's large archive while parsing
     // modules. Keep other vehicles, Home and the catalog off this path.
-    const panels = id === 'x6' ? 'x6/body.bin' : id === 'rav4' ? 'rav4/hybrid-v2.dat' : id === 'modelx' ? 'modelx/geometry.dat'
+    const panels = id === 'gr86' ? 'gr86/2022.bin' : id === 'x6' ? 'x6/body.bin' : id === 'rav4' ? 'rav4/hybrid-v2.dat' : id === 'modelx' ? 'modelx/geometry.dat'
       : id === 'juniper' ? 'juniper/juniper-v3.dat'
       : Object.hasOwn(donors,fleetSource(id)) ? fleetSource(id)+'/body.bin' : null
     if (panels) tags.push('<link rel="preload" as="fetch" crossorigin href="./' + panels + '">')
@@ -93,6 +93,7 @@ export function offlineChunks(bundle) {
       }
       files.add(donor+'/body.bin')
     }
+    if (name==='gr86') files.add('gr86/2022.bin')
     if (Object.hasOwn(collectionModels,name)||name==='wrx'||name==='santafe'||name==='x6') files.add(name+'/body.bin')
     if(name==='g700'){
       for(const file of readdirSync('public/g700'))if(/\.(bin|webp)$/.test(file))files.add(name+'/'+file)
