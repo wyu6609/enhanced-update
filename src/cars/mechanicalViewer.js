@@ -29,6 +29,13 @@ const isFlow=mode=>['ev','regen','series','direct','combined','pack'].includes(m
 const shell=new Set(['body','cab'])
 const landmarks=new Set(['body','wheels','frame'])
 const frontLeft=/^(front left|driver front) /i
+// A perspective fit is the maximum projection onto four frustum planes.
+// For each plane only one corner of an axis-aligned box can win.
+function support({x,y,z},min,max,offset){
+  return x*((x>0?max.x:min.x)+offset.x)
+    +y*((y>0?max.y:min.y)+offset.y)
+    +z*((z>0?max.z:min.z)+offset.z)
+}
 function visibleIn(part,mode) {
   if(mode==='all'||mode===part.group.userData.inspection)return true
   if(mode==='wheelBrake')return frontLeft.test(part.name) &&
@@ -75,17 +82,18 @@ export async function mechanicalViewer({renderer,profile,scene,camera,shadow,gri
     }
     return finishesByMaterial.get(key)
   }
-  const xrayPaint=new Map()
+  const xrayPaint=new Map(),xrayBody=new Map()
   function xrayMaterial(base,body){
     if(Array.isArray(base))return base.map(m=>xrayMaterial(m,body))
     if(!body&&!base.transparent&&base.opacity===1)return base
-    const key=base.uuid+body
-    if(!xrayPaint.has(key)){
-      const copy=base.clone()
+    const cache=body?xrayBody:xrayPaint
+    let copy=cache.get(base)
+    if(!copy){
+      copy=base.clone()
       Object.assign(copy,{transparent:body,opacity:body?.15:1,depthWrite:!body,forceSinglePass:true})
-      xrayPaint.set(key,copy)
+      cache.set(base,copy)
     }
-    return xrayPaint.get(key)
+    return copy
   }
   const parts=[], materials=new Set(), geometry=new Set(), hits=[], sealedCells=[]
   const skin=glassMaterial(.84,1,glassFade)
@@ -124,7 +132,9 @@ export async function mechanicalViewer({renderer,profile,scene,camera,shadow,gri
   body?.catch(()=>{})
   const box=new T.Box3(),center=new T.Vector3(),point=new T.Vector3(),out=new T.Vector3()
   const right=new T.Vector3(),up=new T.Vector3(),delta=new T.Vector3(),ray=new T.Raycaster()
-  const visible=[]
+  const top=new T.Vector3(),bottom=new T.Vector3(),leftEdge=new T.Vector3(),rightEdge=new T.Vector3()
+  const filtered=[]
+  let visible=filtered
   function prepareFinish(p,base){
     for(const m of [base].flat()){
       if(materials.has(m))continue
@@ -231,6 +241,29 @@ export async function mechanicalViewer({renderer,profile,scene,camera,shadow,gri
   const turboLesson=id==='divo'?createDivoBoost(scene,parts):null
   const positionLayers=prepareExterior(parts,id==='modelx'||id==='models')
   const signals=operatingFlow(scene,parts)
+  // The installed bounds and pick order do not change when the cameras orbit
+  // or the engine turns. Keep animation visibility and the hit list live.
+  const installed=parts.filter(p=>!p.bounds.isEmpty())
+  const installedBounds=new T.Box3(),installedMeshes=[],tourCasings=[]
+  for(const p of installed){
+    installedBounds.union(p.bounds)
+    for(const {mesh,base} of p.meshes){
+      if(mesh.name.endsWith(' charge')||mesh.name==='Energy pulse')continue
+      installedMeshes.push({mesh,base,body:p.system==='body'})
+      if(id==='rs3'&&/turbocharger housings/i.test(p.name))tourCasings.push(mesh)
+    }
+  }
+  function installedLayout(xray){
+    visible=installed
+    for(const {group} of parts)group.visible=true
+    for(const {group} of installed)group.position.set(0,0,0)
+    for(const mesh of tourCasings)mesh.renderOrder=0
+    for(const {mesh,base,body} of installedMeshes){
+      mesh.material=xray?xrayMaterial(base,body):base
+      if(mesh.visible&&!(xray&&body))hits.push(mesh)
+    }
+    box.copy(installedBounds).getCenter(center)
+  }
   // Paint is opaque, while the tour's glass shader sits behind the active
   // mechanism. Ease the actual finishes out before bringing up the glass
   // rims. Copies share textures and never mutate the original materials.
@@ -274,15 +307,28 @@ export async function mechanicalViewer({renderer,profile,scene,camera,shadow,gri
     const facing=cover==='roof'?1:T.MathUtils.smoothstep(side*Math.sin(yaw*rad),-.09,.27)
     return 1-.987*facing*(1-T.MathUtils.smoothstep(amount,.12,.67))
   }
+  // Mode membership is fixed after assembly. Brake focus, trim fades,
+  // hit testing and context still depend on the current frame.
+  const membership=new Uint8Array(parts.length)
+  let lastMode=null
   function layout(mode,amount,{yaw=0,xray=false,selected,highlight=false,inCar=false,context=false,frameBody=false,keepFrame=false,focusBrake=false,spread=false,operation,hideSealedCells=false}) {
     panels.restore()
     positionLayers(spread?amount:0)
+    visible=filtered
     visible.length=hits.length=0
     // Keep the module groups in the camera fit and reset on every layout,
     // including a direct switch from the exterior to a tour or cutaway.
     for(const mesh of sealedCells)mesh.visible=!hideSealedCells
     box.makeEmpty()
     const mix=painted && glassTour && handoff?.active && (inCar||handoff.filmWeight>0) ? handoff.filmWeight : null
+    if(mode==='all'&&!amount&&!inCar&&!context&&!highlight&&!selected&&!operation&&mix===null){
+      installedLayout(xray)
+      return
+    }
+    if(mode!==lastMode){
+      for(const p of parts)membership[p.key]=visibleIn(p,mode)
+      lastMode=mode
+    }
     // Hand off at low but visible paint opacity. Both sides must retain the
     // silhouette, including when the switch falls between display frames.
     const opacity=mix===null || mix>=.82 ? 0 : .045+.955*(1-T.MathUtils.smoothstep(mix,0,.82))**2
@@ -292,7 +338,7 @@ export async function mechanicalViewer({renderer,profile,scene,camera,shadow,gri
       const bounds=(spread&&p.spreadBounds)||p.bounds
       // Keep the far caliper and rotor in X-ray during the guided detail
       // shot. The free camera and exploded view still show all four brakes.
-      const match=visibleIn(p,mode)&&(!focusBrake||frontLeft.test(p.name))
+      const match=!!membership[p.key]&&(!focusBrake||frontLeft.test(p.name))
       const surrounding=context && (!match || (mode==='all' && selected && p.key!==selected.key))
       group.visible=inCar||context||match||(highlight&&landmarks.has(system))
       if(!group.visible||bounds.isEmpty())continue
@@ -400,7 +446,8 @@ export async function mechanicalViewer({renderer,profile,scene,camera,shadow,gri
     }
     box.getCenter(center)
   }
-  // Fit projected corners of each assembly, even as pieces separate.
+  // Each support direction combines depth with one signed screen edge.
+  // This is the same perspective fit at every yaw, aspect and separation.
   function pose(yaw,pitch,zoom,aspect,fill=.9,posed=false,spread=false) {
     yaw*=rad
     pitch=T.MathUtils.clamp(pitch,-86,86)*rad
@@ -409,15 +456,16 @@ export async function mechanicalViewer({renderer,profile,scene,camera,shadow,gri
     up.crossVectors(out,right)
     let radius=.15
     const scale=fill*Math.tan(camera.fov*.5*rad)
+    top.copy(out).addScaledVector(up,1/scale)
+    bottom.copy(out).addScaledVector(up,-1/scale)
+    rightEdge.copy(out).addScaledVector(right,1/(aspect*scale))
+    leftEdge.copy(out).addScaledVector(right,-1/(aspect*scale))
     for(const p of visible) {
       const {min,max}=posed?p.posed:(spread&&p.spreadBounds)||p.bounds
       if(posed)delta.copy(center).negate()
       else delta.copy(p.group.position).sub(center)
-      for(let i=0;i<8;i++) {
-        point.set(i&1?min.x:max.x,i&2?min.y:max.y,i&4?min.z:max.z).add(delta)
-        const edge=Math.max(Math.abs(point.dot(up)),Math.abs(point.dot(right))/aspect)
-        radius=Math.max(radius,point.dot(out)+edge/scale)
-      }
+      radius=Math.max(radius,support(top,min,max,delta),support(bottom,min,max,delta),
+        support(leftEdge,min,max,delta),support(rightEdge,min,max,delta))
     }
     camera.aspect=aspect
     camera.position.copy(center).addScaledVector(out,radius)
@@ -685,6 +733,7 @@ export async function mechanicalViewer({renderer,profile,scene,camera,shadow,gri
     },
     dispose(){
       for(const mat of xrayPaint.values())mat.dispose()
+      for(const mat of xrayBody.values())mat.dispose()
       idle.dispose()
       adapted?.dispose()
       if(typeof releaseExterior==='function')releaseExterior()

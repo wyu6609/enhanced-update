@@ -2,87 +2,71 @@ import {Color,Float32BufferAttribute,Group} from 'three'
 import {builder,material} from '../cars/bodyKit.js'
 import {islands} from './islands.js'
 
-const charcoal=new Color(0x202329),insert=new Color(0x373a3b),saddle=new Color(0xbd9069)
-const piping=new Color(0xd2ab81),graphite=new Color(0x181b1c),silver=new Color(0x9da8ae)
+const beige=0xd1ad83
+const graphite=0x202329
 
-// The four-door donor has individual molded pieces. Apply a single finish
-// per piece so a long fascia or door-card triangle cannot blend two colors.
-function fourDoorTrim(mesh,door,colors){
- islands(mesh.geometry,({lo,hi,indices})=>{
-  let tone=graphite
-  if(door){
-   const length=hi[0]-lo[0]
-   if(Math.max(Math.abs(lo[2]),Math.abs(hi[2]))>.77)tone=mesh.material.color
-   else if(lo[1]>1.13&&hi[1]<1.27&&length>.4)tone=saddle
-   else if(lo[1]>.98&&hi[1]<1.1)tone=insert
-  }else{
-   // The two full-width upper panels meet at the defroster. Keep the
-   // defroster slots, speaker grilles and instrument pocket dark.
-   const fullWidth=hi[2]-lo[2]>1.2
-   if(fullWidth&&lo[1]>1.28)tone=saddle
-   else if(fullWidth)tone=charcoal
-  }
-  for(const i of indices)tone.toArray(colors,i*3)
- })
+// Use the source primitive together with its owner. Both donors share
+// upholstery materials with unrelated parts such as the roof bar and belts.
+// Color complete panels, never a band across the vertices of a cushion.
+function upholstered(key,i,four){
+ if(key==='seatL'||key==='seatR'||key==='bench'){
+  // Primitive 49 in the four-door bench group is the overhead frame.
+  return four?i>=30&&i<=64&&i!==49:i===99||i===100||i===105
+ }
+ if(key==='cargo')return !four&&i===99
+ if(key==='console')return four&&(i===31||i===53||i===60)
+ if(/^[fr][LR]$/.test(key)){
+  if(!four)return i===50
+  // Main door cards, padded upper inserts, lower trim and armrests.
+  return [33,38,41,45,46,48,51,54,56,61,62].includes(i)
+ }
+ return false
 }
 
-// Use the actual cushion, backrest, door-card and dashboard vertices. No
-// separate upholstery shells to clip through the seats or stay in a doorway.
+// A few primitives share an index buffer between trim and moving controls.
+// Keep the switches, seat mounts and speaker grilles in their original places.
+function panelFinish(key,i,four){
+ if(four){
+  if(key==='dash'&&[36,50,53,55].includes(i))return (lo,hi)=>hi[2]-lo[2]>.8
+ }else{
+  if(key==='dash'&&(i===46||i===50))return (lo,hi)=>hi[2]-lo[2]>.8
+  if(key==='console'&&i===50)return lo=>lo[0]>.18
+  if((key==='seatL'||key==='seatR')&&i===96)return (lo,hi)=>hi[2]-lo[2]>.26
+  if((key==='fL'||key==='fR')&&i===47)return (lo,hi)=>hi[0]-lo[0]>.28
+ }
+}
+
 function upholster(output,materials,four){
- const leather=material('Bronco leather and bolsters',0xffffff,0,.64)
- leather.vertexColors=true
- const dash=material('Bronco saddle dash and door inserts',0xffffff,0,.55)
- dash.vertexColors=true
+ const leather=material('Bronco beige leather',beige,0,.64)
+ const trim=material('Bronco beige trim and graphite hardware',0xffffff,0,.59)
+ const dark=material('Bronco graphite controls',graphite,0,.56)
+ trim.vertexColors=true
  materials.add(leather)
- materials.add(dash)
+ materials.add(trim)
+ materials.add(dark)
+ const hide=new Color(beige),plastic=new Color(graphite)
  for(const [key,mesh] of output){
-  const name=mesh.material.name
-  const front=key==='seatL'||key==='seatR',rear=key==='bench'
-  const door=/^[fr][LR]$/.test(key)
-  if(!front&&!rear&&!door&&!['console','dash','wheel','trimL','trimR','cab'].includes(key))continue
-  // Keep original chrome, transparent parts, dashboard legends, sound grilles,
-  // outside handles, exterior paint and the controls added by fordDetails.
-  if(four?!/Carro_Interno/.test(name):!/(BRInterior_XZSG|BRSeats_XSG|BRBumperFront_XSG[37]$)/.test(name))continue
-  if(mesh.material.transparent||mesh.material.userData.bodyPaint)continue
-  const pos=mesh.geometry.attributes.position
-  const colors=new Float32Array(pos.count*3)
-  if(four&&(door||key==='dash'))fourDoorTrim(mesh,door,colors)
-  else for(let i=0;i<pos.count;i++){
-   const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i),w=Math.abs(z)
-   let tone=charcoal
-   if(front||rear){
-    const line=Math.abs(w-(front?(four?.409:.385):(four?.409:.293)))
-    const upper=front?(four?1.38:1.445):(four?1.367:1.451)
-    const low=front?(four?.761:.78):(four?.74:.835)
-    const inSeat=front?x>(four?-.38:-.105)&&x<(four?.43:.68):x>(four?.6:.76)&&x<(four?1.43:1.5)
-    if(inSeat&&y>low&&y<upper&&line<.268){
-     const back=y>(rear&&!four?.986:.953)
-     const width=back?.138:.163
-     const bolster=four?line>width:/BRSeats_XSG1$/.test(name)
-     if(bolster)tone=saddle
-     else if(line>width-.016&&line<width&&four)tone=piping
-     else tone=insert
-     if(!four&&name.endsWith('XSG7'))tone=charcoal
-     if(rear&&four&&w<.145)tone=insert
-    }
-   }else if(door){
-    const onCard=w<.78
-    const high=1.317
-    if(onCard&&y>high-.134&&y<high)tone=saddle
-    else if(onCard&&y>1.01&&y<1.096)tone=insert
-    else if(onCard)tone=graphite
-    else {mesh.material.color.toArray(colors,i*3);continue}
-    if(/BRInterior_XZSG5$/.test(name))tone=silver
-   }else if(key==='dash'){
-    const cap=1.370
-    if(y>=cap&&y<cap+.102&&w<.672&&x<-.268)tone=saddle
-    else if(y>1.213&&y<cap&&z<-.23&&w<.55)tone=insert
-    else tone=graphite
-   }else if(key==='console'||key==='wheel')tone=graphite
-   tone.toArray(colors,3*i)
+  const {name,transparent,userData}=mesh.material
+  const i=userData.donorIndex
+  if(i===undefined||transparent||userData.bodyPaint)continue
+  if(upholstered(key,i,four)){
+   mesh.material=leather
+   continue
   }
-  mesh.geometry.setAttribute('color',new Float32BufferAttribute(colors,3))
-  mesh.material=front||rear?leather:dash
+  const padded=panelFinish(key,i,four)
+  if(padded){
+   const colors=new Float32Array(mesh.geometry.attributes.position.count*3)
+   islands(mesh.geometry,({lo,hi,indices})=>{
+    const tone=padded(lo,hi)?hide:plastic
+    for(const index of indices)tone.toArray(colors,index*3)
+   })
+   mesh.geometry.setAttribute('color',new Float32BufferAttribute(colors,3))
+   mesh.material=trim
+   continue
+  }
+  if(four&&/Carro_Interno/.test(name)&&['cab','console','wheel','dash','bench','trimL','trimR','fL','fR','rL','rR'].includes(key)){
+   mesh.material=dark
+  }
  }
 }
 

@@ -21,6 +21,24 @@ for(const [id,spans] of Object.entries(openings)){
     scene.updateMatrixWorld(true)
   }
   draw({})
+  // A dark insert or headrest on a shared seat material used to appear
+  // through the glass. Verify the full seat height and both rows.
+  for(const name of ['Driver seat','Passenger seat','Rear seat assembly']){
+    const group=scene.children.find(g=>g.name.startsWith(name))
+    const padded=group.children.filter(m=>m.material.name==='Bronco beige leather')
+    assert.ok(padded.length>=2,id+' missing seat trim '+name)
+    const bounds=new T.Box3()
+    for(const mesh of padded){
+      assert.equal(mesh.material.color.getHex(),0xd1ad83)
+      assert.equal(mesh.material.vertexColors,false)
+      bounds.expandByObject(mesh,true)
+    }
+    assert.ok(bounds.max.y>1.59&&bounds.min.y<.86,id+' cushion or headrest missing '+name)
+    if(name==='Rear seat assembly')assert.ok(bounds.min.z<-.45&&bounds.max.z>.45)
+  }
+  for(const door of scene.children.filter(g=>g.userData.door)){
+    assert.ok(door.children.some(m=>m.material.name==='Bronco beige leather'),id+' '+door.name+' missing beige lining')
+  }
   // Probe the shell without the wheels. A tire can hide an opening
   // at one angle which reappears as soon as the camera is lowered.
   const axle=id==='bronco2'?1.27508:1.47447

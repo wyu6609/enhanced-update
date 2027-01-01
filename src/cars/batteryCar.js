@@ -1,5 +1,4 @@
 import {Matrix4,Shape,Vector2,ExtrudeGeometry} from 'three'
-import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {factoryFitments} from './factoryFitments.js'
 import {addFactoryTire} from './factoryTire.js'
 import {centerCap} from '../model/wheelCap.js'
@@ -70,7 +69,7 @@ function wheelFace(fit,toyota,low){
     const bead=(c,points,r)=>wheel.path(c,points,r,points.length*2,5)
     bydMark({bead},bright,(u,v)=>[u,v,face+.006],.0038)
   }
-  return mergeGeometries(wheel.parts)
+  return wheel.merge()
 }
 
 function wheelBuilder(id){

@@ -199,6 +199,7 @@ export async function prepare(id,{signal}={}){
  scene.traverse(mesh=>{
   if(!mesh.isMesh)return
   const i=index++,mat=mesh.material.clone()
+  if(id.startsWith('bronco'))mat.userData.donorIndex=i
   materials.add(mat)
   for(const t of Object.values(mat))if(t?.isTexture)textures.add(t)
   const g=mesh.geometry.clone().applyMatrix4(new Matrix4().multiplyMatrices(transform,mesh.matrixWorld))
@@ -253,19 +254,37 @@ export async function prepare(id,{signal}={}){
    if(!groups.has(key))groups.set(key,[])
    groups.get(key).push(a,b,c)
   }
+  if(!groups.size){g.dispose();return}
+  // Reuse both directions of the lookup across the primitive's groups.
+  // Assign compact indices in first-use order, just as the GLB split does.
+  const remap=new Int32Array(p.count).fill(-1),source=new Uint32Array(p.count)
   for(const [key,indices] of groups){
    const sub=new BufferGeometry()
-   const remap=new Map()
+   let count=0,identity=groups.size===1
    for(let n=0;n<indices.length;n++){
     const old=indices[n]
-    if(!remap.has(old))remap.set(old,remap.size)
-    indices[n]=remap.get(old)
+    if(remap[old]===-1){
+     if(old!==count)identity=false
+     source[count]=old
+     remap[old]=count++
+    }
+    indices[n]=remap[old]
    }
    for(const [name,attr] of Object.entries(g.attributes)){
-    const size=attr.itemSize,values=new Float32Array(size*remap.size)
-    for(const [old,next] of remap)for(let j=0;j<size;j++)values[next*size+j]=attr.getComponent(old,j)
+    const size=attr.itemSize
+    const plain=!attr.isInterleavedBufferAttribute&&!attr.normalized&&attr.array instanceof Float32Array
+    if(plain&&identity&&count===attr.count){
+     sub.setAttribute(name,attr)
+     continue
+    }
+    const values=new Float32Array(size*count)
+    for(let next=0;next<count;next++){
+     const old=source[next]
+     for(let j=0;j<size;j++)values[next*size+j]=plain?attr.array[old*size+j]:attr.getComponent(old,j)
+    }
     sub.setAttribute(name,new BufferAttribute(values,size))
    }
+   if(groups.size>1)for(let i=0;i<count;i++)remap[source[i]]=-1
    sub.setIndex(indices)
    if(key==='lampCase'){
     const casing=new MeshStandardMaterial({color:0x191c1f,roughness:.69,side:DoubleSide})

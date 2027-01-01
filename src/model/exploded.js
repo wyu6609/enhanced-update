@@ -848,6 +848,17 @@ export function* assembleExploded(parts, wheels, trail = null, trailerRoots = nu
   // Six world-aligned extrema per visible range. Keep double precision to
   // match the original Box3 framing, even for portrait trailer views.
   let posed = new Float64Array(0), used = 0
+  // Build the whole-car box from runs of nearby ranges. Keeping each
+  // subtotal lets camera fitting skip enclosed runs even during a slide.
+  const blockSize = 24 * 6
+  const block = new T.Box3()
+  let blocks = new Float64Array(0)
+  function closeBlock(offset) {
+    block.min.toArray(blocks, offset)
+    block.max.toArray(blocks, offset + 3)
+    extents.union(block)
+    block.makeEmpty()
+  }
   function filter(mode, bike, box, tent, film, xray, highlight, context, exterior) {
     const wheel = mode === 'frontWheel' || mode === 'rearWheel'
     const brake = mode === 'frontBrake' || mode === 'rearBrake'
@@ -922,7 +933,11 @@ export function* assembleExploded(parts, wheels, trail = null, trailerRoots = nu
   const panelTransforms = new Map(), panelBounds = new T.Box3()
   let hinges, lastDoors
   function pose(amount, mode, film, doors, keepFrame) {
-    if (posed.length < 6 * rangeCount) posed = new Float64Array(6 * rangeCount)
+    if (posed.length < 6 * rangeCount) {
+      posed = new Float64Array(6 * rangeCount)
+      blocks = new Float64Array(Math.ceil(posed.length / blockSize) * 6)
+    }
+    let blockOffset = 0, end = blockSize
     used = 0
     extents.makeEmpty()
     hinges?.restore()
@@ -950,13 +965,19 @@ export function* assembleExploded(parts, wheels, trail = null, trailerRoots = nu
         posed[used++] = point.x = bounds.min.x + x
         posed[used++] = point.y = bounds.min.y + y
         posed[used++] = point.z = bounds.min.z + z
-        extents.min.min(point)
+        block.min.min(point)
         posed[used++] = point.x = bounds.max.x + x
         posed[used++] = point.y = bounds.max.y + y
         posed[used++] = point.z = bounds.max.z + z
-        extents.max.max(point)
+        block.max.max(point)
+        if (used === end) {
+          closeBlock(blockOffset)
+          blockOffset += 6
+          end += blockSize
+        }
       }
     }
+    if (!block.isEmpty()) closeBlock(blockOffset)
   }
   function fit(camera, a, e) {
     out.set(-Math.cos(a) * Math.cos(e), Math.sin(e), Math.sin(a) * Math.cos(e))
@@ -973,10 +994,18 @@ export function* assembleExploded(parts, wheels, trail = null, trailerRoots = nu
       const ix = normal.x < 0 ? 0 : 3
       const iy = normal.y < 0 ? 1 : 4
       const iz = normal.z < 0 ? 2 : 5
-      for (let i = 0; i < used; i += 6) {
-        const d = (posed[i + ix] - center.x) * normal.x +
-          (posed[i + iy] - center.y) * normal.y + (posed[i + iz] - center.z) * normal.z
-        if (d > radius) radius = d
+      for (let first = 0, k = 0; first < used; first += blockSize, k += 6) {
+        // The same support corner of the enclosing box is an exact upper
+        // bound. Skip only runs that cannot change this plane's distance.
+        if ((blocks[k + ix] - center.x) * normal.x +
+          (blocks[k + iy] - center.y) * normal.y +
+          (blocks[k + iz] - center.z) * normal.z <= radius) continue
+        const end = Math.min(used, first + blockSize)
+        for (let i = first; i < end; i += 6) {
+          const d = (posed[i + ix] - center.x) * normal.x +
+            (posed[i + iy] - center.y) * normal.y + (posed[i + iz] - center.z) * normal.z
+          if (d > radius) radius = d
+        }
       }
     }
     lastAngle = a

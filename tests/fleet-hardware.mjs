@@ -1,4 +1,4 @@
-// Node 22.15+ from the repository root: node tests/fleet-hardware.mjs [edge juniper ...]
+// Node 22.15+ from the repository root: node tests/fleet-hardware.mjs [--profile] [edge juniper ...]
 // This exercises the real loaders and draw functions without a WebGL renderer.
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
@@ -13,7 +13,9 @@ globalThis.self=globalThis
 globalThis.requestAnimationFrame=fn=>setImmediate(fn)
 assert.deepEqual(Object.keys(loaders).sort(),[...ids].sort(),'catalog and vehicle loaders disagree')
 assert.ok(ids.length>=105,'incomplete vehicle catalog')
-const requested=[...new Set(process.argv.slice(2))]
+const args=new Set(process.argv.slice(2))
+const profile=args.delete('--profile')
+const requested=[...args]
 for(const id of requested)assert.ok(ids.includes(id),'Unknown vehicle ID: '+id)
 const vehicles=requested.length?requested:ids
 
@@ -142,9 +144,30 @@ function systems(id){
   return [...new Set([...modes,'suspension','brakes'])]
 }
 
+// Optional CPU-side geometry storage, excluding textures, animation buffers,
+// GPU allocations and allocator overhead. Count shared buffers once per car.
+function geometryStats(scene){
+  const seen=new Set()
+  let bytes=0,vertices=0
+  scene.traverse(mesh=>{
+    const geometry=mesh.geometry
+    if(!mesh.isMesh||!geometry?.attributes.position||seen.has(geometry))return
+    seen.add(geometry)
+    vertices+=geometry.attributes.position.count
+    for(const attribute of [...Object.values(geometry.attributes),geometry.index]){
+      if(!attribute||seen.has(attribute.array))continue
+      seen.add(attribute.array)
+      bytes+=attribute.array.byteLength
+    }
+  })
+  return {bytes,vertices}
+}
+
 async function check(id){
   const studio=studioFor(id)
+  const start=performance.now()
   const car=await (await loaders[id]()).loadCar(studio)
+  const stats=profile?{loadMs:Math.round(performance.now()-start),...geometryStats(studio.scene)}:{}
   const seen=new WeakSet()
   function draw(mode='all',amount=0,xray=false){
     car.draw({mode,amount,xray,doors:{},engineTime:0},{yaw:47,pitch:19,zoom:1})
@@ -187,7 +210,7 @@ async function check(id){
     for(const [key,pos] of assembled.parts){
       assert.ok(closed.parts.get(key)?.distanceTo(pos)<1e-5,'failed to reassemble '+(key.name??key))
     }
-    return {assemblies:n,moved,triangles:assembled.triangles,filters:modes.length}
+    return {...stats,assemblies:n,moved,triangles:assembled.triangles,filters:modes.length}
   }finally{
     car.dispose()
     studio.shadow.geometry?.dispose()
@@ -198,6 +221,7 @@ async function check(id){
 // Keep one live vehicle at a time. Report every failure and fail the process.
 let passed=0
 const total={assemblies:0,moved:0,triangles:0,filters:0}
+if(profile)Object.assign(total,{bytes:0,vertices:0,loadMs:0})
 for(const id of vehicles){
   try{
     const result=await check(id)

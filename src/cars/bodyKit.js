@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
+import { bevelBox } from './bevelBox.js'
 
 // Metres in the chassis frame. The nose is -X and positive Z is the driver's side.
 // Each service part owns its geometry. Batch the small details by finish within
@@ -50,8 +50,7 @@ function builder(part) {
         g.setIndex(indices)
         if(ranges)g.userData.ranges=ranges
         g.computeVertexNormals()
-        // Preserve the analytic bevel normals even though the box faces
-        // are unindexed, and match the flank normals across door cuts.
+        // Preserve the analytic bevel normals and match the flank normals across door cuts.
         for(const [start,normals] of smooth)g.attributes.normal.array.set(normals,start)
         const m = new T.Mesh(g,mat)
         if(door)m.userData.door=door
@@ -92,14 +91,10 @@ function builder(part) {
       panel(mat,[[-a,-b],[a,-b],[a,b],[-a,b]],(u,v,t)=>[x+u,y+v,z-d/2+t],d)
       return
     }
-    const geom = new RoundedBoxGeometry(w,h,d,1,r)
-    const p=geom.attributes.position
-    const points=[],indices=[]
-    for(let i=0;i<p.count;i++){
-      points.push([p.getX(i)+x,p.getY(i)+y,p.getZ(i)+z])
-      indices.push(i)
-    }
-    append(mat,points,indices,geom.attributes.normal.array)
+    const geom=bevelBox(w,h,d,r)
+    const p=geom.attributes.position,points=[]
+    for(let i=0;i<p.count;i++)points.push([p.getX(i)+x,p.getY(i)+y,p.getZ(i)+z])
+    append(mat,points,geom.index.array,geom.attributes.normal.array)
     geom.dispose()
   }
   function rod(mat,a,b,r,n=10) {

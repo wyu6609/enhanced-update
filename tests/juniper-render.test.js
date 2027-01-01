@@ -81,7 +81,17 @@ test('Juniper uploads the shell with the assembled car and reuses its buffers fo
     const [hit]=new Raycaster(new Vector3(x,1.25,z),new Vector3(0,-1,0)).intersectObject(liner)
     assert.ok(hit?.point.y>limit,'Cargo liner must cover hardware at '+[x,z])
   }
-  const couplers=visible.filter(m=>m.userData.finish==='coupling')
+  // The motor sensors, oil circuit and inverter terminals share the finish
+  // of the coolant couplers. Check each attachment on its archived owner.
+  const driveFaces={front_case:4184,rear_case:5268,front_inverter:660,rear_inverter:660}
+  const hardware=visible.filter(m=>m.userData.finish==='coupling')
+  const drive=hardware.filter(m=>Object.hasOwn(driveFaces,m.userData.key))
+  assert.equal(drive.length,4)
+  for(const [key,faces] of Object.entries(driveFaces)){
+    assert.equal(drive.find(m=>m.userData.key===key)?.geometry.index.count,faces*3,key)
+  }
+  const driveTriangles=Object.values(driveFaces).reduce((sum,n)=>sum+n,0)
+  const couplers=hardware.filter(m=>!Object.hasOwn(driveFaces,m.userData.key))
   assert.deepEqual(couplers.map(m=>m.userData.key).sort(),['packCooling','pcs'])
   // Two pairs, each port has four 16-sided cylinders and three clip bars.
   const couplingTriangles=4*(4*16*4+3*12)
@@ -109,7 +119,7 @@ test('Juniper uploads the shell with the assembled car and reuses its buffers fo
     })
     assert.equal(hydraulicCount,8)
     const hidden=data.sections.filter(s=>s.key.startsWith('shell_') && amount<=.23)
-    assert.equal(triangles,couplingTriangles+linerTriangles+(data.indices-archived+fitted-2667-hidden.reduce((n,s)=>n+s.count,0))/3)
+    assert.equal(triangles,driveTriangles+couplingTriangles+linerTriangles+(data.indices-archived+fitted-2667-hidden.reduce((n,s)=>n+s.count,0))/3)
   }
   // Use both opaque instances and transparent surfaces when checking
   // actual clearances. The rear lamp used to cut through the cargo liner.

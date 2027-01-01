@@ -638,6 +638,10 @@ export async function loadCar({renderer,scene,camera,profile,shadow,environment,
   for(const [group,p] of parts) {
     p.center=p.bounds.getCenter(new T.Vector3())
     p.overviewOffset=overviewOffset(group,p.offset)
+    // These classifications depend only on the installed part ID and key.
+    p.landmark=landmark(p)
+    p.power=powerPart(p)
+    p.brake=includesPart(p,'brakes',0)
     if(p.id==='body'||p.id==='wheels')showroomBounds.union(p.bounds)
     // The tray, upper covers and suspension can show through the wheel
     // openings. Only skip the enclosed assemblies in a closed exterior.
@@ -713,7 +717,7 @@ export async function loadCar({renderer,scene,camera,profile,shadow,environment,
   const skin=glassMaterial(.86,1,glassFade), tires=glassMaterial(.92,.56,glassFade), hardware=glassMaterial(.7,.55,glassFade)
   const contextBatches=batches.map(m=>contextBatch(m,parts,
     m.userData.landmark==='body'?skin:m.userData.landmark==='wheels'?tires:hardware,veil,inspection))
-  let lastXray,lastHighlight,lastBraking
+  let lastXray,lastHighlight,lastBraking,lastPose
   const annotate=createJuniperAnnotations(parts)
   const focus=new T.Vector3(),sectionPose=new T.Matrix4()
   const size=renderer&&resolution(profile,!profile.stillDpr)
@@ -742,8 +746,7 @@ export async function loadCar({renderer,scene,camera,profile,shadow,environment,
     const inspecting=!film && state.context && (mode!=='all' || !!selected)
     const amount=film ? 0 : pose.amount
     const doors=!film && mode==='all' && !amount && !xray && !state.vision && !state.selected && state.doors
-    const panels=doors ? juniperPanels(doors)
-      : film && state.transparency!==0 && time<144 ? openJuniper(time) : null
+    const panels=film && state.transparency!==0 && time<144 ? openJuniper(time) : null
     const highlight=(!film && state.highlight) ? mode : undefined
     const braking=op?.key==='brake'&&mode==='all'&&xray
     let regroup=lastXray!==xray || lastHighlight!==highlight || lastBraking!==braking
@@ -815,105 +818,121 @@ export async function loadCar({renderer,scene,camera,profile,shadow,environment,
     repeat.visible=dots>0
     repeat.count=dots
     if(dots)repeat.instanceMatrix.needsUpdate=true
-    box.makeEmpty()
-    visible.length=0
-    for(const p of parts.values()) {
-      const match=state.compute ? p.key==='aiComputer' : installed && mode==='all' ? includesPart(p,'cut',0,cue) :
-        highlight==='cut' ? powerPart(p) : !(closed&&p.enclosed)&&includesPart(p,mode,amount,film ? cue : null)
-      const shell=landmark(p)
-      const context=installed ? shell||!match : !!inspecting && (!match || (mode==='all' && p.key!==selected.key))
-      const activeBrake=braking&&includesPart(p,'brakes',0)
-      p.pickable=!film && match && (!xray||(braking?activeBrake:powerPart(p)))
-      const framed=match||!!(highlight&&shell)
-      p.node.visible=installed ? !p.key.startsWith('shell_') : framed||!!(inspecting&&!p.key.startsWith('shell_'))
-      const highlighted=!film && (selected ? p.key===selected.key : !!(highlight&&match))
-      const layer=context?1:highlighted||activeBrake?2:0
-      if(p.layer!==layer)regroup=true
-      p.layer=layer
-      if(!p.node.visible) {
-        for(const {mesh,instance} of p.instances) mesh.setVisibleAt(instance,false)
-        continue
-      }
-      // A system can separate while the rest of the vehicle stays mounted.
-      // A pick in Full vehicle never moves parts out of their current pose.
-      const separation=film ? panels?.spread(p)??0 : inspecting&&!match ? 0 : mode==='all' ? separationFor(p,spread) : spread
-      const offset=!film && mode==='all' ? p.overviewOffset : p.offset
-      delta.copy(offset).multiplyScalar(separation)
-      // Rewriting even one unchanged instance forces a batch texture upload.
-      // A seek or filter can restore visibility without changing the pose.
-      const rotation=(turning&&p.motion!=='wheel'?turning:angle)*p.spin
-      const steering=p.key==='steerWheel' ? state.steer||0 : 0
-      const hinge=panels?.panel(p.key)
-      const activeDoor=p.splitDoor && !!panels?.extension
-      const panes=p.splitDoor && p.key.startsWith('window') && !film && mode==='all'
-        ? T.MathUtils.smoothstep(separation,.38,1) : 0
-      const moved=p.lastOffset!==offset || p.lastSpread!==separation || p.lastPanes!==panes || p.lastSpin!==rotation || p.lastSteer!==steering ||
-        hinge || p.wasHinged || activeDoor || p.wasSplit
-      if(moved) {
-        p.lastOffset=offset
-        p.lastSpread=separation
-        p.lastPanes=panes
-        p.lastSpin=rotation
-        p.lastSteer=steering
-        p.wasHinged=!!hinge
-        p.wasSplit=activeDoor
-        p.node.position.copy(p.center).add(delta)
-        p.node.rotation.set(steering,0,rotation)
-        if(hinge)p.node.applyMatrix4(hinge)
-        p.node.updateMatrix()
-        transform.makeTranslation(-p.center.x,-p.center.y,-p.center.z).premultiply(p.node.matrix)
-      }
-      for(const {mesh,instance,hinge} of p.instances) {
-        mesh.setVisibleAt(instance,true)
-        if(moved){
-          const post=hinge&&panels?.panel(hinge)
+    // Orbit, zoom and animated routing dots leave the physical installation
+    // untouched. Keep its picking list, context layers and posed bounds until
+    // a part actually needs to move or its filter changes. Film cues always
+    // refresh because their hinges and spreads are continuous functions of time.
+    const cached=!film && !regroup && lastPose && lastPose.mode===mode &&
+      lastPose.amount===amount && lastPose.closed===closed && lastPose.inspecting===inspecting &&
+      lastPose.selected===selected?.key && lastPose.hasSelection===!!selected &&
+      lastPose.compute===state.compute && lastPose.keepFrame===state.keepFrame &&
+      lastPose.angle===angle && lastPose.turning===turning && lastPose.steer===state.steer &&
+      lastPose.doors===!!doors && lastPose.front===doors?.front && lastPose.rear===doors?.rear &&
+      lastPose.hood===doors?.hood && lastPose.hatch===doors?.hatch
+    if(!cached){
+      const posePanels=doors ? juniperPanels(doors) : panels
+      box.makeEmpty()
+      visible.length=0
+      for(const p of parts.values()) {
+        const match=state.compute ? p.key==='aiComputer' : installed && mode==='all' ? includesPart(p,'cut',0,cue) :
+          highlight==='cut' ? p.power : !(closed&&p.enclosed)&&includesPart(p,mode,amount,film ? cue : null)
+        const shell=p.landmark
+        const context=installed ? shell||!match : !!inspecting && (!match || (mode==='all' && p.key!==selected.key))
+        const activeBrake=braking&&p.brake
+        const opaque=!xray||(braking?activeBrake:p.power)
+        p.pickable=!film && match && opaque
+        const framed=match||!!(highlight&&shell)
+        p.node.visible=installed ? !p.key.startsWith('shell_') : framed||!!(inspecting&&!p.key.startsWith('shell_'))
+        if(p.shown!==p.node.visible){
+          for(const {mesh,instance} of p.instances)mesh.setVisibleAt(instance,p.node.visible)
+          p.shown=p.node.visible
+        }
+        const highlighted=!film && (selected ? p.key===selected.key : !!(highlight&&match))
+        const layer=context?1:highlighted||activeBrake?2:0
+        if(p.layer!==layer)regroup=true
+        p.layer=layer
+        if(!p.node.visible)continue
+        // A system can separate while the rest of the vehicle stays mounted.
+        // A pick in Full vehicle never moves parts out of their current pose.
+        const separation=film ? panels?.spread(p)??0 : inspecting&&!match ? 0 : mode==='all' ? separationFor(p,spread) : spread
+        const offset=!film && mode==='all' ? p.overviewOffset : p.offset
+        delta.copy(offset).multiplyScalar(separation)
+        // Rewriting even one unchanged instance forces a batch texture upload.
+        // A seek or filter can restore visibility without changing the pose.
+        const rotation=(turning&&p.motion!=='wheel'?turning:angle)*p.spin
+        const steering=p.key==='steerWheel' ? state.steer||0 : 0
+        const hinge=posePanels?.panel(p.key)
+        const activeDoor=p.splitDoor && !!posePanels?.extension
+        const panes=p.splitDoor && p.key.startsWith('window') && !film && mode==='all'
+          ? T.MathUtils.smoothstep(separation,.38,1) : 0
+        const moved=p.lastOffset!==offset || p.lastSpread!==separation || p.lastPanes!==panes || p.lastSpin!==rotation || p.lastSteer!==steering ||
+          hinge || p.wasHinged || activeDoor || p.wasSplit
+        if(moved) {
+          p.lastOffset=offset
+          p.lastSpread=separation
+          p.lastPanes=panes
+          p.lastSpin=rotation
+          p.lastSteer=steering
+          p.wasHinged=!!hinge
+          p.wasSplit=activeDoor
+          p.node.position.copy(p.center).add(delta)
+          p.node.rotation.set(steering,0,rotation)
+          if(hinge)p.node.applyMatrix4(hinge)
+          p.node.updateMatrix()
+          transform.makeTranslation(-p.center.x,-p.center.y,-p.center.z).premultiply(p.node.matrix)
+        }
+        if(moved)for(const {mesh,instance,hinge} of p.instances) {
+          const post=hinge&&posePanels?.panel(hinge)
           mesh.setMatrixAt(instance,post?sectionPose.multiplyMatrices(post,transform):transform)
         }
-      }
-      for(const m of p.node.children) {
-        if(moved && m.userData.hinge){
-          const panel=panels?.panel(m.userData.hinge)
-          if(panes)paneOffset(m.position,m.userData.hinge,panes)
-          else m.position.set(0,0,0)
-          m.rotation.set(0,0,0)
-          if(panel)m.applyMatrix4(panel)
-          m.position.sub(p.center)
+        for(const m of p.node.children) {
+          if(moved && m.userData.hinge){
+            const panel=posePanels?.panel(m.userData.hinge)
+            if(panes)paneOffset(m.position,m.userData.hinge,panes)
+            else m.position.set(0,0,0)
+            m.rotation.set(0,0,0)
+            if(panel)m.applyMatrix4(panel)
+            m.position.sub(p.center)
+          }
+          if(m!==p.marker) m.material=context ? (shell?skin:hardware) : highlighted?inspection.get(materials[m.userData.finish]):!match||!opaque?veil:materials[m.userData.finish]
         }
-        if(m!==p.marker) m.material=context ? (shell?skin:hardware) : highlighted?inspection.get(materials[m.userData.finish]):!match||xray&&!(braking?activeBrake:powerPart(p))?veil:materials[m.userData.finish]
-      }
-      // Include installed glass-context parts in the camera fit only. The
-      // material and pickability above still follow the active component.
-      if(inspecting&&!framed&&!state.keepFrame)continue
-      visible.push(p)
-      p.framing=p.bounds
-      if(doors && (hinge || activeDoor)){
-        const posed=p.posedBounds??=new T.Box3()
-        posed.copy(p.bounds)
-        if(hinge)posed.applyMatrix4(hinge)
-        if(activeDoor)for(const [name,bounds] of p.splitDoor){
-          const turn=panels.panel(name)
-          if(turn)posed.union(sectionBox.copy(bounds).applyMatrix4(turn))
+        // Include installed glass-context parts in the camera fit only. The
+        // material and pickability above still follow the active component.
+        if(inspecting&&!framed&&!state.keepFrame)continue
+        visible.push(p)
+        p.framing=p.bounds
+        if(doors && (hinge || activeDoor)){
+          const posed=p.posedBounds??=new T.Box3()
+          posed.copy(p.bounds)
+          if(hinge)posed.applyMatrix4(hinge)
+          if(activeDoor)for(const [name,bounds] of p.splitDoor){
+            const turn=posePanels.panel(name)
+            if(turn)posed.union(sectionBox.copy(bounds).applyMatrix4(turn))
+          }
+          p.framing=posed
+          box.union(posed)
+          continue
         }
-        p.framing=posed
-        box.union(posed)
-        continue
+        if(film)delta.set(0,0,0)
+        if(panes){
+          const posed=p.posedBounds??=new T.Box3()
+          posed.copy(p.bounds)
+          for(const [name,bounds] of p.splitDoor)
+            posed.union(sectionBox.copy(bounds).translate(paneOffset(point,name,panes)))
+          p.framing=posed
+        }
+        box.expandByPoint(point.copy(p.framing.min).add(delta))
+        box.expandByPoint(point.copy(p.framing.max).add(delta))
       }
-      if(film)delta.set(0,0,0)
-      if(panes){
-        const posed=p.posedBounds??=new T.Box3()
-        posed.copy(p.bounds)
-        for(const [name,bounds] of p.splitDoor)
-          posed.union(sectionBox.copy(bounds).translate(paneOffset(point,name,panes)))
-        p.framing=posed
+      if(regroup) {
+        for(const update of contextBatches)update(xray,highlight,braking)
+        lastBraking=braking
+        lastXray=xray
+        lastHighlight=highlight
       }
-      box.expandByPoint(point.copy(p.framing.min).add(delta))
-      box.expandByPoint(point.copy(p.framing.max).add(delta))
-    }
-    if(regroup) {
-      for(const update of contextBatches)update(xray,highlight,braking)
-      lastBraking=braking
-      lastXray=xray
-      lastHighlight=highlight
+      lastPose=film ? null : {mode,amount,closed,inspecting,selected:selected?.key,hasSelection:!!selected,
+        compute:state.compute,keepFrame:state.keepFrame,angle,turning,steer:state.steer,doors:!!doors,
+        front:doors?.front,rear:doors?.rear,hood:doors?.hood,hatch:doors?.hatch}
     }
     updateGuides(state.compute?'all':mode,amount,film ? time : null,selected,installed)
     const trace=!state.keepFrame && mode==='sensors' && amount<.01

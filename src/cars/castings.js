@@ -1,6 +1,5 @@
 import * as T from 'three'
-import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
-import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
+import {bevelBox} from './bevelBox.js'
 
 const tau=2*Math.PI, X=[1,0,0], Y=[0,1,0], Z=[0,0,1]
 const vec=p=>new T.Vector3(...p)
@@ -27,6 +26,40 @@ export function mountingFace(radius,bore,lugs,lugRadius,depth,low){
   return new T.ExtrudeGeometry(face,{depth,curveSegments:low?5:8,bevelEnabled:false})
 }
 
+// All untextured casting pieces have the same three RGB/XYZ streams.
+// Fill the final typed buffers directly. A sequential index is implicit on
+// extrusions, so those pieces don't need their own temporary index arrays.
+function mergeCastings(parts){
+  let count=0,indexCount=0
+  for(const {attributes,index} of parts){
+    count+=attributes.position.count
+    indexCount+=index?.count??attributes.position.count
+  }
+  const result=new T.BufferGeometry()
+  const position=new Float32Array(count*3)
+  const normal=new Float32Array(count*3)
+  const color=new Float32Array(count*3)
+  const indices=count>65535?new Uint32Array(indexCount):new Uint16Array(indexCount)
+  let base=0,offset=0
+  for(const {attributes,index} of parts){
+    position.set(attributes.position.array,base*3)
+    normal.set(attributes.normal.array,base*3)
+    color.set(attributes.color.array,base*3)
+    if(index){
+      const array=index.array
+      for(let j=0;j<array.length;j++)indices[offset++]=array[j]+base
+    }else{
+      for(let j=0;j<attributes.position.count;j++)indices[offset++]=j+base
+    }
+    base+=attributes.position.count
+  }
+  result.setIndex(new T.BufferAttribute(indices,1))
+  result.setAttribute('position',new T.BufferAttribute(position,3))
+  result.setAttribute('normal',new T.BufferAttribute(normal,3))
+  result.setAttribute('color',new T.BufferAttribute(color,3))
+  return result
+}
+
 // Bake each rigid assembly into one draw call. Keep the pivot local to
 // its mesh, so explosion and time seeking remain independent.
 class Casting {
@@ -36,14 +69,13 @@ class Casting {
     if(position)geometry.translate(...position)
     geometry.deleteAttribute('uv')
     const n=geometry.attributes.position.count
-    if(!geometry.index)geometry.setIndex(Array.from({length:n},(_,i)=>i))
     const tint=new T.Color(color), rgb=new Float32Array(n*3)
     for(let i=0;i<n;i++)tint.toArray(rgb,i*3)
     geometry.setAttribute('color',new T.BufferAttribute(rgb,3))
     this.parts.push(geometry)
   }
   box(c,p,whd,r=0,q) {
-    this.put(r?new RoundedBoxGeometry(...whd,1,r):new T.BoxGeometry(...whd),c,p,q)
+    this.put(r?bevelBox(...whd,r):new T.BoxGeometry(...whd),c,p,q)
   }
   bar(c,a,b,w,h) {
     this.box(c,lerp(a,b,.5),[w,vec(a).distanceTo(vec(b)),h],0,aim(Y,axis(a,b)))
@@ -60,8 +92,11 @@ class Casting {
   lathe(c,p,dir,points,n=40) {
     this.put(new T.LatheGeometry(points.map(pt=>new T.Vector2(...pt)),n),c,p,aim(Y,dir))
   }
+  merge() {
+    return mergeCastings(this.parts)
+  }
   bake(parent,material,pivot=[0,0,0]) {
-    const geometry=mergeGeometries(this.parts)
+    const geometry=this.merge()
     geometry.translate(...pivot.map(v=>-v))
     const mesh=new T.Mesh(geometry,material)
     mesh.position.fromArray(pivot)
