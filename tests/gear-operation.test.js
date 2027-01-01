@@ -36,7 +36,7 @@ function build(id){
   return {pose,find,spec:config.motor}
 }
 
-for(const id of ['corolla','corollacross','corollahatch'])test(id+' K120 meshes, clutch handoff and final reduction',()=>{
+for(const id of ['corolla','corollahatch'])test(id+' K120 meshes, clutch handoff and final reduction',()=>{
   const {pose,find,spec}=build(id)
   const joint=prefix=>find(prefix).children[0]
   const first=joint('No. 1 driven'),sleeve=joint('Synchronizer ring'),fork=joint('Launch shift fork')

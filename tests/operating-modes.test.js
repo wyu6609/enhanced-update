@@ -122,7 +122,7 @@ test('Actual left pads release during ABS, right pads stay clamped, and leaving 
 })
 
 test('Radiator return lines terminate at the inlet and both directions stay on their actual hose splines',()=>{
-  for(const id of ['corolla','corollahatch','corollacross','is500']){
+  for(const id of ['corolla','corollahatch','is500']){
     const {parts,scene,flow}=makeRig(id)
     const hose=parts.find(p=>p.group.userData.hotPath).group.userData
     assert.ok(hose.hotPath[0][1]>hose.returnPath.at(-1)[1])

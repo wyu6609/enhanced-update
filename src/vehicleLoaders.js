@@ -45,7 +45,6 @@ export const loaders={
   'camryhybrid':()=>import('./camryhybrid.js'),
   'civic':()=>import('./civic.js'),
   'corolla':()=>import('./corolla.js'),
-  'corollacross':()=>import('./corollacross.js'),
   'corollahatch':()=>import('./corollahatch.js'),
   'crosstrek':()=>import('./crosstrek.js'),
   'crv':()=>import('./crv.js'),

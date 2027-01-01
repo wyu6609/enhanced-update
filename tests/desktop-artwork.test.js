@@ -1,7 +1,8 @@
+import {ids} from '../src/cars/models.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {hasDetailOverlay,revealPaths,revealAlignment,artworkAlignment,artworkFamily,artworkPaths,desktopArtworkEligible,desktopArtworkFamily,observeArtworkFamily,originalArtworkFamily,requestArtworkPair} from '../src/artworkSources.js'
-const manifest={enabled:true,ids:['supra',...Array.from({length:103},(_,i)=>'car'+i)]}
+const manifest={enabled:true,ids}
 const desktop={matches:true,userAgent:'Mozilla/5.0 Windows NT',platform:'Win32'}
 const tick=()=>new Promise(resolve=>setImmediate(resolve))
 function images(){
@@ -76,8 +77,8 @@ test('desktop alignment overrides never affect mobile or whole-pair original fal
 
 
 
-test('all 104 desktop pairs exist and mobile retains original URLs and alignment',async()=>{
- const {desktopArtworkManifest:m}=await import('../src/desktopArtworkManifest.js');const fs=await import('node:fs');assert.equal(m.ids.length,104);
+test('all desktop pairs exist and mobile retains original URLs and alignment',async()=>{
+ const {desktopArtworkManifest:m}=await import('../src/desktopArtworkManifest.js');const fs=await import('node:fs');assert.deepEqual([...m.ids].sort(),[...ids].sort());
  for(const id of m.ids){for(const view of ['hero','exterior','strip']){const mobile=artworkPaths(id,originalArtworkFamily)[view];assert.equal(mobile,'./showroom/'+view+'/'+id+'.webp');assert.ok(fs.existsSync('public/'+mobile.slice(2)));assert.ok(fs.existsSync('public/showroom/desktop-high-res/'+view+'/'+id+'.webp'));const desktop=revealPaths(id,desktopArtworkFamily)[view];assert.ok(fs.existsSync('public/'+desktop.slice(2).split('?')[0]),desktop)}
  assert.equal(hasDetailOverlay(id,originalArtworkFamily),false);assert.deepEqual(revealPaths(id,originalArtworkFamily),artworkPaths(id,originalArtworkFamily));assert.deepEqual(artworkAlignment(id,originalArtworkFamily,{[id]:[101,112,0,-5]}),[101,112,0,-5])}
 })

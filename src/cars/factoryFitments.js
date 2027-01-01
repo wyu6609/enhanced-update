@@ -90,7 +90,6 @@ export const factoryFitments={
   mustang:fit('255/45R18',8.5,5,'split',5,'black'),
   hrv:fit('215/60R17',6.5,5,'y',5,'silver'),
   passport:fit('265/45R20',8.5,5,'twin',5,'silver'),
-  corollacross:fit('215/65R17',6.5,5,'cover',5,'silver'),
   grandhighlander:fit('255/65R18',7.5,5,'single',10,'silver'),
   cx30:fit('215/65R16',6.5,5,'single',10,'graphite'),
   kicks:fit('205/60R16',6,4,'cover',5,'silver'),

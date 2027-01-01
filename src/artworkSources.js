@@ -1,3 +1,4 @@
+import {ids} from './cars/models.js'
 import {desktopArtworkManifest} from './desktopArtworkManifest.js'
 
 export const originalArtworkFamily='mobile-original'
@@ -12,12 +13,12 @@ export function desktopArtworkEligible({matches=false,userAgent='',mobile=false,
   return matches&&!mobile&&!/Android|iPhone|iPad|iPod|Mobile|Windows Phone|IEMobile|Opera Mini/i.test(userAgent)&&!(platform==='MacIntel'&&maxTouchPoints>1)
 }
 export function artworkFamily(scope=globalThis,manifest=desktopArtworkManifest){
-  if(!manifest.enabled||manifest.ids.length!==104||new Set(manifest.ids).size!==104)return originalArtworkFamily
+  if(!manifest.enabled||manifest.ids.length!==ids.length||new Set(manifest.ids).size!==ids.length)return originalArtworkFamily
   const n=scope.navigator||{}
   return desktopArtworkEligible({matches:!!scope.matchMedia?.(desktopArtworkQuery).matches,userAgent:n.userAgent,mobile:n.userAgentData?.mobile,maxTouchPoints:n.maxTouchPoints,platform:n.platform})?desktopArtworkFamily:originalArtworkFamily
 }
 export function artworkPaths(id,family=artworkFamily(),manifest=desktopArtworkManifest){
-  const enhanced=family===desktopArtworkFamily&&manifest.enabled&&manifest.ids.length===104&&manifest.ids.includes(id)
+  const enhanced=family===desktopArtworkFamily&&manifest.enabled&&manifest.ids.length===ids.length&&manifest.ids.includes(id)
   const base='./showroom/'+(enhanced?'desktop-high-res/':'')
   const originals=enhanced?manifest.originalViews?.[id]||[]:[]
   const view=(folder,originalView=folder)=>{

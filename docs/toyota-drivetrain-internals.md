@@ -15,11 +15,11 @@ The 2020 Camry XLE V6 and 2024 Camry TRD use the UA80E. The 2024 Highlander LE a
 
 ## Direct Shift CVT
 
-The 2024 Corolla LE, Corolla Hatchback SE and Corolla Cross L FWD use Toyota's mechanical launch path in parallel with the pulley path. No. 1 driven and No. 2 drive gears meet at the synchronizer. The illustrated belt mode lets those gears turn independently while the secondary sheave drives C2, the reduction pair, the pinion and the differential. The fork, stroke sensor, reverse brake, input planetary assembly and C1 clutch sit on the gear side.
+The Corolla sedan and Corolla Hatchback SE use Toyota's mechanical launch path in parallel with the pulley path. No. 1 driven and No. 2 drive gears meet at the synchronizer. The illustrated belt mode lets those gears turn independently while the secondary sheave drives C2, the reduction pair, the pinion and the differential. The fork, stroke sensor, reverse brake, input planetary assembly and C1 clutch sit on the gear side.
 
 - Toyota [Direct Shift-CVT overview][direct] and [K120 schematics X140708C01, X140920C01 and X140707C01][k120].
 - Toyota [K120 hydraulic control][hydraulic].
-- Final reduction for the [sedan][sedan], [hatch][hatch] and [Cross][cross].
+- Final reduction for the [sedan][sedan] and [hatch][hatch].
 
 ## Six-speed manuals
 
@@ -58,7 +58,6 @@ Run `node --test tests/toyota-drivetrain.test.js tests/powertrain.test.js tests/
 [hydraulic]: https://www.jdmfsm.info/Auto/Japan/Toyota/Corolla/E210%20Corolla%20%282018-%29/2018-2022%20Corolla%20Auris%20MZEA11%20MZEA12%20NRE210%20ZRE210%20ZWE211%20ZRE212%20Service%20Manual%20General%20%28N00330%29/N00330/manual/ncf/contents/NM100000001WWZ9.html
 [sedan]: https://www.caranddriver.com/toyota/corolla/specs/2024/toyota_corolla_toyota-corolla-sedan_2024
 [hatch]: https://www.caranddriver.com/toyota/corolla/specs/2024/toyota_corolla_toyota-corolla-hatchback_2024
-[cross]: https://www.caranddriver.com/toyota/corolla-cross/specs/2024/toyota_corolla-cross_toyota-corolla-cross_2024
 [ea]: https://jdmfsm.info/Auto/Japan/Toyota/Yaris/XP210%20Yaris%20%282020-%29/2020-2021%20Yaris%20and%20Hybrid%20KSP211%20MXPA10%20MXPA11%20MXPH10%20MXPH11%20GXPA16%20Service%20Manual%20Europe%20%28N00360%29/N00360/manual/ncf/contents/NM100000001S81C.html
 [gr]: https://jdmfsm.info/Auto/Japan/Toyota/Corolla/E210%20Corolla%20%282018-%29/2023%20GR%20Corolla%20Service%20Manual%20USDM/04%20Drivetrain.pdf
 [grratios]: https://www.toyota.com/content/dam/toyota/brochures/pdf/2023/gr-corolla_ebrochure.pdf

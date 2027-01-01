@@ -108,11 +108,11 @@ export function directoryConfig(id,vehicle=vehicles[id]) {
     engine:v.engine,layout,transverse,output,origin:[originX,y,transverse?-.14:0],
     bore,stroke,turbos:turbo?1:0,transmission,gears,accent:turbo?0x902e2a:0x404c58,
     spacing:bore+(boxer?18:10),
-    dualInjection:coupeBoxer||['corolla','corollahatch','corollacross','mustang','tucson',
+    dualInjection:coupeBoxer||['corolla','corollahatch','mustang','tucson',
       'sportage','highlander','grandhighlander','santafe','sorento','sonata','broncosport'].includes(id),
     portOnly:['civic','hrv','elantra','kona','venue','seltos','forte','soul','k4',
       'kicks','versa','murano'].includes(id),
-    launchGear:cvt&&['corolla','corollahatch','corollacross'].includes(id),
+    launchGear:cvt&&['corolla','corollahatch'].includes(id),
     chain:cvt&&(boxer||['rogue','murano','elantra','kona','venue','seltos','forte','soul','k4'].includes(id)),
     twinScroll:turbo&&(boxer||id==='edge'||id==='explorer'),
     atkinson:['k4','forte','seltos','soul','kona'].includes(id),
@@ -326,7 +326,7 @@ export function directoryConfig(id,vehicle=vehicles[id]) {
   }
   if(cvt)design.transmission=variator
   if(motor.launchGear){
-    motor.finalDrive=id==='corollacross'?4.014:3.79
+    motor.finalDrive=3.79
     motor.wheelRate=1/motor.finalDrive
     design.transmission=toyotaCVT
   }

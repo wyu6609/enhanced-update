@@ -88,10 +88,6 @@ export const links={
     "label": "Rear crossmember and hub assemblies",
     "url": "https://www.hondaautomotiveparts.com/v/2024/honda/passport/suspension--rear-suspension?assembly=2"
   },
-  "Toyota Corolla Cross": {
-    "label": "FWD rear suspension components",
-    "url": "https://www.toyotapartsnow.com/parts-list/2024-toyota-corolla-cross/suspension/rear-suspension-components"
-  },
   "Toyota Grand Highlander": {
     "label": "XLE rear knuckle and subframe",
     "url": "https://toyota.oempartsonline.com/v-2024-toyota-grand-highlander--xle--2-4l-l4-gas/suspension--rear-suspension"

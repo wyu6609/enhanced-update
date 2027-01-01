@@ -770,7 +770,7 @@ function cooling(c) {
     const route=c.design?.coolantPath?.(start,mount,s>0)??[start,add(start,X,.056),
       [x+.102,mount[1],start[2]*.896],add(mount,X,-.042),mount]
     hose.path(black,route,.017,17,10)
-    if(['corolla','corollacross','corollahatch','is500'].includes(c.id))
+    if(['corolla','corollahatch','is500'].includes(c.id))
       hose.userData[s>0?'hotPath':'returnPath']=s>0?[...route].reverse():route
     for(const p of [start,mount]){
       hose.disk(steel,p,X,.021,.017)

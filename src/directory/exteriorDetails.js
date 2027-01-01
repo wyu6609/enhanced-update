@@ -5,7 +5,7 @@ import {clamp,curve,mix,seq} from '../cars/bodyKit.js'
 // Each entry specifies rocker height, rear quarter glass kick and C-pillar rake.
 const profiles={
   is500:[.064,.25,.13], is350:[.064,.25,.13],
-  hrv:[.092,.265,.175], passport:[.067,.095,.118], corollacross:[.113,.21,.135],
+  hrv:[.092,.265,.175], passport:[.067,.095,.118],
   grandhighlander:[.092,.106,.081], cx30:[.153,.298,.193], kicks:[.128,.24,.157],
   murano:[.056,.319,.196], pathfinder:[.094,.073,.102], crosstrek:[.122,.223,.15],
   ascent:[.092,.113,.153], kona:[.134,.306,.155], seltos:[.099,.185,.135],

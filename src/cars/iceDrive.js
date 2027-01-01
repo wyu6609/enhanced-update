@@ -1,7 +1,7 @@
 // Angular positions in radians on the crank's slow demonstration clock.
 // Gear charts and approximations are documented in docs/gear-operation.md.
 const tau=2*Math.PI
-const k120=new Set(['corolla','corollahatch','corollacross'])
+const k120=new Set(['corolla','corollahatch'])
 const aa8=new Set(['is350','is500'])
 const variable=new Set(['civic','accord','hrv','altima','murano','rogue','sentra','kicks','versa',
   'outback','forester','legacy','impreza','crosstrek','ascent','elantra','kona','venue','forte',

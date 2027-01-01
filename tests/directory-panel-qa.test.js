@@ -81,7 +81,7 @@ for(const [id,vehicle] of Object.entries(vehicles))test(id+' keeps windows and t
   for(const name of lidDetails[id]??[]){
     assert.ok(root.getObjectByName(name)?.matrixWorld.equals(lid.group.matrixWorld),name+' detached from lid')
   }
-  if(['rogue','sportage','seltos','forester','outback','highlander','telluride','corollacross','kicks',
+  if(['rogue','sportage','seltos','forester','outback','highlander','telluride','kicks',
       'murano','pathfinder','soul','sorento','impreza','mazda3hatch'].includes(id)){
     const bumper=root.getObjectByName('Rear bumper and diffuser')
     const face=bumper.children.find(m=>m.material.name==='Metallic pearl'&&m.userData.door==='hatch')

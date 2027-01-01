@@ -27,7 +27,7 @@ export function damperInternals(item,damper,label,base,top,sign,side,low,finish)
 // separate coolant control for the CVT warmer. The package is schematic.
 export function waterCircuit(c,ports){
   const {id,item,low,motor}=c
-  const m20a=['corolla','corollahatch','corollacross'].includes(id)
+  const m20a=['corolla','corollahatch'].includes(id)
   if(!m20a&&id!=='is500')return
   const [hot,inlet]=ports
   const housing=item('Water inlet and thermostat housing','cooling',[-.21,-.18,.19],{housing:true})

@@ -12,7 +12,7 @@ const special={
   rs7r:['cruise','regen','brake'],
 }
 const rearMotor=new Set(['sienna','nx350h'])
-const launchClutch=new Set(['corolla','corollacross','corollahatch'])
+const launchClutch=new Set(['corolla','corollahatch'])
 const names={
   idle:'Idle',launch:'Launch',handoff:'Gear to belt',cruise:'Cruise',
   ev:'Electric drive',assist:'Combined drive',awd:'Rear motor',charge:'Charging',

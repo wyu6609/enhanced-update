@@ -1,4 +1,4 @@
-// Complete104-car desktop artwork. Phone originals retain their existing URLs.
+// Complete 103-car desktop artwork. Phone originals retain their existing URLs.
 // Per-view fidelity exceptions and registration: docs/desktop-artwork.md.
 export const desktopArtworkManifest={
   "enabled": true,
@@ -19,7 +19,6 @@ export const desktopArtworkManifest={
     "civic",
     "civictyper",
     "corolla",
-    "corollacross",
     "corollahatch",
     "crosstrek",
     "crv",

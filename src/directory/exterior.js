@@ -347,7 +347,7 @@ export function exterior({part,id,vehicle:v,config,profile}){
   }
   if(['rogue','cx5','cx50','sportage','tucson','telluride','is350','is500',
     'k4','wrx','impreza','brz','gr86','mazda3hatch','corollahatch','legacy','cx30','cx9',
-    'sorento','crosstrek','murano','corollacross','grandhighlander'].includes(id)){
+    'sorento','crosstrek','murano','grandhighlander'].includes(id)){
     begin('Roof antenna',[.031,1.85,0])
     const x=end-(isLexus?.055:.148)
     const finPaint=isLexus?paint:black

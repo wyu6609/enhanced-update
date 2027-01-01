@@ -45,8 +45,8 @@ test('CVT pulleys change ratio without changing belt length or drifting on seek'
   }
 })
 
-test('the 53 installations preserve axle, wheel, bore, and bumper measurements',()=>{
-  assert.equal(Object.keys(vehicles).length,53)
+test('the 52 installations preserve axle, wheel, bore, and bumper measurements',()=>{
+  assert.equal(Object.keys(vehicles).length,52)
   const geometry=new Map()
   for(const [id,v] of Object.entries(vehicles)){
     const c=directoryConfig(id)
@@ -106,7 +106,7 @@ test('all directory cars restore their real wheel stations, animate engine and s
     assert.equal(!!find(/lower ball joint/),id==='mustang')
     assert.equal(!!find(/integral link/),v.rearSuspension==='Integral-link',id)
     assert.equal(!!find(/lower link and control rod/),id==='rogue')
-    assert.equal(!!find(/Direct Shift launch gear/),['corolla','corollacross','corollahatch'].includes(id),id)
+    assert.equal(!!find(/Direct Shift launch gear/),['corolla','corollahatch'].includes(id),id)
     if(id==='wrx'||id==='ascent'){
       assert.ok(find(/Top-mounted charge air intercooler/),id)
       assert.equal(!!find(/Centre differential and viscous coupling/),id==='wrx',id)

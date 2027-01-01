@@ -7,7 +7,6 @@ import {lexusLamp,spindleMesh} from './lexusFront.js'
 const profiles={
   hrv:            [.33,.70,.86,1,.74,.819,'mesh','black'],
   passport:       [.48,.917,.92,1,.95,.713,'mesh','black'],
-  corollacross:   [.36,.874,1,.975,.78,.703,'mesh','metal'],
   grandhighlander:[.15,.686,.98,1,.887,.818,'bars','black'],
   cx30:           [.31,.904,.35,.944,1,.724,'mesh','trim'],
   kicks:          [.225,.918,.591,.81,1,.724,'bars','trim'],
@@ -104,7 +103,7 @@ export function frontDesign(ctx){
       for(let y=.149;y<hi-.018;y+=.071)track(metal,[[-span+.089,y],[span-.089,y]],.006,.027)
     }
     // Dark backing for the open chrome marks, particularly on light paints.
-    if(['hrv','brz','gr86','corollahatch','corollacross','grandhighlander','venue','kona','sonata','santafe'].includes(id)){
+    if(['hrv','brz','gr86','corollahatch','grandhighlander','venue','kona','sonata','santafe'].includes(id)){
       const r=.056
       skin(black,seq(5,k=>seq(28,f=>at(.105*k*Math.cos(2*Math.PI*f),badgeY+r*k*Math.sin(2*Math.PI*f),.032))))
     }
@@ -220,7 +219,6 @@ export function frontDesign(ctx){
       const [a,b,c,y,p]={
         hrv:[.535,.701,.826,.974,.811],
         passport:[.578,.61,.874,.913,.757],
-        corollacross:[.548,.755,.861,.977,.775],
         grandhighlander:[.586,.754,.897,.946,.813],
         kicks:[.596,.727,.859,.974,.81],
         murano:[.603,.667,.876,.979,.783],

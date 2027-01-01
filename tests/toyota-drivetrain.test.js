@@ -70,7 +70,7 @@ test('Transverse UA models have two planetary assemblies and a chain-driven pump
 })
 
 test('K120 launch shaft separates two pairs while the belt drives the differential',()=>{
-  for(const id of ['corolla','corollahatch','corollacross']){
+  for(const id of ['corolla','corollahatch']){
     const find=transmission(id)
     const first=find('No. 1 driven').children[0],second=find('Synchronizer ring').children[0]
     assert.deepEqual(first.position,second.position)

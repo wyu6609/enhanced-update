@@ -27,7 +27,7 @@ export function observeCatalog(list){
   function fill(){
     if(disposed)return
     const sheet=list.hasAttribute('data-sheet')
-    // A long browse can otherwise pin 104 decoded 640x360 images. Release
+    // A long browse can otherwise pin the entire collection of decoded 640x360 images. Release
     // the oldest distant photos only when a decoded replacement is ready.
     if(sheet&&resident.size>24){
       for(const img of resident){

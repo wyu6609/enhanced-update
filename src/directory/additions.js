@@ -26,18 +26,6 @@ export const additions={
     split: 989/1986.28, spokes: 5, // Profile estimate, see docs/references/16-passport.md.
     style: [0x243d65,0.245,0.389,0.523,0.711,0.864,0.859,0.968,0.615,0.589,"hex","blade",0.122,0.067,0.019,0.227,0.866,0.057],
   },
-  corollacross: {
-    make: "Toyota", name: "Toyota Corolla Cross", year: 2024, trim: "L", kind: "suv",
-    length: 4460, width: 1826, height: 1646, wheelbase: 2639, frontTrack: 1567, rearTrack: 1580, clearance: 206,
-    tire: "215/65R17", drive: "FWD", engine: "2.0L I4", cc: 1987, bore: 80.5, stroke: 97.6, hp: 169, torque: 151,
-    transmission: "CVT", frontSuspension: "MacPherson", rearSuspension: "Torsion beam", seats: 5, mpg: [31,33,32],
-    sources: [
-      "https://www.toyota.com/content/dam/toyota/brochures/pdf/2024/corollacross_ebrochure.pdf",
-      "https://www.new-cars.com/toyota/corolla-cross/2024/specs.html",
-    ],
-    split: 0.468, spokes: 10,
-    style: [0x25272b,0.276,0.438,0.556,0.733,0.838,0.797,0.947,0.619,0.647,"low","swept",0.154,0.103,0.036,0.263,0.855,0.057],
-  },
   grandhighlander: {
     make: "Toyota", name: "Toyota Grand Highlander", year: 2024, trim: "XLE", kind: "suv",
     length: 5116, width: 1989, height: 1831, wheelbase: 2949, frontTrack: 1659, rearTrack: 1661, clearance: 203,

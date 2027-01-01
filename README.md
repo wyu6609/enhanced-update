@@ -6,7 +6,7 @@ A separate Drafting Room edition of AutoSchema3D. The original site and release 
 
 # AutoSchema3D
 
-Explore how **104 vehicles from 19 manufacturers** work in an interactive 3D viewer. See through the bodywork, separate mechanical assemblies, and follow the flow of power from an engine or battery to the wheels. AutoSchema3D runs in a desktop or mobile browser.
+Explore how **103 vehicles from 19 manufacturers** work in an interactive 3D viewer. See through the bodywork, separate mechanical assemblies, and follow the flow of power from an engine or battery to the wheels. AutoSchema3D runs in a desktop or mobile browser.
 
 **[Open the showroom](https://wyu6609.github.io/enhanced-update/) · [Watch the Tesla Model S Plaid tour](https://wyu6609.github.io/AutoSchema3D/models/animation/en/)**
 
