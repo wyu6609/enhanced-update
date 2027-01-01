@@ -23,7 +23,7 @@ test('the gesture holds the camera, then restores pitch and distance without res
   assert.ok(s.orbit.yaw>164&&s.orbit.yaw<184)
   const angle=s.orbit.yaw
   advanceOrbit(s,1400,.1,home)
-  assert.ok(Math.abs(s.orbit.yaw-angle-2.3976)<1e-6)
+  assert.ok(Math.abs(s.orbit.yaw-angle-1.2)<1e-6)
 })
 
 test('pausing partway through a return prevents all further automatic camera movement',()=>{
@@ -74,11 +74,11 @@ test('zero uses painted materials without clearing inspection or changing camera
   assert.equal(showroomFinish(film),film)
 })
 
-test('automatic showroom rotation is exactly 0.1 percent slower than 24 degrees per second',()=>{
+test('automatic showroom rotation completes one revolution every 30 seconds',()=>{
   const s=scene()
   s.orbit.yaw=0
   for(let frame=1;frame<=600;frame++)advanceOrbit(s,frame*1000/60,1/60,home)
-  assert.ok(Math.abs(s.orbit.yaw-239.76)<1e-8)
+  assert.ok(Math.abs(s.orbit.yaw-120)<1e-8)
   for(const flag of ['film','handling','look']){
     const paused=scene()
     paused[flag]=true
