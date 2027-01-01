@@ -137,6 +137,39 @@ export function performanceMotor({part,profile,id,config}){
 
 // Ports are transformed from each bank's individual deck, so all runners
 // follow the correct head when changing the included angle or cylinder pitch.
+// Illustrative G80 dual intake upgrade. Engine-local millimetres, with
+// separate ducts to the front and rear compressors of the inline six.
+function s58Intakes({make,surface,deck,crankEnd}){
+  for(const s of signs){
+    const x=s*350,y=266,carbon=0x262d36
+    const filter=make('intake',(s>0?'Right':'Left')+' carbon intake and filter housing',[s*.54,.4,-.36],true)
+    surface(filter,({disk,box,tube})=>{
+      disk(carbon,x,y,-425,80,186)
+      disk(black,x,y,-519,73,14)
+      disk(iron,x,y,-334,76,9)
+      disk(carbon,x,y,-319,61,24)
+      disk(rubber,x,y,-294,47,32)
+      for(const z of [-503,-350,-298]){
+        disk(z===-298?steel:black,x,y,z,z===-298?49:83,7)
+        box(steel,x,y+(z===-298?49:82),z,19,7,9)
+      }
+      tube(black,52,[[x,y,-519],[x-s*28,240,-566],[s*245,209,-596]])
+      box(iron,x,y+79,-415,31,5,77)
+      for(let k=0;k<3;k++)box([0x46b5ed,0x255599,red][k],x+8*(k-1),y+82,-435,6,2,24)
+    })
+    const inlet=make('boost',(s>0?'Front':'Rear')+' compressor inlet',[s*.39,.48,-.18],true)
+    surface(inlet,({tube,disk})=>{
+      const end=[201,deck-63,-s*crankEnd*.49-64]
+      const route=s>0?[[307,251,-225],[245,deck-51,-239]]:
+        [[-318,302,-238],[-237,325,-329],[0,328,-392],[264,319,-357],[319,258,-152],[302,207,39],[225,deck-63,39]]
+      tube(carbon,36,[[x,y,-299],[x,y,-268],...route,end])
+      for(const z of [-277,-267])disk(steel,x,y,z,39,4)
+      disk(rubber,201,deck-63,end[2]-8,38,26)
+      disk(steel,201,deck-63,end[2]-16,40,6)
+    })
+  }
+}
+
 function plumbing(rig){
   const {spec,mounts,surface,make,local,inline,hotV,turbos,accent,crankEnd,deck,halfAngle,journals}=rig
   const boosted=turbos>0
@@ -168,12 +201,16 @@ function plumbing(rig){
       box(accent,s*259,deck+79,0,11,6,crankEnd*1.8)
     }
   },true)
-  const feed=make('intake','Air cleaner and electronic throttle',[-.38,.21,-.24],true)
+  const dualIntake=rig.id==='m3'&&inline&&turbos===2
+  if(dualIntake)s58Intakes(rig)
+  const feed=make('intake',dualIntake?'Electronic throttle':'Air cleaner and electronic throttle',[-.38,.21,-.24],true)
   const [ax,ay,az]=spec.airbox??[inline?-208:-286,inline?deck+44:deck-78,-crankEnd+44]
   surface(feed,({box,disk,tube,sleeve})=>{
-    box(black,ax,ay,az,108,94,149)
-    box(rubber,ax,ay+19,az,113,8,155)
-    for(let i=-4;i<=4;i++)box(iron,ax,ay+49,az+14*i,91,7,6)
+    if(!dualIntake){
+      box(black,ax,ay,az,108,94,149)
+      box(rubber,ax,ay+19,az,113,8,155)
+      for(let i=-4;i<=4;i++)box(iron,ax,ay+49,az+14*i,91,7,6)
+    }
     const x=hotV?-259:plenumX,y=hotV?deck+39:plenumY
     if(!boosted)tube(rubber,28,[[ax,ay,az],[ax,ay,-crankEnd-76],[x,y,-crankEnd-85],[x,y,-crankEnd-36]])
     for(const u of (hotV?[-259,259]:[x])){
@@ -212,7 +249,7 @@ function plumbing(rig){
     surface(lines,({box,tube})=>{
       const x=hotV?side*259:plenumX,y=hotV?deck+39:plenumY
       const z=-crankEnd-77
-      tube(rubber,24,[[ax,ay,az],[ax,ay+38,z+5],[0,ty+78,z],[tx,ty,z+5],[tx,ty,tz-64]])
+      if(!dualIntake)tube(rubber,24,[[ax,ay,az],[ax,ay+38,z+5],[0,ty+78,z],[tx,ty,z+5],[tx,ty,tz-64]])
       if(spec.frontIntercooler)return
       const ix=(tx+x)/2
       tube(iron,23,[[tx+50,ty,tz-36],[tx+67,ty+73,tz-36],[tx,ty+75,z],[ix,y,z]])
@@ -223,7 +260,7 @@ function plumbing(rig){
   }
 }
 
-export function turbocharger({spec,make,moving,surface},label,side,tx,ty,tz){
+export function turbocharger({id,spec,make,moving,surface},label,side,tx,ty,tz){
   const boost=(n,o,h)=>joint(make('boost',label+n,o,h),tx,ty,tz)
   const body=boost((spec.twinScroll?'Twin-scroll ':'')+'Turbocharger housings',[side*.38,.25,.23],true)
   surface(body,({sleeve,tube,disk,box})=>{
@@ -236,6 +273,18 @@ export function turbocharger({spec,make,moving,surface},label,side,tx,ty,tz){
       tube(color,15,scroll)
       sleeve(color,0,0,s*36,45,31,36)
       sleeve(color,0,0,s*64,34,28,29)
+    }
+    if(id==='m3'){
+      // Retaining bands, compressor fasteners and actuator linkage.
+      for(const s of signs)sleeve(steel,0,0,s*17,46,40,5)
+      for(let j=0;j<6;j++){
+        const a=TAU*j/6
+        disk(silver,39*cos(a),39*sin(a),-56,4,7,'z',6)
+      }
+      disk(steel,54,23,0,16,56)
+      disk(black,54,23,-29,13,6)
+      disk(brass,54,23,39,4,26)
+      box(iron,46,23,51,22,7,5)
     }
     disk(iron,0,0,0,26,32)
     disk(cast,side*53,-19,0,19,51)

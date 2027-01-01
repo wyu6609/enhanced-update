@@ -179,20 +179,6 @@ export function cybertruckCabin({part,profile}){
     box(trim,1.046,base+.374,s*.8,.179,.741,.152,.014)
   }
   box(trim,front-.055,base+.26,0,.09,.50,1.53,.018)
-  // The inner skins cover the bare exterior panels visible below the glass.
-  for(const s of S){
-    cab(side(s)+' front door card',[-.27,.03,s*1.34])
-    const lo=-1.15,hi=-.105,top=1.153
-    const z=.856,span=hi-lo
-    box(trim,(lo+hi)/2,(top+base)/2,s*z,span,top-base,.082,.026)
-    box(carpet,(lo+hi)/2,top-.108,s*(z-.042),span-.06,.128,.017,.008)
-    const sill=(t,h,d)=>[mix(lo,hi,t),1.201+.083*t+h,s*(z+d)]
-    const crown=[[-.059,-.054],[-.052,-.056],[-.011,-.044],[0,-.023],[0,.025]]
-    skin(trim,seq(10,t=>crown.map(([h,d])=>sill(t,h,d))))
-    skin(upholstery,seq(10,t=>[sill(t,-.049,-.054),sill(t,-.105,-.049)]))
-    box(trim,hi-.334,top-.224,s*(z-.067),.59,.06,.115,.022)
-    rod(trim,[hi-.52,top-.218,s*(z-.106)],[hi-.607,top-.05,s*(z-.059)],.024)
-  }
   cab('Cargo bed and bulkhead',[.6,.12,0])
   {
     // End the floor and side returns just inside the closed tailgate.

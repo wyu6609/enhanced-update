@@ -1,5 +1,5 @@
 import {BufferGeometry,BufferAttribute,Mesh,Vector3} from 'three'
-import {builder,material} from './cars/bodyKit.js'
+import {builder,material,seq,mix} from './cars/bodyKit.js'
 import {createPanelMotion} from './cars/panelMotion.js'
 import {addWindowPanes} from './cars/panelMotionGlass.js'
 
@@ -83,7 +83,7 @@ function register(x,y,z,role){
 // electrical assemblies remain independently visible in X-ray and explode.
 function frunk(part,m){
   const b=builder(part)
-  b.begin('Front trunk liner and loading sill',[-.82,.54,0])
+  b.begin('Front trunk liner',[-.82,.54,0])
   // Approximate the curved threshold above the fixed projector housings.
   const nose=z=>-2.625+.215*z*z+.46*Math.max(0,Math.abs(z)-.62)
   const floor=.747
@@ -119,10 +119,29 @@ function frunk(part,m){
   b.finish()
 }
 
+// Batch the armrests and inner skins directly into their moving doors.
+function doorCards({begin,box,skin,rod},{trim,liner}){
+  const base=.547
+  for(const s of [-1,1]){
+    begin('frontDoor'+s)
+    const lo=-1.15,hi=-.105,top=1.153
+    const z=.856,span=hi-lo
+    box(trim,(lo+hi)/2,(top+base)/2,s*z,span,top-base,.082,.026)
+    box(liner,(lo+hi)/2,top-.108,s*(z-.042),span-.06,.128,.017,.008)
+    const sill=(t,h,d)=>[mix(lo,hi,t),1.201+.083*t+h,s*(z+d)]
+    const crown=[[-.059,-.054],[-.052,-.056],[-.011,-.044],[0,-.023],[0,.025]]
+    skin(trim,seq(10,t=>crown.map(([h,d])=>sill(t,h,d))))
+    skin(liner,seq(10,t=>[sill(t,-.049,-.054),sill(t,-.105,-.049)]))
+    box(trim,hi-.334,top-.224,s*(z-.067),.59,.06,.115,.022)
+    rod(trim,[hi-.52,top-.218,s*(z-.106)],[hi-.607,top-.05,s*(z-.059)],.024)
+  }
+}
+
 function exteriorDetails(groups,m){
   // Detail batches belong to their moving parent, including the tailgate
   // light, the slatted cover and each projector, even when disassembled.
   const b=builder(key=>groups.get(key))
+  doorCards(b,m)
   // A narrow seal closes the joint between the windshield and roof glass.
   b.begin('windshield0')
   b.box(m.trim,-.35,1.779,0,.042,.017,.291,.006)
