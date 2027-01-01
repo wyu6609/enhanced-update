@@ -322,8 +322,12 @@ export function useStudio(car, film, lang, track, labels, directEngine=false, mo
     advanceDoors(s,now,s.reducedMotion.matches,s.sound?.doorMotion)
     if(s.transition) {
       const {start,from,to}=s.transition
-      const k=Math.min(1,Math.max(0,(now-start)/970))
-      s.amount=from+(to-from)*k*k*(3-2*k)
+      // RAV4 assemblies already have staged paths. Keep the master clock
+      // linear, including when reversing from a partial separation.
+      const rav4=s.carId==='rav4'
+      const duration=rav4?970*Math.abs(to-from):970
+      const k=duration?Math.min(1,Math.max(0,(now-start)/duration)):1
+      s.amount=k===1?to:from+(to-from)*(rav4?k:k*k*(3-2*k))
       // Only the displayed percentage needs a React render.
       setAmount(Math.round(s.amount*100)/100)
       if(k===1){

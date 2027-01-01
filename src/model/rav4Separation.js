@@ -151,14 +151,23 @@ export function separationPath(key, offset) {
 // From the middle detent, clear the larger shells first. The smaller
 // service details can keep separating smoothly right up to the stop.
 export function moduleSpread(amount) {
-  const t = MathUtils.smoothstep(amount, 0.5, 1)
-  return 1 - (1 - t) ** 3
+  // Round only the first tenth of the second stage, then travel linearly.
+  const t = MathUtils.clamp(2 * amount - 1, 0, 1)
+  return t < 0.1 ? t * t / 0.19 : (t - 0.05) / 0.95
 }
 
 export function separateAssembly(mesh, amount) {
   const { separation, rigid, ranges, travel, origin } = mesh.userData
   const { guide, full, start, detail, mount } = separation
-  const open = MathUtils.smoothstep(amount, start, 0.5)
+  // Continue along the guide through the manual detent. Fade its
+  // velocity as the second stage takes over, without moving the stop.
+  const elapsed = Math.max(0, amount - start)
+  const ramp = start ? 0.04 : 0
+  const span = 0.5 - start - ramp / 2
+  const t = MathUtils.clamp((amount - 0.5) / 0.05, 0, 1)
+  const open = amount > 0.5
+    ? 1 + 0.05 * t * (1 - t) ** 2 / span
+    : (elapsed < ramp ? elapsed * elapsed / (2 * ramp) : elapsed - ramp / 2) / span
   // Clear the fixed cargo side trim before the final hardware separates.
   const spread = separation === paths.cabinLiner ? MathUtils.smoothstep(amount, 0.5, 0.75) : moduleSpread(amount)
   const weight = detail === 1 ? spread : detail * MathUtils.smoothstep(amount, 0.5 + start, 1)
