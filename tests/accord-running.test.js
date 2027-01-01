@@ -15,11 +15,11 @@ function near(actual,expected,tolerance=.0005){
     'Expected '+expected+' +/- '+tolerance+' m, got '+actual+' m')
 }
 
-test('US Accord LX uses Honda 1.5T M-CVT, FWD and Blade Silver 17x7.5J package',()=>{
+test('US Accord EX-L uses Honda 1.5T M-CVT, FWD and Blade Silver 17x7.5J package',()=>{
   const {motor,running:r,drive,axis,front,rear,tire,clearance}=directoryConfig(id)
   near(axis,111.4*inch/2,1e-9)
-  near(front,-2.427991,.00001)
-  near(rear,2.542789,.00001)
+  near(front,-2.386,.00001)
+  near(rear,2.59494,.00001)
   near(clearance,5.3*inch,1e-9)
   assert.equal(drive,'fwd')
   assert.equal(motor.layout,'I4')
@@ -120,7 +120,7 @@ function checkSpokes(mesh,center){
   assert.equal(samples.filter((hit,i)=>hit&&!samples.at(i-1)).length,10)
 }
 
-for(const tier of ['Low','High'])test(tier+' LX wheel stations, brakes, cooling pack and hidden silencers fit the car',()=>{
+for(const tier of ['Low','High'])test(tier+' EX-L wheel stations, brakes, cooling pack and hidden silencers fit the car',()=>{
   const {parts,get,drive}=assemble(tier)
   const bar=get('Front anti-roll bar and links')
   const down=get('Downpipe and catalytic converter'),mid=get('Centre pipe and resonator')
@@ -176,7 +176,7 @@ for(const tier of ['Low','High'])test(tier+' LX wheel stations, brakes, cooling 
       const center=hub.getWorldPosition(new Vector3())
       near(center.x,(front?-1:1)*111.4*inch/2,1e-7)
       near(center.y,.3284,1e-7)
-      near(center.z,sign*(front?63:63.8)*inch/2,1e-7)
+      near(center.z,sign*(front?63:63.4)*inch/2,1e-7)
       const tire=bounds(hub.children[0]),rim=bounds(hub.children[1])
       near(tire.min.y,0)
       near(tire.max.y,.6568)

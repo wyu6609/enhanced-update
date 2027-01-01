@@ -1,0 +1,14 @@
+2021 Honda Accord by Ddiaz Design
+https://sketchfab.com/ddiaz-design
+https://sketchfab.com/3d-models/2021-honda-accord-e742636e46814de5af1568542e7c9bdb
+
+Original and adapted models licensed under Creative Commons
+Attribution-NonCommercial-ShareAlike 4.0 International
+https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+Changes for AutoSchema3D: aligned the supplied body and cabin to the
+vehicle's axle and bumper stations, isolated doors, trims, glass, mirrors,
+hood, trunk and lights, re-created finishes and added wheel wells and a
+firewall. Replaced the wheels with the app's working suspension, wheels and
+brakes. Simplified, indexed, quantized and compressed the geometry for web
+delivery. No endorsement implied.

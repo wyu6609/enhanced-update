@@ -1,4 +1,10 @@
-# 12 · 2024 Honda Accord LX · US 1.5T CVT FWD
+# 12 · 2021 Honda Accord EX-L · US 1.5T CVT FWD
+
+The [2021 Honda specifications](https://www.hondainfocenter.com/2021/accord/feature-guide/specifications/) give a 196.1 × 73.3 × 57.1 inch body, 111.4 inch wheelbase and 63.0 / 63.4 inch tracks. The EX-L keeps the turbocharged 1.5-liter four, CVT and 225/50R17 wheels while matching the uploaded car's leather interior and moonroof. The front overhang is estimated from the uploaded model at 971 mm. See [model credits](../../public/accord/CREDITS.txt) for source and license. The dynamic drivetrain, brakes and wheel styling use the earlier illustrative assemblies documented below.
+
+## Fallback shell and running gear
+
+### 12 · 2024 Honda Accord LX · US 1.5T CVT FWD
 
 ## Configuration and hard points
 

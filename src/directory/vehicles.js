@@ -15,14 +15,14 @@ export const vehicles = {
     ],
   },
   accord: {
-    make: 'Honda', name: 'Honda Accord', year: 2024, trim: 'LX', kind: 'sedan',
-    length: 4970.78, width: 1861.82, height: 1450.34, wheelbase: 2829.56, frontTrack: 1600.2, rearTrack: 1620.52, clearance: 134.62,
-    split: 1015/2145, // CY2 overhang ratio applied to US LX length. See docs/references/12-accord.md.
+    make: 'Honda', name: 'Honda Accord', year: 2021, trim: 'EX-L', kind: 'sedan',
+    length: 4980.94, width: 1861.82, height: 1450.34, wheelbase: 2829.56, frontTrack: 1600.2, rearTrack: 1610.36, clearance: 134.62,
+    frontOverhang: 971.22, // Estimated from the supplied sedan mesh.
     tire: '225/50R17', drive: 'FWD', engine: '1.5L turbo I4', cc: 1498, bore: 73, stroke: 89.5, hp: 192, torque: 192,
-    transmission: 'CVT', frontSuspension: 'MacPherson', rearSuspension: 'Multi-link', seats: 5, mpg: [29,37,32],
+    transmission: 'CVT', frontSuspension: 'MacPherson', rearSuspension: 'Multi-link', seats: 5, mpg: [30,38,33],
     sources: [
-      'https://hondanews.com/en-US/honda-automobiles/releases/release-e888887b6471c0aba407829ba719f11e-2024-honda-accord-specifications-features',
-      'https://www.caranddriver.com/honda/accord/specs/2024/honda_accord_honda-accord_2024',
+      'https://www.hondainfocenter.com/2021/accord/feature-guide/specifications/',
+      'https://www.hondainfocenter.com/2021/accord/feature-guide/trim-levels/',
     ],
   },
   corolla: {

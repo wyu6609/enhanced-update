@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import {Box3,Group,Raycaster,Vector3} from 'three'
 import {vehicles} from '../src/directory/vehicles.js'
 import {directoryConfig} from '../src/directory/engineering.js'
+import {loadAccordBody} from '../src/directory/accordImported.js'
+import {createPanelMotion} from '../src/cars/panelMotion.js'
 import {exterior} from '../src/directory/exterior.js'
 import {surfaces} from '../src/directory/accordSections.js'
 
@@ -12,7 +14,7 @@ const bounds=g=>new Box3().setFromObject(g,true)
 const hits=(g,o,d)=>new Raycaster(new Vector3(...o),new Vector3(...d)).intersectObject(g,true)
 const sample=(g,f)=>g.children.filter(m=>m.material.name===f)
 
-test('LX bumper returns and deck align with the outer quarter edges',()=>{
+test('Fallback LX bumper returns and deck align with the outer quarter edges',()=>{
   const {fx,rx,nose,tail,side,backlight,belt}=surfaces(config)
   for(const s of [-1,1]){
     for(const [edge,fn,lo] of [[fx,nose,.193],[rx,tail,.212]]){
@@ -29,7 +31,7 @@ test('LX bumper returns and deck align with the outer quarter edges',()=>{
 })
 
 for(const tier of ['Low','High']){
-  test(tier+' LX sedan has a closed roof, four door skins, concealed exhaust and two-level running lights',()=>{
+  test(tier+' fallback LX sedan has a closed roof, four door skins, concealed exhaust and two-level running lights',()=>{
     const shell=new Group(),mirrors=new Group(),parts=new Map()
     exterior({id,vehicle,config,profile:{tier},part(name,system,offset){
       assert.ok(!parts.has(name),name)
@@ -43,7 +45,7 @@ for(const tier of ['Low','High']){
     const b=bounds(shell),m=bounds(mirrors)
     near(b.min.x,config.front)
     near(b.max.x,config.rear)
-    near(b.max.x-b.min.x,4.97078)
+    near(b.max.x-b.min.x,4.98094)
     near(b.max.z-b.min.z,1.86182)
     near(b.max.y,1.45034)
     assert.ok(b.min.y>=.13462)
@@ -112,3 +114,35 @@ for(const tier of ['Low','High']){
     }
   })
 }
+
+test('2021 EX-L imported sedan carries four windows, both mirrors and the trunk on their hinges',async()=>{
+  const parts=[]
+  const body=await loadAccordBody()
+  assert.ok(body.includesCabin)
+  body.install((name,system,offset)=>{
+    const group=new Group()
+    group.name=name
+    parts.push({name,group,system,offset})
+    return group
+  },parts)
+  for(const item of parts){
+    item.bounds=bounds(item.group)
+    assert.ok(!item.bounds.isEmpty(),item.name)
+    assert.ok(item.offset.every(Number.isFinite),item.name)
+  }
+  const get=name=>parts.find(p=>p.name===name).group
+  const panels=createPanelMotion(parts,id)
+  for(const amount of [0,.25,.5,1,0]){
+    panels.set({front:amount,rear:amount,hood:amount,hatch:amount})
+    for(const side of ['Driver','Passenger'])for(const row of ['front','rear']){
+      const door=get(side+' '+row+' door')
+      const glass=get(door.name+' glass')
+      assert.ok(glass.children.some(m=>m.material.transparent))
+      assert.equal(door.quaternion.w===1,!amount)
+      assert.ok(door.matrix.equals(glass.matrix))
+      if(row==='front')assert.ok(door.matrix.equals(get(side+' side mirror').matrix))
+    }
+    for(const key of ['Trunk lid','Hood'])assert.equal(get(key).quaternion.w===1,!amount)
+    for(const key of ['Laminated windshield','Rear windshield'])assert.equal(get(key).quaternion.w,1)
+  }
+})
