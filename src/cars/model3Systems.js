@@ -1,4 +1,5 @@
 import {wheelAngle} from './evOperation.js'
+import {electricHardware} from './electricHardware.js'
 import {tractionAssembly} from './teslaTraction.js'
 import {teslaDiscs} from './teslaDiscs.js'
 import {castingKit,Z,Y} from './castings.js'
@@ -78,6 +79,7 @@ export function highlandChassis({part,profile}){
   const path=[[.933,.345,.217],[1.004,.38,.486],[1.819,.657,.563],[2.026,.854,.671]]
   charge.userData.chargePath=path
   charge.path(hv,path,.013,20,7)
+  electricHardware('model3',item)
   finish()
   return (time,spread,phase)=>spin(wheelAngle(time,phase))
 }

@@ -1,9 +1,10 @@
-import {detailedVehicle} from '../directory/serviceHardware.js'
 import {createDivoBoost,secondPairAt} from './divoBoost.js'
 import {explodedPitch} from '../explodedPitch.js'
 import {prepareExterior,placeExterior} from './exteriorSpread.js'
 import {prepareClearance} from './explodedClearance.js'
 import {operatingFlow} from './operatingFlow.js'
+import {installPerformanceService} from './performanceService.js'
+import {installJapanHardware} from './japanHardware.js'
 import {installBrakeCircuit} from './brakeHydraulics.js'
 import {vehicleActivity} from '../audio/activity.js'
 import {createIdle,exhaustPorts} from '../animation/idle.js'
@@ -58,7 +59,6 @@ function visibleIn(part,mode) {
 // Keep original finishes by reference so a cutaway never changes stored colors.
 export async function mechanicalViewer({renderer,profile,scene,camera,shadow,grid,progress,glassFade,frameCamera,handoff,signal,preview,loadLog,takeBody},
     {id,motor:createEngine,chassis,cabin,exterior,loadBody,chapters,flow,tourTime,panels:buildPanels=createPanelMotion,tourSpans={},rearSuspensionView=false}) {
-  const detailed=detailedVehicle(id)||['accord','hrv','civic','pilot','passport','civictyper','fk8','crv'].includes(id)
   const finishesByMaterial=new Map()
   function serviceFinish(p,base){
     if(!base.isMeshStandardMaterial||!base.vertexColors)return base
@@ -155,7 +155,7 @@ export async function mechanicalViewer({renderer,profile,scene,camera,shadow,gri
     const engineParts=parts.splice(exteriorEnd)
     const exteriorParts=parts.splice(chassisCount)
     parts.unshift(...engineParts)
-    installBrakeCircuit(id,part,parts)
+    installServiceParts()
     parts.push(...exteriorParts)
     // Picking, panels and tours must see the original registry order.
     parts.forEach((p,index)=>{p.key=index})
@@ -163,7 +163,11 @@ export async function mechanicalViewer({renderer,profile,scene,camera,shadow,gri
     const order=new Map(parts.map(p=>[p.group,p.key]))
     scene.children.sort((a,b)=>(order.get(a)??Infinity)-(order.get(b)??Infinity))
   }
-  if(!deferMotor)installBrakeCircuit(id,part,parts)
+  function installServiceParts(){
+    installBrakeCircuit(id,part,parts)
+    installJapanHardware(id,part,parts)
+  }
+  if(!deferMotor)installServiceParts()
   if(cabin)await stage(deferMotor ? .28 : .60,'Fitting the cab and cooling pack',cabin)
   const adapted=await body
   const releaseExterior=await stage(deferMotor ? .42 : .71,'Fitting the body and glass',async ctx=>{
@@ -203,6 +207,8 @@ export async function mechanicalViewer({renderer,profile,scene,camera,shadow,gri
     }
     if(deferMotor)await completeHardware(.73)
   }
+  // Both Raptor cooling packs are built with their cabins. Wait for those anchors.
+  installPerformanceService(id,part,parts)
   progress(.9,'Preparing the X-ray view')
   // Measure the installed shell once, before doors or exploded offsets move it.
   const showroomBounds=new T.Box3()
@@ -214,7 +220,7 @@ export async function mechanicalViewer({renderer,profile,scene,camera,shadow,gri
       mesh.userData.part=p.key
       if(mesh.userData.sealedCells)sealedCells.push(mesh)
       geometry.add(mesh.geometry)
-      if(detailed&&!shell.has(p.system))mesh.material=serviceFinish(p,mesh.material)
+      if(!shell.has(p.system))mesh.material=serviceFinish(p,mesh.material)
       const base=mesh.material
       prepareFinish(p,base)
       p.meshes.push({mesh,base})
@@ -328,7 +334,7 @@ export async function mechanicalViewer({renderer,profile,scene,camera,shadow,gri
       const cover=group.userData.cabinCover
       const trimAlpha=cover&&mode==='cab'&&!override?cabinOpacity(cover,yaw,amount):1
       if(trimAlpha<1&&!cabinFinishes.has(cover))cabinFinishes.set(cover,new Map())
-      const serviceXray=detailed&&xray&&!inCar&&!highlight&&!surrounding&&!operation&&selected==null
+      const serviceXray=xray&&!inCar&&!highlight&&!surrounding&&!operation&&selected==null
       if(serviceXray)override=null
       const pickable=(!serviceXray||system!=='body')&&trimAlpha>.35 && (!inspect||amount>.18) && !inCar && match && (highlight || !override || override===focus)
       if(surrounding)override=surroundingGlass(p)
@@ -469,7 +475,7 @@ export async function mechanicalViewer({renderer,profile,scene,camera,shadow,gri
   const annotate=createMechanicalAnnotations(parts,rearSuspensionView,id)
   const panels=buildPanels(parts,id,chapters)
   prepareClearance(parts,id,panels.separate)
-  if(detailed)for(const p of parts){
+  for(const p of parts){
     const path=p.spread
     const offset=path?path.to.clone():p.offset.clone()
     if(path?.fan)offset.add(path.fan)

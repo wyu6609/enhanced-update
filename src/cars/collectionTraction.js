@@ -1,5 +1,6 @@
 import {castingKit,X,Y,Z,rot,add,circle,lerp} from './castings.js'
 import {wheelAngle} from './evOperation.js'
+import {electricHardware} from './electricHardware.js'
 import {axleDrives,spur} from './collectionDrive.js'
 import {joint} from './motorCore.js'
 import {planetary,pack as clutchPack} from './toyotaAutomatic.js'
@@ -187,6 +188,7 @@ export function ioniqMotor({part,config}){
   floorBattery(kit)
   traction(kit,config,-1)
   chargeCircuit(kit,traction(kit,config,1))
+  electricHardware('ioniq5n',kit.item)
   kit.finish()
   return (seconds,amount,phase,combustion,operation)=>kit.spin(ioniqWheelAngle(seconds,phase,operation))
 }

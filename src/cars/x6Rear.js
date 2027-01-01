@@ -36,11 +36,9 @@ export function x6Rear(c,flag,roundel){
   flag((u,v)=>rear(-.451-u,.982+v,.011))
   const six=[[.032,.012],[.007,.012],[0,-.008],[.005,-.012],
     [.027,-.012],[.03,-.002],[.003,-.002]]
-  // The X6 and M60i marks lie below the two movable lamp sections.
+  // Keep the X6 and M marks below the two movable lamp sections.
   for(const [u,path] of [[.597,[[0,-.012],[.034,.012]]],
-    [.597,[[.03,-.012],[.006,.012]]],[.553,six],[-.49,six],
-    [-.532,[[0,-.012],[.007,.012],[.033,.012],[.026,-.012],[0,-.012]]],
-    [-.573,[[0,-.012],[.004,.005]]],[-.573,[[.005,.01],[.006,.013]]]]){
+    [.597,[[.03,-.012],[.006,.012]]],[.553,six]]){
     strip(alloy,path.map(([a,b])=>rear(u-a,.982+b,.013)),.003)
   }
   begin('Liftgate lip and centre stop lamp',[1.028,.701,0])

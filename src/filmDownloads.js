@@ -3,7 +3,7 @@
 const releases=new Map()
 for(const [tag,ids] of [
   ['films-rav4-v8',['rav4']],
-  ['films-tours-v10',['f150','camry','crv','f90','g90','x6','m3','rs3','rs5','miata']],
+  ['films-tours-v10',['f150','camry','crv','f90','g90','m3','rs3','rs5','miata']],
 ]){
   for(const id of ids)releases.set(id,tag)
 }

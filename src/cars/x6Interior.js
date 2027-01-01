@@ -18,15 +18,15 @@ export function interior(c){
   for(const s of sides)c.box(c.trim,c.base+.247,floor+.176,s*.799,.431,.341,.055,.024)
   dashboard(c,ui)
   driver(c,ui)
-  consoleTrim(c)
+  consoleTrim(c,ui)
   for(const s of sides)seat(c,s,false)
   for(const s of [-1,0,1])seat(c,s,true)
 }
 
 function dashboard(c,{light,blue,digits,fire}){
   const {dash,y,w,track,box,skin,part,strip,oval,patch,line,black,rubber,trim,gun,satin,
-    screen,detail,accent}=c
-  part('Dashboard, crystal light bar and air outlets',[-.344,.55,0])
+    screen,rod,accent}=c
+  part('Instrument panel, air outlets and climate controls',[-.344,.55,0])
   const surface=(v,h,depth=0)=>[dash+.122*v*v+depth,y+h-.018*v*v,v*(w-.157)]
   const across=(d,h)=>seq(32,t=>surface(2*t-1,h,d))
   skin(trim,[[-.205,-.29],[-.201,0],[-.133,.021],[.088,.017],[.152,-.031],
@@ -36,33 +36,40 @@ function dashboard(c,{light,blue,digits,fire}){
   strip(light,across(.167,-.145),.0023)
   strip(accent,across(.115,-.003),.0015)
   const face=(v,h,d=0)=>surface(v,h,.17+d)
-  for(const u of [-.895,-.136,.136,.895]){
-    oval(satin,face,u,-.111,.086,.028,.003,.45)
+  const centre=[[-.227,-.144],[-.258,-.114],[-.207,-.073],[.207,-.073],
+    [.258,-.114],[.227,-.144],[-.227,-.144]]
+  line(satin,face,centre,.004,.006)
+  for(const u of [-.895,-.123,.123,.895]){
+    if(Math.abs(u)>.5)oval(satin,face,u,-.111,.086,.028,.003,.45)
     for(let i=-1;i<=1;i++)line(gun,face,[[u-.074,-.111+.011*i],[u+.074,-.111+.011*i]],0,.0024)
     line(satin,face,[[u-.016,-.111],[u+.016,-.111]],.005,.006)
   }
-  // Backlit, finely faceted decorative strip on the passenger fascia.
-  const count=detail===1?11:21
-  for(let i=0;i<count;i++){
-    const u=-.778+i*.498/count
-    line(i%2?light:gun,face,[[u,-.136],[u+.047,-.09]],0,.0022)
-  }
-  box(black,dash+.158,y-.188,0,.039,.055,.277,.009)
-  for(let i=-4;i<=4;i++)box(i===0?fire:satin,dash+.183,y-.188,i*.028,.012,.009,.022,.002)
+  box(black,dash+.174,y-.111,0,.017,.048,.064,.005)
+  line(fire,face,[[-.009,-.106],[0,-.093],[.009,-.106],[-.009,-.106]],.015,.0015)
+  for(const s of sides)line(digits,face,[[s*.009,-.122],[s*.022,-.122]],.015,.001)
+  box(black,dash+.159,y-.159,0,.035,.022,.294,.006)
+  for(let i=-4;i<=4;i++)box(satin,dash+.176,y-.159,i*.032,.022,.012,.029,.002)
+  box(black,dash+.156,y-.196,0,.044,.034,.272,.009)
+  for(let i=-3;i<=3;i++)box(gun,dash+.181,y-.196,i*.028,.009,.011,.024,.002)
+  for(const s of sides)rod(satin,[dash+.178,y-.196,.117*s],[dash+.19,y-.196,.117*s],.012,16)
 
-  // A single curved pane, wide centre touchscreen and instrument cluster.
-  part('Curved display, instruments and navigation',[-.198,.983,.304])
-  const glass=(z,v,d=0)=>[dash+.174+.245*(z-.256)**2-.216*v+d,y-.036+v,z]
-  skin(black,[[0,-.025],[0,.017],[.173,.017],[.173,-.025],[0,-.025]]
-    .map(([v,d])=>seq(42,t=>glass(mix(-.214,.615,t),v,d))))
-  for(const z of [-.214,.615])skin(black,[0,.173].map(v=>[-.025,.017].map(d=>glass(z,v,d))))
+  // Pre-LCI Live Cockpit has a hooded cluster and a separate 12.3-inch
+  // control display. The instrument hood returns into the dash at both ends.
+  part('Digital instrument cluster and binnacle',[-.21,.799,.451])
+  const cluster=(u,v,d=0)=>[dash+.226-.16*v+d,y-.073+v,track+u]
   const rectangle=(zMin,zMax,low,high)=>[[zMin,low],[zMax,low],[zMax,high],[zMin,high]]
-  patch(screen,glass,rectangle(.24,.583,.009,.163),.02,0)
-  patch(screen,glass,rectangle(-.19,.215,.009,.163),.02,0)
-  const cluster=(u,v)=>glass(track+u,v,.024)
+  const brow=[[-.184,.012],[-.176,.097],[-.147,.154],[-.116,.177],
+    [.116,.177],[.147,.154],[.176,.097],[.184,.012]]
+  const hood=(v,d)=>brow.map(([a,b])=>cluster(a,b+v,d))
+  skin(trim,[hood(0,-.185),hood(.011,-.062),hood(.008,.019),hood(0,.026)])
+  skin(black,[hood(0,.026),hood(-.007,.022),hood(-.011,-.072)])
+  skin(trim,[hood(0,-.185),hood(-.011,-.072)])
+  patch(trim,cluster,[...brow,[.18,-.009],[-.18,-.009]],-.086,.015)
+  patch(black,cluster,rectangle(-.159,.159,.004,.159),-.006,.089)
+  patch(screen,cluster,rectangle(-.142,.142,.019,.148),-.002,0)
   for(const s of sides){
-    const z=s*.113
-    strip(s>0?blue:fire,[[z*.73,.025],[z,.038],[z*1.24,.081],[z,.133],[z*.73,.149]]
+    const z=s*.109
+    strip(s>0?blue:fire,[[z*.73,.025],[z,.038],[z*1.24,.081],[z,.133],[z*.73,.142]]
       .map(([u,v])=>cluster(u,v)),.0035)
     for(let i=0;i<8;i++){
       const v=.044+i*.011
@@ -72,13 +79,20 @@ function dashboard(c,{light,blue,digits,fire}){
     strip(light,[cluster(s*.038,.036),cluster(s*.011,.106)],.0016)
   }
   oval(digits,(u,v)=>cluster(u,v),.069,.091,.009,.016,.0025,.63)
+  part('iDrive 7 centre display and navigation',[-.172,1.082,-.066])
+  const glass=(u,v,d=0)=>[dash+.196-.18*v-.072*u+d,y-.071+v,u]
+  const bezel=[[-.173,.001],[-.148,.151],[.154,.151],[.168,.001]]
+  patch(black,glass,bezel,.01,.052)
+  patch(trim,glass,bezel,-.042,0)
+  line(satin,glass,[...bezel,bezel[0]],.011,.0025)
+  patch(screen,glass,rectangle(-.14,.144,.011,.14),.012,0)
   const card=material('Navigation map',0x548283,.11,.38,0x103130)
-  patch(card,glass,rectangle(-.073,.16,.019,.153),.023,0)
-  line(light,glass,[[.151,.027],[.092,.064],[.067,.06],[.032,.124],[-.042,.145]],.028,.004)
-  line(satin,glass,[[.16,.11],[.104,.081],[.014,.101],[-.035,.078]],.027,.002)
-  line(blue,glass,[[.112,.025],[.079,.055],[.07,.088],[.031,.124]],.031,.004)
-  for(let i=0;i<4;i++)line(i===0?digits:light,glass,[[-.158,.121-.021*i],[-.108,.121-.021*i]],.024,.002)
-  for(let i=0;i<5;i++)line(i===3?blue:digits,glass,[[.186,.036+i*.025],[.195,.036+i*.025]],.026,.004)
+  patch(card,glass,rectangle(-.002,.132,.018,.132),.014,0)
+  line(light,glass,[[.125,.027],[.092,.064],[.067,.06],[.032,.124],[.006,.126]],.016,.002)
+  line(satin,glass,[[.126,.11],[.104,.081],[.014,.101],[.002,.078]],.016,.0015)
+  line(blue,glass,[[.112,.025],[.079,.055],[.07,.088],[.031,.124]],.019,.003)
+  for(let i=0;i<4;i++)line(i===0?digits:light,glass,[[-.124,.121-.021*i],[-.025,.121-.021*i]],.015,.002)
+  for(let i=0;i<5;i++)line(i===3?blue:digits,glass,[[.136,.032+i*.021],[.142,.032+i*.021]],.016,.002)
 
   part('Head-up display projector and speed indication',[-.57,.724,.378])
   box(rubber,dash-.064,y+.025,track,.115,.03,.244,.013)
@@ -112,6 +126,8 @@ function driver(c,{blue,fire}){
     for(let i=0;i<3;i++)strip(gun,[f(.089,-.018+i*.015,.015),f(.125,-.018+i*.015,.015)],.004)
     strip(satin,[f(.036,-.048),f(.024,-.17)],.008)
     strip(gun,[f(.112,-.046,-.043),f(.119,.079,-.043)],.013)
+    box(fire,...f(.095,.039),.028,.024,.029,.006)
+    strip(satin,[f(.087,.04,.015),f(.103,.04,.015)],.0018)
   }
   strip(trim,[point(0,-.041),point(0,-.166)],.02)
   rod(trim,point(0,0,-.024),point(0,0,.028),.071,28)
@@ -132,9 +148,9 @@ function driver(c,{blue,fire}){
   }
 }
 
-function consoleTrim(c){
+function consoleTrim(c,{fire,digits}){
   const {part,frontX,dash,config:{floor},rod,box,trim,black,satin,leather,strip,gun}=c
-  part('Centre console, iDrive dial and selector',[.168,.309,0])
+  part('Centre console, iDrive controller and start button',[.168,.309,0])
   const x=frontX-.235,y=floor+.294
   box(trim,(dash+.26)/2,y-.143,0,.26-dash,.285,.257,.039)
   box(black,x,y,0,.389,.035,.234,.013)
@@ -142,11 +158,23 @@ function consoleTrim(c){
     [x+.195,y+.019,s*.113]],.007)
   rod(satin,[x+.079,y+.019,-.042],[x+.079,y+.055,-.042],.041,26)
   rod(black,[x+.079,y+.054,-.042],[x+.079,y+.063,-.042],.038,26)
-  box(satin,x+.013,y+.032,.039,.061,.044,.038,.012)
-  box(black,x+.014,y+.053,.039,.042,.012,.032,.004)
+  rod(satin,[x-.082,y+.014,.082],[x-.082,y+.025,.082],.018,20)
+  rod(fire,[x-.082,y+.025,.082],[x-.082,y+.028,.082],.015,20)
+  for(const z of [-.084,-.044,-.004])box(gun,x+.012,y+.022,z,.036,.013,.035,.003)
   for(let i=0;i<3;i++)box(gun,x-.028+.057*i,y+.02,.085,.049,.009,.023)
   box(leather,frontX+.199,y+.028,0,.426,.106,.272,.043)
   strip(trim,[[frontX,y+.08,0],[frontX+.398,y+.08,0]],.002)
+  part('M Steptronic selector and Drivelogic switch',[.095,.527,.067])
+  box(gun,x-.018,y+.024,.035,.112,.019,.066,.009)
+  box(black,x-.018,y+.036,.035,.098,.012,.057,.005)
+  box(trim,x-.022,y+.055,.035,.071,.033,.048,.011)
+  rod(satin,[x-.026,y+.038,.035],[x+.001,y+.119,.035],.016,16)
+  box(trim,x+.002,y+.127,.035,.065,.072,.054,.018)
+  box(black,x+.033,y+.131,.035,.009,.046,.036,.004)
+  for(const s of sides)strip(fire,[[x-.021,y+.067,.035+s*.016],
+    [x+.024,y+.104,.035+s*.023],[x+.022,y+.152,.035+s*.021]],.0019)
+  for(let i=-1;i<=1;i++)box(digits,x+.038,y+.13+i*.011,.035,.0016,.003,.01,.0004)
+  box(gun,x+.007,y+.163,.035,.021,.006,.026,.002)
 }
 
 function seat(c,s,rear){

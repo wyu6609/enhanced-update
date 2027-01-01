@@ -370,6 +370,10 @@ export async function loadFleet(id,{signal,profile}={}){
       hatchLights(groups,(x,y,z)=>y>1&&x>1.84&&Math.abs(z)<.785)
     }
     if(id==='m2'){
+      // The broad black underside belongs to the G87 bonnet. Keep its
+      // connected liner on the hinge instead of masking the S58 at rest.
+      moveIslands(groups.get('shell'),groups.get('hood'),null,({min:a,max:b})=>
+        a.x> -1.81&&b.x< -1.07&&a.y>.75&&b.y<.92&&a.z<-.6&&b.z>.6)
       move('lid','shell',2,b=>b.min.x<1.6)
       move('lid','shell',18,b=>b.min.x<1.65||b.min.z>.52||b.max.z<-.52)
       for(const side of ['L','R']){
@@ -387,6 +391,19 @@ export async function loadFleet(id,{signal,profile}={}){
       hatchLights(groups,null,null,b=>b.min.x>2.34&&b.min.y>.74&&b.max.z<.6&&b.min.z>-.6)
     }
     if(id==='gt3rs'){
+      // The donor's hidden bumper return cuts through the rear drive belt.
+      // Shorten the return inboard of the tail skin, keeping its end seams.
+      for(const {geometry} of groups.get('bumper').children){
+        const p=geometry.attributes.position
+        for(let i=0;i<p.count;i++){
+          const x=p.getX(i),y=p.getY(i)
+          if(x>1.934&&x<2.018&&y>.22&&y<.433&&Math.abs(p.getZ(i))<.445){
+            p.setX(i,2.018-(2.018-x)*.24)
+          }
+        }
+        geometry.computeBoundingBox()
+        geometry.computeBoundingSphere()
+      }
       for(const side of ['L','R']){
         move('hood','fender'+side,13,b=>side==='L'?b.min.z>0:b.max.z<0)
       }

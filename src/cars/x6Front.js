@@ -29,7 +29,7 @@ export function x6Front(c,flag){
   const {begin,nose,flank,fx,skin,patch,strip,line,oval,black,gun,trim,satin,
     rubber,lens,daylight,amber,detail}=c
   const project=optics(c)
-  const ebony=material('M60i gloss surround',0x16191e,.46,.16)
+  const ebony=material('X6 gloss surround',0x16191e,.46,.16)
   const grille=material('Cooler vanes',0x33393f,.33,.41)
   const clear=material('X6 lamp cover',0xaac3df,.09,.08,0,.115)
   daylight.toneMapped=false

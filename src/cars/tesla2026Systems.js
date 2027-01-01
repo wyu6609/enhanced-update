@@ -1,4 +1,5 @@
 import {wheelAngle} from './evOperation.js'
+import {electricHardware,taycanThermal} from './electricHardware.js'
 import {tractionAssembly} from './teslaTraction.js'
 import {teslaDiscs} from './teslaDiscs.js'
 import * as T from 'three'
@@ -130,11 +131,15 @@ export function teslaChassis({part,id,profile,wheelBuilder,brakeBuilder,chargeBu
     assembly.add(tire)
     rotate(assembly,Z,1)
   }
-  const cool=item('Liquid cooling radiator and heat pump','cooling',[-.75,.1,0])
-  cool.box(charcoal,[f+.47,.55,0],[.13,.29,1.02],.018)
-  for(let j=0;j<17;j++)cool.box(steel,[f+.394,.416+j*.015,0],[.011,.008,.98])
-  cool.box(cast,[f+.53,.62,-.41],[.27,.16,.24],.02)
-  cool.disk(steel,[f+.44,.59,.41],[1,0,0],.10,.19,20)
+  if(id==='taycanct')taycanThermal(item)
+  else{
+    const cool=item('Liquid cooling radiator and heat pump','cooling',[-.75,.1,0])
+    cool.box(charcoal,[f+.47,.55,0],[.13,.29,1.02],.018)
+    for(let j=0;j<17;j++)cool.box(steel,[f+.394,.416+j*.015,0],[.011,.008,.98])
+    cool.box(cast,[f+.53,.62,-.41],[.27,.16,.24],.02)
+    cool.disk(steel,[f+.44,.59,.41],[1,0,0],.10,.19,20)
+  }
+  electricHardware(id,item)
   for(const s of S){
     const circuit=item(side(s)+' glycol cooling pipes','cooling',[0,-.33,s*.43])
     if(truck||id==='models'||id==='modelx'){

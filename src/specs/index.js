@@ -50,7 +50,7 @@ export function specDetails(id) {
     ['Drivetrain',drive],
     ['Transmission',directory[id]?transmission:(speeds ? speeds+'-speed ' : '')+transmissions[transmission]],
   ]
-  if(id==='x6')rows.push(['3D powertrain','Illustrative 48 V setup from the 2024 X6 M60i'])
+  if(id==='x6')rows.push(['Engine code','S63B44T4'],['Gearbox','M8HP76'],['Final drive','3.15:1'])
   if(id==='taycanct')rows.push(['Launch Control','560 kW'],['Battery system','800 V'],['Peak DC charging','270 kW'])
   if(car.hybrid)rows.push(
     ['Traction motor',car.motorKW+' kW'],['Hybrid battery',car.batteryVolts+' V'],

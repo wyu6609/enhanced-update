@@ -7,11 +7,10 @@ import {x6} from './x6Sections.js'
 import {x6Front} from './x6Front.js'
 import {x6Rear,rearFascia} from './x6Rear.js'
 import {zfAutomatic} from './performanceAutomatics.js'
-import {bmwElectric} from './germanElectrification.js'
 
 export const design={
   loadBody:loadX6,
-  transmission:zfAutomatic,electrification:bmwElectric,
+  transmission:zfAutomatic,
   sections:x6,rearFascia,register:registerTrim,headerMatch:true,archPower:2.026,lip:.055,
   bonnet:{dome:.029,wing:.023},details,interior,auxiliaries,
   wingMirrors:true,mirrorHalfSpan:1.106,mirrorStation:-.641,mirrorRise:.012,
@@ -23,21 +22,12 @@ export const design={
 
 const sides=[-1,1]
 
-// Bracket profiles and cowl hardpoints are schematic. The tray locates to the
-// actual enclosure supplied by performanceMotor, above the right front rail.
+// Locate the braces on the same upper mounts as the double-wishbone suspension.
 function auxiliaries(c){
   engineTrim(c,'x6')
-  const {item,motor,base,axis,floor,running}=c
+  const {item,base,axis,floor,running,trackFront}=c
   const steel=0x59616a,dark=0x252932,silver=0xc3c9d0
-  const [x,y,z]=motor.battery,seat=y-.073
-  const carrier=item('48 V battery tray and hold-downs','battery',[.136,-.282,-.264])
-  carrier.box(steel,[x,seat-.011,z],[.352,.021,.27],.008)
-  for(const s of sides){
-    carrier.box(dark,[x,seat+.008,z+s*.125],[.35,.023,.015])
-    carrier.bar(steel,[x-.118,seat-.011,z+.068*s],[x-.169,seat-.04,z+.068*s],.023,.026)
-    for(const k of sides)carrier.disk(silver,[x+k*.145,seat+.022,z+s*.125],[0,1,0],.009,.01,6)
-  }
-  const brace=item('Cowl crossmember and battery shelf supports','frame',[-.053,.371,.018])
+  const brace=item('Cowl crossmember and suspension tower braces','frame',[-.053,.371,.018])
   const upright=base+.012,top=1.038
   brace.box(steel,[upright,top,0],[.046,.048,1.352])
   for(const s of sides){
@@ -45,12 +35,13 @@ function auxiliaries(c){
     brace.bar(steel,[upright,floor-.018,r],[upright,top,r],.03,.038)
     brace.box(dark,[upright,top+.023,r],[.042,.005,.087])
     brace.disk(silver,[upright,top+.028,r],[0,1,0],.012,.008,6)
+    const mount=[-axis+.045,running.tower-.005,s*(trackFront-running.width*.5-.083)]
+    brace.bar(steel,mount,[upright,top,s*.328],.032,.048)
+    brace.disk(steel,mount,[0,1,0],.058,.018,18)
+    for(const dx of [-.037,.037]){
+      brace.disk(silver,[mount[0]+dx,mount[1]+.012,mount[2]],[0,1,0],.008,.009,6)
+    }
   }
-  brace.bar(steel,[x-.124,seat-.032,z],[upright,seat-.032,z],.027,.213)
-  brace.bar(steel,[x-.133,seat-.029,z],[upright,.679,z],.035,.037)
-  brace.bar(steel,[x-.163,seat-.035,z],[-axis+.057,seat-.016,-running.rail],.033,.058)
-  // The drawing fixes the unladen height but does not identify the
-  // limiting part. The model assigns it to the panel below the carrier.
   const plate=item('Front axle underbody shield','frame',[-.193,-.466,0])
   const bottom=running.groundClearance
   plate.box(dark,[-axis,bottom+.008,0],[.473,.016,.915],.007)

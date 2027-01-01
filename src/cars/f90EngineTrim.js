@@ -5,7 +5,7 @@ import {rot,Y,X} from './castings.js'
 // All coordinates below are offsets from the crank axis in metres.
 export function engineTrim({item,motor,low},variant){
   const [cx,cy,cz]=motor.origin
-  const inline=variant==='m3',s63=variant==='f90'
+  const inline=variant==='m3',s63=motor.engine==='S63B44T4'
   const label=inline?'S58':s63?'S63':'S68'
   const panel=item(label+' acoustic shroud and oil filler','engine',[.079,.878,.017],{housing:true})
   const graphite=0x272c33,black=0x14181e,steel=0xa6b3bc

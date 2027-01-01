@@ -29,7 +29,7 @@ export const factoryFitments={
   camryhybrid:fit('235/40R19',8,5,'split',5,'darkMachined'),
   f90:fit('275/35R20',9.5,5,'y',5,'machined','performance','285/35R20',10.5),
   g90:fit('285/40R20',10.5,5,'split',5,'machined','performance','295/35R21',11),
-  x6:fit('275/45R20',9,5,'twin',5,'machined'),
+  x6:fit('295/35R21',10.5,5,'twin',5,'machined','performance','315/30R22',11.5),
   supra:fit('255/35R19',9,5,'single',10,'graphite','performance','275/35R19',10),
   m3:fit('275/35R19',9.5,5,'mesh',5,'black','performance','285/30R20',10.5),
   rs5:fit('265/35R19',9,5,'single',10,'silver','performance'),

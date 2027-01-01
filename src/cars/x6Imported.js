@@ -2,8 +2,7 @@ import config from "./x6.json" with {type:"json"}
 import * as T from 'three'
 import {builder,material} from './bodyKit.js'
 
-// The donor is a 2022 X6 M Competition exterior. Keep the M60i cabin,
-// suspension, wheels, S68 and 48 V system in the app's 2.975 m axle frame.
+// Keep the imported F96 shell and cabin in the original 2.975 m axle frame.
 const labels={
   hood:['Hood',[-.42,1.05,0]],
   windshield:['Laminated windshield',[-.25,1.25,0]],
@@ -103,7 +102,7 @@ function trimCabin(groups,m){
     b.box(m.black,2.383,.938,s*.609,.064,.219,.039,.014)
     b.box(m.rubber,.025,.365,s*.85,1.94,.079,.095,.015)
     for(const rear of [false,true]){
-      // Sweep the wheelhouse outside the retained 755.5 mm tyre.
+      // Sweep the wheelhouse outside the staggered Competition tyres.
       b.begin((rear?'quarter':'fender')+side)
       const axle=rear?1.4875:-1.4875
       const arc=Array.from({length:29},(_,i)=>{

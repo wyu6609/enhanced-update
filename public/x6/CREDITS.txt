@@ -8,5 +8,8 @@ AutoSchema3D adaptation of the supplied GLB. The exterior was aligned
 to the existing 2.975 m wheelbase, segmented into working panels,
 repainted, stripped of donor running gear and plates, and compressed.
 Door trim, wheelhouses and cargo liners are illustrative additions.
-The cabin, wheels, S68 and 48 V system remain the 2024 X6 M60i
-illustration. The exterior shows a different model year and trim.
+Running gear represents the gasoline F96 Competition with an S63B44T4,
+M8HP76, M xDrive and staggered 21/22-inch wheels. The separate displays,
+selector and M controls reference the earlier F96 interior. Cabin trim,
+braces and internal locations are approximations.
+https://newsroom.bmwgroup.com/americas/the-new-2020-bmw-x5-m-and-x6-m/

@@ -3,6 +3,7 @@ import {explodedPitch} from './explodedPitch.js'
 import {refinePaint} from './model/panelNormals.js'
 import {Casting} from './cars/castings.js'
 import {coolantCoupler} from './cars/evCooling.js'
+import {juniperHardware} from './cars/electricHardware.js'
 import {mechanismTime} from './operatingModes.js'
 import {brakePressure,pressureDirection} from './brakePressure.js'
 import {wheelAngle} from './cars/evOperation.js'
@@ -601,6 +602,7 @@ export async function loadCar({renderer,scene,camera,profile,shadow,environment,
   // of its cooling loop. These coordinates follow the imported tubing.
   const {batteryFeed,batteryReturn,pcsFeed,rearInverter}=data.thermalPaths
   materials.coupling=new T.MeshStandardMaterial({vertexColors:true,metalness:.45,roughness:.4})
+  juniperHardware(parts,materials.coupling)
   for(const [key,feed,outlet,sign] of [['packCooling',batteryFeed,batteryReturn,-1],['pcs',pcsFeed,rearInverter,1]]){
     const p=parts.get(key),coupling=new Casting()
     for(const port of [feed.at(-1),outlet[0]])coolantCoupler(coupling,port.map(x=>x*.001),sign)

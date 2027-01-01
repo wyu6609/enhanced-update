@@ -1,3 +1,4 @@
+import {asiaHardware} from '../directory/asiaHardware.js'
 import {detailedVehicle,wheelFasteners} from '../directory/serviceHardware.js'
 import {damperInternals,fanConnector,waterCircuit} from './thermalAndDampers.js'
 import {iceDrive} from './iceDrive.js'
@@ -48,7 +49,7 @@ function roadWheel({id,running:r,low,design,fit},{front,radius:R,rim:B,width:W,r
     root.add(design.alloy.clone())
     return root
   }
-  const bmw=r.style==='951M'||r.style==='740M'
+  const bmw=r.style==='951M'||r.style==='818M'
   const bespoke=!!design?.wheel||bmw
   const [wall,paint,highlight]=factoryFinish(fit)
   const color=bespoke?r.finish:wall, edge=bespoke?r.edge??color:highlight
@@ -593,7 +594,7 @@ function shaft(c,label,from,to,speed,offset,radius=.028) {
 // https://bmwtechinfo.bmwgroup.com/tech_training_manual/ST1501%20G12%20Complete%20Vehicle.pdf#page=151
 function mTransfer(c,center,ratio) {
   const {item}=c
-  const driveName=c.sport?'xDrive ':'M xDrive '
+  const driveName='M xDrive '
   const clutch=item(driveName+'variable multi-plate transfer clutch','drive',[.145,-.157,.151],
     {pivot:center,dir:X,speed:ratio})
   clutch.disk(steel,center,X,.023,.207)
@@ -644,7 +645,7 @@ function mTransfer(c,center,ratio) {
 }
 
 function mRearLock(c,center) {
-  const diffName=c.sport?'M Sport differential ':'Active M Differential '
+  const diffName='Active M Differential '
   const lock=c.item(diffName+'locking clutch','drive',[.143,.102,-.231],{pivot:center,dir:Z})
   const hub=add(center,Z,.075)
   lock.disk(slate,hub,Z,.033,.106,20)
@@ -1033,7 +1034,7 @@ function settings(id,config) {
   Object.assign(motor,motorMounts(motor))
   if(!validPoint(motor.output)||motor.coolant.length!==2||!motor.coolant.every(validPoint)||
     (![1,2].includes(motor.exhaust.length)&&!(motor.electric===true&&config.design?.exhaust))||!motor.exhaust.every(validPoint))throw new Error('Invalid chassis connection for '+id)
-  return {...config,id,drive,motor,running,fit,tire:fit.front?.R??tire,tireRear:fit.rear?.R??config.tireRear??tire,activeM:['f90','g90','x6','m3','m2'].includes(id),sport:id==='x6'}
+  return {...config,id,drive,motor,running,fit,tire:fit.front?.R??tire,tireRear:fit.rear?.R??config.tireRear??tire,activeM:['f90','g90','x6','m3','m2'].includes(id)}
 }
 
 export function performanceChassis({part,profile,id,config,collectExhaust}) {
@@ -1071,6 +1072,8 @@ export function performanceChassis({part,profile,id,config,collectExhaust}) {
     c.design.auxiliaries(c)
     kit.finish()
   }
+  asiaHardware(c)
+  kit.finish()
   const rate=c.motor.wheelRate?? .33
   return function animate(seconds,amount,phase,operation) {
     kit.spin(iceDrive(id,seconds,operation?.key,c.motor)??c.design?.wheelAngle?.(seconds,phase,operation)??seconds*tau*rate)

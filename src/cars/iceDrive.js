@@ -27,7 +27,7 @@ const first={
   durango:4.71,gt63:5.36,
   f150:4.696,raptor:4.696,everest:4.696,explorer:4.714,edge:4.689,broncosport:4.714,bronco2:4.714,
   gx550:4.923,camry:5.519,camry2020:5.519,highlander:5.519,grandhighlander:5.519,
-  f90:5,m3:5,rs5:5,rs7r:4.714,supra:5.25,g700:5.36,
+  f90:5,x6:5,m3:5,rs5:5,rs7r:4.714,supra:5.25,g700:5.36,
   mazda3:3.552,mazda3hatch:3.552,cx30:3.552,cx5:3.552,cx50:3.552,cx9:3.487,
   tucson:4.717,sportage:4.717,sonata:4.717,telluride:4.808,palisade:4.808,sorento:4.487,
   pilot:5.246,passport:4.713,pathfinder:4.713,

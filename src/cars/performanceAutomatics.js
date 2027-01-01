@@ -123,18 +123,18 @@ function automatic(rig,family){
   const {id,surface,make,moving,crankEnd,output,gears}=rig
   const part=make.bind(null,'gearbox')
   const [x,y,end]=output
-  const phev=id==='g90',integrated=phev||id==='x6'
-  const front=crankEnd+8,face=crankEnd+(integrated?148:83)
+  const phev=id==='g90'
+  const front=crankEnd+8,face=crankEnd+(phev?148:83)
   const base=face+35,len=end-base-63
   const at=t=>base+t*len
-  const label=rig.spec.wetStart?'MCT 9-speed':family.code
+  const label=rig.spec.wetStart?'MCT 9-speed':id==='x6'?'M8HP76':family.code
   const angle=phev?state=>state.shaft:turbineAngle
   const apply=(node,z,r,name)=>{
     if(family.code==='8HP')applyPiston(rig,node,z,r,'ABC'.includes(name),'CDE'.includes(name))
     if(family.ford)applyPiston(rig,node,z,r,'AE'.includes(name),'CDEF'.includes(name))
   }
   if(rig.spec.wetStart)wetStart(rig,part,front)
-  else if(!phev)converter(rig,part,id==='x6'?crankEnd+76:front,true)
+  else if(!phev)converter(rig,part,front,true)
   const shell=part(label+' case, bellhousing and extension',[.43,.4,.40],true)
   surface(shell,({sleeve,circle,disk,box})=>{
     sleeve(cast,0,0,(front+face)/2,142,127,face-front)

@@ -34,13 +34,12 @@ export const europe = {
       'https://www.fueleconomy.gov/feg/Find.do?action=sbs&id=49006',
     ],
   },
-  // Production figures describe the F96. The interactive powertrain
-  // retains the original 48 V demonstration and its mild-hybrid modes.
   x6: {
-    body:'coupeSuv', seats:5, drive:'AWD', fuel:'mild', productionFuel:'gas',
+    body:'coupeSuv', seats:5, drive:'AWD', fuel:'gas',
     engine:'4.4 L twin-turbo V8', transmission:'automatic', speeds:8,
     hp:617, torque:553, mpg:[13,18,15],
     sources:[
+      'https://newsroom.bmwgroup.com/americas/the-new-2020-bmw-x5-m-and-x6-m/',
       'https://www.press.bmwgroup.com/usa/article/attachment/T0301383EN_US/439125#page=1',
       'https://www.fueleconomy.gov/feg/Find.do?action=sbs&id=44331',
     ],

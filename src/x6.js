@@ -6,5 +6,5 @@ export const prepareBody=design.loadBody
 
 export function loadCar(studio){
   return touringCar(studio,'x6',config,design,
-    ['all','engine','boost','hybrid','pack','gearbox','drive','regen','all'])
+    ['all','engine','boost','air','gearbox','drive','differential','brakes','all'])
 }

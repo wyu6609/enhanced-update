@@ -1,3 +1,4 @@
+import {utilityLayout,utilityIntake} from './utilityService.js'
 import {iceDrive} from './iceDrive.js'
 import {CatmullRomCurve3,Vector3,Mesh,MeshBasicMaterial,SphereGeometry} from 'three'
 import {joint,tooling,combustionCore} from './motorCore.js'
@@ -232,10 +233,11 @@ function plumbing(rig){
       box(accent,s*259,deck+79,0,11,6,crankEnd*1.8)
     }
   },true)
-  const dualIntake=rig.id==='m3'&&inline&&turbos===2
+  const dualIntake=rig.spec.engine==='S58B30T0'&&inline&&turbos===2
   if(dualIntake)s58Intakes(rig)
   const feed=make('intake',ford?'Electronic throttle body':spec.detailed?'Air cleaner, MAF, intake boot and throttle body':dualIntake?'Electronic throttle':'Air cleaner and electronic throttle',[-.38,.21,-.24],true)
-  const [ax,ay,az]=spec.airbox??[inline?-208:-286,inline?deck+44:deck-78,-crankEnd+44]
+  const utility=utilityLayout[rig.id]
+  const [ax,ay,az]=utility?local(utility.filter):spec.airbox??[inline?-208:-286,inline?deck+44:deck-78,-crankEnd+44]
   surface(feed,({box,disk,tube,sleeve})=>{
     if(!dualIntake&&!ford){
       box(black,ax,ay,az,108,94,149)
@@ -300,6 +302,10 @@ function plumbing(rig){
       disk(cast,tx+50,ty,tz-36,28,29)
       tube(rubber,11,[[tx+50,ty,tz-36],[tx+52,ty+42,tz-72],[tx,ty,tz-64]])
     })
+    if(utility){
+      utilityIntake(rig,tx,ty,tz,plenumX,plenumY)
+      continue
+    }
     const lines=make('boost',ford?'Front air-to-air intercooler':label+'Compressor inlet and charge cooler',[side*.16,.35,-.26],true)
     surface(lines,({box,tube})=>{
       const x=hotV?side*259:plenumX,y=hotV?deck+39:plenumY
@@ -343,7 +349,7 @@ export function turbocharger({id,spec,make,moving,surface},label,side,tx,ty,tz){
       sleeve(color,0,0,s*36,45,31,36)
       sleeve(color,0,0,s*64,34,28,29)
     }
-    if(id==='m3'){
+    if(spec.engine==='S58B30T0'){
       // Retaining bands, compressor fasteners and actuator linkage.
       for(const s of signs)sleeve(steel,0,0,s*17,46,40,5)
       for(let j=0;j<6;j++){

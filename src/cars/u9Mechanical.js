@@ -1,4 +1,5 @@
 import {wheelAngle} from './evOperation.js'
+import {electricHardware} from './electricHardware.js'
 import {bydMotors} from './bydDrive.js'
 import {u9Alloy} from './u9Alloy.js'
 import {factoryFitments} from './factoryFitments.js'
@@ -17,6 +18,7 @@ export function u9Motors(options){
 
 export function u9Chassis({part,profile}){
   const {item,finish,spin}=castingKit(part)
+  electricHardware('u9',item)
   const core=item('Low temperature radiator and coolant headers','cooling',[-.713,.217,0])
   core.box(iron,[-2.083,.373,0],[.051,.321,.948])
   for(let j=-14;j<=14;j++)core.box(grey,[-2.112,.373+.01*j,0],[.006,.004,.933])

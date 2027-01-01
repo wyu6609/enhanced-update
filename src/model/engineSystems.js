@@ -874,11 +874,44 @@ function waterCircuit({ put, box, rod, tube }) {
   }
 }
 
+// Pick up the end of the XA50 underbody evaporation line. Keep the fuel
+// delivery tee and the canister purge valve on distinct circuits.
+function purgeCircuit({box,rod,tube}) {
+  const resin=0x343d44, hose=0x1b2227, clip=0x588180, zinc=0xb7c1c6
+  const supply=[-115,93,415], valve=[-218,327,356], outlet=[-314,145,263]
+  const inlet=[-1677,915,155]
+  tube('Canister vapour line',hose,[
+    [-1168,571,377],[-1192,604,365],[-1225,662,352],[-1278,689,336],
+    [-1284,746,274],[-1316,792,192],[-1365,867,154],[-1461,885,156],
+    [-1535,892,155],[-1606,915,155],inlet,
+  ],5.5,supply,46)
+  rod('Vapour line coupling',resin,[-1168,571,377],[-1181,589,371],9,supply)
+  rod('Vapour line retaining clip',clip,[-1175,581,374],[-1178,585,372],10,supply)
+  rod('Purge valve inlet nipple',zinc,[-1668,915,155],[-1694,915,155],6,valve)
+  rod('Canister purge solenoid',resin,[-1688,915,155],[-1740,915,155],17,valve)
+  for(const x of [-1693,-1735]){
+    rod('Purge valve crimp ring',zinc,[x-2,915,155],[x+2,915,155],18,valve)
+  }
+  box('Purge valve support',zinc,[-1710,893,154],[38,10,31],valve)
+  box('Purge valve bracket',zinc,[-1710,878,132],[29,9,55],valve)
+  rod('Bracket mounting stud',zinc,[-1710,883,154],[-1710,899,154],5,valve,5,6)
+  box('Purge valve socket',resin,[-1711,932,155],[27,19,18],valve)
+  box('Purge connector lock',clip,[-1711,943,155],[14,5,16],valve)
+  tube('Purge solenoid lead',hose,[[-1711,941,161],[-1713,956,188],
+    [-1788,971,211],[-1848,975,274],[-1889,983,337]],4,supply)
+  rod('Purge outlet nipple',zinc,[-1740,915,155],[-1758,915,155],7,valve)
+  tube('Purge vacuum hose',hose,[[-1755,915,155],[-1781,915,155],[-1802,932,127],
+    [-1812,942,86],[-1816,942,44]],6,outlet)
+  rod('Purge outlet collar',zinc,[-1757,915,155],[-1765,915,155],8,outlet)
+  rod('Intake vacuum union',resin,[-1816,942,55],[-1816,942,31],9,outlet)
+}
+
 export function addEngineSystems(add) {
   const fuel = tooling(add, 'fuel')
   const cooling = tooling(add, 'cooling')
   manifolds(tooling(add, 'manifold'), fuel)
   injection(fuel)
+  purgeCircuit(fuel)
   heatExchangers(cooling)
   waterCircuit(cooling)
 }

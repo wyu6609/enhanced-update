@@ -61,16 +61,10 @@ function charging(item){
   }
 }
 export function chassis(options){
-  // Fit the radiator below the luggage well and keep the upper hose on the header.
-  let radiator
   function part(name,...args){
-    const group=options.part(name.replace('rear rear link','rear link'),...args)
-    if(name==='Liquid cooling radiator and heat pump')radiator=group
-    return group
+    return options.part(name.replace('rear rear link','rear link'),...args)
   }
-  const animate=teslaChassis({...options,part,id:'taycanct',dimensions,wheelBuilder:wheels,brakeBuilder:brakes,chargeBuilder:charging})
-  radiator.traverse(mesh=>{if(mesh.isMesh)mesh.geometry.translate(0,-.184,0)})
-  return animate
+  return teslaChassis({...options,part,id:'taycanct',dimensions,wheelBuilder:wheels,brakeBuilder:brakes,chargeBuilder:charging})
 }
 
 function battery(item){

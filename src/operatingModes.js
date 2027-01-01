@@ -8,7 +8,6 @@ const special={
   crv:['ev','series','low','high','regen','brake'],
   grgt:['assist','regen','brake'],
   g90:['ev','assist','regen','charge','brake'],
-  x6:['assist','cruise','regen','brake'],
   rs7r:['cruise','regen','brake'],
 }
 const rearMotor=new Set(['sienna','nx350h'])

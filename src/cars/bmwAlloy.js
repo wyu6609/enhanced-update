@@ -5,7 +5,7 @@ import {circle,radial,Z} from './castings.js'
 // faces at both rim diameters. Each section is radius, angle, half width,
 // axial setback, all lengths normalized to the measured rim or lip.
 export function bmwAlloy({wheel,B,lip,color,style}){
-  const star=style==='740M'
+  const star=style==='818M'
   const metal=star?0xb5b9bf:0x767c83
   function profile(a,s,rows,front,trim=false){
     const pos=[],indices=[]
@@ -36,12 +36,19 @@ export function bmwAlloy({wheel,B,lip,color,style}){
   circle(5,a=>{
     // Five lug pockets sit between the pairs of spokes.
     for(const s of [-1,1]){
-      const center=a+Math.PI/5
       if(star){
-        profile(center,s,[[.218,5,.014,.681],[.42,6,.017,.782],[.77,5,.022,.972],[.978,5,.023,.993]],color)
-        profile(center,s,[[.277,6,.006,.722],[.55,6,.008,.873],[.769,6.7,.011,.986],[.979,7,.01,1.004]],metal,true)
-        profile(center,s,[[.64,3.9,.006,.917],[.78,3,.006,.982],[.982,3,.007,1.006]],metal,true)
+        // The F96's 818 M casting alternates high and low forks. Keep the
+        // shorter roots behind the lug pockets and carry the edges to the rim.
+        for(const overLug of [false,true]){
+          const root=overLug?.275:.214,split=overLug?.445:.356
+          const center=a+(overLug?0:Math.PI/5)
+          profile(center,s,[[root,4,.013,.647],[split,2.4,.013,.767],
+            [.59,7.8,.009,.872],[.845,12,.009,.981],[.981,14,.01,.988]],color)
+          profile(center,s,[[split,3.5,.004,.778],[.59,8.6,.004,.883],
+            [.845,12.5,.004,.992],[.98,14.4,.005,.999]],metal,true)
+        }
       }else{
+        const center=a+Math.PI/5
         profile(center,s,[[.23,5,.014,.702],[.43,7,.011,.786],[.616,7.5,.012,.932],[.962,6,.011,.994]],color)
         profile(center,s,[[.54,7.4,.011,.882],[.70,14,.009,.936],[.96,23,.012,.974]],color)
         profile(center,s,[[.29,7,.004,.746],[.43,7,.004,.794],[.616,7.5,.004,.943],[.968,6,.004,1.002]],metal,true)
