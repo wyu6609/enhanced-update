@@ -31,6 +31,12 @@ for(const hybrid of [false,true]){
     const badge=get('Hybrid trunk badge')
     assert.equal(!!badge,hybrid)
     if(hybrid)assert.ok(badge.children.some(m=>m.material.name==='Hybrid blue enamel'))
+    // The moulded side walls must sit behind the illuminated deck seam.
+    const walls=get('Luggage compartment lining').children.find(m=>m.material.name==='Cargo carpet')
+    const vertices=walls.geometry.attributes.position
+    for(let i=0;i<vertices.count;i++){
+      if(vertices.getY(i)>.8)assert.ok(vertices.getX(i)<2.3)
+    }
     const panels=createPanelMotion(parts,id)
     for(const amount of [0,.25,.5,1,0]){
       panels.set({front:amount,rear:amount,hood:amount,hatch:amount})

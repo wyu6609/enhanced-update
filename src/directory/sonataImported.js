@@ -111,8 +111,8 @@ function installSonata(part,hybrid,batches,bytes,offset){
   kit.box(metal,2.393,.62,0,.025,.006,.689,.002)
   kit.box(trim,2.365,.621,0,.067,.012,.112,.004)
   for(const s of [-1,1]){
-    const wall=[[1.34,.526],[2.409,.526],[2.409,.619],[2.323,.925],[2.079,1.022],[1.34,.988]]
-    kit.panel(felt,wall,(x,y,d)=>[x,y,s*(.589+d)],.06)
+    const wall=[[1.34,.526],[2.331,.526],[2.331,.619],[2.219,.925],[2.028,1.011],[1.34,.988]]
+    kit.panel(felt,wall,(x,y,d)=>[x,y,s*(.589+d)],.029)
     kit.box(felt,1.544,.63,s*.544,.399,.184,.149,.053)
     for(let i=2;i<5;i++)kit.rod(black,[...wall[i],s*.589],[...wall[i+1],s*.589],.011)
   }
