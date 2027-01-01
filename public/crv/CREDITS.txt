@@ -1,0 +1,12 @@
+2025 Honda CR-V 1.5 VTEC Turbo CVT by Palma123 JAAT
+https://sketchfab.com/palma123.jaat
+https://sketchfab.com/3d-models/2025-honda-cr-v-15-vtec-turbo-cvt-91c6673859444597bf006a0ef8570005
+Licensed under Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+
+Adapted for the 2026 Sport Touring Hybrid AWD illustration in AutoSchema3D.
+The 2025 exterior was aligned with the existing hybrid chassis, segmented
+for opening panels, refinished with glossy clearcoat and supplemented with
+inner panels, wheel wells and a liftgate sill. The app retains its original
+wheels, cabin and hybrid system. Mesh data was indexed, quantized and
+compressed for the web. Trim details are illustrative. No endorsement implied.

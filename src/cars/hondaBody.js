@@ -578,7 +578,7 @@ function shield(c){
   }
 }
 
-export function body({part,profile}){
+export function body({part,profile,cabinOnly=false}){
   const shell=[]
   const kit=builder((name,system,offset)=>{
     const group=part(name,system,offset)
@@ -596,6 +596,27 @@ export function body({part,profile}){
     liner:material('Wheel liner',0x12151b,.073,.842),
     glass:material('Laminated glass',0x415864,.179,.126,0,.384),
     tint:material('Rear privacy glass',0x1c303e,.237,.116,0,.669)}
+  if(cabinOnly){
+    // Fit the existing Sport Touring interior to the imported windshield.
+    interior(c)
+    seats(c)
+    c.begin('Forward camera and automatic dimming mirror',[.069,.941,0],'cab')
+    c.box(c.black,-.357,1.468,0,.07,.041,.131,.009)
+    c.rod(c.black,[-.357,1.47,0],[-.301,1.394,0],.013)
+    c.box(c.black,-.29,1.39,0,.037,.087,.279,.017)
+    c.box(c.silver,-.27,1.39,0,.006,.074,.26,.003)
+    for(const s of [-1,1]){
+      c.begin(label(s)+' B pillar trim and belt anchor',[.124,.418,s*1.028],'cab')
+      c.skin(c.seal,seq(18,t=>{
+        const y=.391+t*1.155,x=.249+.053*curve(.927,1.534,y)
+        const w=.053-.014*t,z=s*(.791-.158*curve(1.041,1.554,y))
+        return [[x-w,y,z+s*.014],[x-w,y,z-.042*s],[x+w,y,z-.042*s],[x+w,y,z+s*.014]]
+      }))
+      c.box(c.trim,.282,1.354,.663*s,.082,.129,.043,.014)
+    }
+    kit.finish()
+    return
+  }
   for(const s of [-1,1]){
     flanks(c,s)
     greenhouse(c,s)

@@ -1,6 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Box3,Group,Raycaster,Vector3} from 'three'
+import {loadCRVBody} from '../src/cars/crvImported.js'
+import {createPanelMotion} from '../src/cars/panelMotion.js'
 import {body} from '../src/cars/hondaBody.js'
 import {config,surfaces} from '../src/cars/crvSections.js'
 
@@ -106,3 +108,39 @@ for(const tier of ['Low','High']){
     }
   })
 }
+
+test('Glossy CR-V body carries the matching hybrid cabin trim and glass through the opening cycle',async()=>{
+  const parts=[]
+  const part=(name,system,offset)=>{
+    const group=new Group()
+    group.name=name
+    parts.push({name,group,system,offset})
+    return group
+  }
+  const shell=await loadCRVBody()
+  assert.equal(shell.includesCabin,false)
+  body({part,cabinOnly:true,profile:{tier:'Low'}})
+  shell.install(part,parts)
+  for(const p of parts){
+    p.bounds=bounds(p.group)
+    assert.ok(!p.bounds.isEmpty(),p.name)
+  }
+  const get=name=>parts.find(p=>p.name===name).group
+  const finish=get('Hood').children.find(m=>m.material.userData.bodyPaint).material
+  assert.ok(finish.clearcoat>.8&&finish.roughness<.25)
+  const panels=createPanelMotion(parts,'crv')
+  for(const amount of [0,.25,.5,1,0]){
+    panels.set({front:amount,rear:amount,hood:amount,hatch:amount})
+    for(const side of ['Driver','Passenger'])for(const row of ['front','rear']){
+      const prefix=side+' '+row+' ',door=get(prefix+'door')
+      assert.equal(door.quaternion.w===1,!amount)
+      for(const label of ['door glass','interior door panel']){
+        assert.ok(door.matrix.equals(get(prefix+label).matrix))
+      }
+      if(row==='front')assert.ok(door.matrix.equals(get(side+' side mirror').matrix))
+    }
+    for(const key of ['Liftgate','Hood'])assert.equal(get(key).quaternion.w===1,!amount)
+    assert.ok(get('Liftgate').matrix.equals(get('Rear windshield').matrix))
+    assert.equal(get('Laminated windshield').quaternion.w,1)
+  }
+})
