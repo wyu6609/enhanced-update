@@ -3,6 +3,7 @@ import {cars} from './catalog.js'
 import {slides} from './showroom.js'
 import {vehiclePreview} from './vehiclePreview.js'
 import alignment from './revealAlignment.json'
+import {hasDetailOverlay,revealAlignment,artworkFamily,revealPaths,hasRegisteredArtwork,desktopArtworkFamily,observeArtworkFamily,originalArtworkFamily,requestArtworkPair} from './artworkSources.js'
 
 const tiles=new Map(atlas.ids.map((id,i)=>[id,i*2]))
 export function tileStyle(id,strip){
@@ -26,11 +27,12 @@ export async function decodePreview(event,ready,allowDetached=false){
 export function artworkWindow(track,placeholder,t){
   const pages=new Map()
   let sheet,active,prewarmTimer
+  let family=artworkFamily()
   function preview(item){
     const {art,id}=item
     if(item.art.dataset.pair&&!item.failed)return
     let el
-    if(sheet&&tiles.has(id)&&!item.failed){
+    if(sheet&&tiles.has(id)&&!hasRegisteredArtwork(id,family)&&!hasDetailOverlay(id,family)&&!item.failed){
       el=document.createElement('div')
       el.className='pairPreview'
       el.setAttribute('aria-hidden','true')
@@ -55,6 +57,9 @@ export function artworkWindow(track,placeholder,t){
     node.className='carPage'
     art.className='displayArt'
     art.dataset.car=id
+    art.dataset.artworkFamily=family
+    if(hasRegisteredArtwork(id,family)||hasDetailOverlay(id,family))art.dataset.registered='true'
+    if(hasDetailOverlay(id,family))art.dataset.overlay='true'
     node.append(art)
     const item={node,art,id,at}
     pages.set(at,item)
@@ -98,7 +103,7 @@ export function artworkWindow(track,placeholder,t){
     img.alt=''
     img.decoding='async'
     img.fetchPriority=item.id===slides[active]?.id?'high':'low'
-    const [w,h,x,y]=alignment[item.id]||[100,112.5,0,-6.25]
+    const [w,h,x,y]=revealAlignment(item.id,originalArtworkFamily,alignment)
     Object.assign(img.style,{width:w+'%',height:h+'%',left:x+'%',top:y+'%'})
     layer.append(img)
     item.art.append(layer)
@@ -107,12 +112,45 @@ export function artworkWindow(track,placeholder,t){
       img.dataset.ready='true'
       pair(item)
     },true)
-    img.onerror=()=>{item.exteriorFailed=true;pair(item)}
-    img.src='./showroom/exterior/'+item.id+'.webp'
+    img.onerror=()=>{
+      if(hasDetailOverlay(item.id,originalArtworkFamily)&&!item.triedStrip){
+        item.triedStrip=true
+        img.src=revealPaths(item.id,originalArtworkFamily).strip
+        return
+      }
+      item.exteriorFailed=true
+      pair(item)
+    }
+    img.src=revealPaths(item.id,originalArtworkFamily).exterior
   }
   function load(at){
     if(!slides[at])return
     const item=page(at),{id,art}=item
+    if(family===desktopArtworkFamily&&!item.originalFallback){
+      if(item.request&&at===active)item.request.setPriority('high')
+      if(item.full||item.request)return
+      item.request=requestArtworkPair(id,{family,resolvePaths:revealPaths,priority:at===active?'high':'low'})
+      item.request.promise.then(result=>{
+        if(pages.get(at)!==item)return
+        const img=result.hero,outer=result.exterior,layer=document.createElement('div')
+        item.full=img;item.exterior=outer
+        art.dataset.artworkFamily=result.family
+        if(hasDetailOverlay(id,result.family)){art.dataset.overlay='true';art.dataset.registered='true'}
+        else delete art.dataset.overlay
+        if(!hasRegisteredArtwork(id,result.family)&&!hasDetailOverlay(id,result.family))delete art.dataset.registered
+        img.className='cutaway';img.alt=t('{name} engineering cutaway',{name:cars[id].name})
+        img.width=1600;img.height=800;img.dataset.ready='hero'
+        outer.alt='';outer.dataset.ready='true'
+        const [w,h,x,y]=revealAlignment(id,result.family,alignment)
+        Object.assign(outer.style,{width:w+'%',height:h+'%',left:x+'%',top:y+'%'})
+        layer.className='revealExterior';layer.append(outer)
+        art.prepend(img);art.append(layer);pair(item)
+      }).catch(()=>{
+        if(pages.get(at)!==item)return
+        item.originalFallback=true;item.request=null;art.dataset.artworkFamily=originalArtworkFamily;delete art.dataset.registered;delete art.dataset.overlay;load(at)
+      })
+      return
+    }
     exterior(item)
     if(item.full){
       if(!item.full.dataset.ready&&at===active&&item.full.fetchPriority!=='high')item.full.fetchPriority='high'
@@ -133,16 +171,17 @@ export function artworkWindow(track,placeholder,t){
       if(pages.get(at)!==item)return
       if(img.src.includes('/hero/')){
         img.alt=cars[id].name
-        img.src=vehiclePreview(id,true).src
+        img.src=vehiclePreview(id,true,originalArtworkFamily).src
       }else{
         img.remove()
         item.failed=true;pair(item);preview(item)
       }
     }
     art.prepend(img)
-    img.src='./showroom/hero/'+id+'.webp'
+    img.src=revealPaths(id,originalArtworkFamily).hero
   }
   function cancel(item){
+    item.request?.cancel()
     for(const img of [item.full,item.exterior]){
       if(!img)continue
       img.onload=img.onerror=null
@@ -160,7 +199,14 @@ export function artworkWindow(track,placeholder,t){
       }
     }
   }
-  return {
+  const stopFamily=observeArtworkFamily(next=>{
+    family=next
+    clearTimeout(prewarmTimer)
+    for(const item of pages.values()){cancel(item);item.node.remove()}
+    pages.clear()
+    if(active!==undefined)api.show(active)
+  })
+  const api={
     show(index){
       active=index
       prune()
@@ -195,10 +241,12 @@ export function artworkWindow(track,placeholder,t){
       prune()
     },
     destroy(){
+      stopFamily()
       clearTimeout(prewarmTimer)
       for(const item of pages.values())cancel(item)
       track.replaceChildren()
       pages.clear()
     }
   }
+  return api
 }

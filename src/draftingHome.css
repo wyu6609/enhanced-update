@@ -106,3 +106,13 @@
  .revealHero .heroLayout{grid-template-rows:auto auto minmax(110px,1fr) auto auto auto}
  .revealHero .revealHint{margin-bottom:5px}
 }
+
+/* Desktop-only paired artwork: complementary, registered clips prevent doubled wheel edges. */
+@media(min-width:831px) and (hover:hover) and (pointer:fine){
+ .revealHero .displayArt[data-artwork-family=desktop-high-res][data-pair=ready] > .cutaway{clip-path:inset(-100% calc(100% - ((var(--cut) - 5%) / .9)) -100% -100%)}
+ .revealHero .displayArt[data-artwork-family=desktop-high-res][data-overlay=true] .revealExterior{clip-path:none}
+ .revealHero .displayArt[data-artwork-family=desktop-high-res][data-overlay=true][data-pair=ready] > .cutaway{position:relative;z-index:1;transform:translateZ(0)}
+}
+@media(min-width:901px) and (hover:hover) and (pointer:fine){
+ .revealHero .displayArt[data-artwork-family=desktop-high-res][data-pair=ready] > .cutaway{clip-path:inset(-100% calc(100% - ((var(--cut) - 18%) / .64)) -100% -100%)}
+}

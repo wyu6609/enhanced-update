@@ -1,5 +1,6 @@
 import atlas from './showroomAtlas.json'
 import {vehiclePreview} from './vehiclePreview.js'
+import {observeArtworkFamily} from './artworkSources.js'
 import {observeCatalog} from './catalogImages.js'
 import {durationStamp,tourDuration} from './tourTiming.js'
 import React,{useCallback,useEffect,useState,useLayoutEffect,useRef} from 'react'
@@ -225,9 +226,19 @@ function attachShowroom(track,rail,placeholder,lastIndex,lang,t){
     if(target)focusTimer=setTimeout(focus,dragging?115:36)
     else focus()
   }
+  const stopFamily=observeArtworkFamily(()=>{
+    for(let i=0;i<slides.length;i++){
+      const img=rail.children[i].querySelector('img')
+      img.dataset.src=vehiclePreview(slides[i].id).src
+      img.removeAttribute('data-ready');img.removeAttribute('src');img.style.visibility=''
+    }
+    loadThumbnail(rail.children[lastIndex.current],true)
+    thumbnails(lastIndex.current)
+  })
   select(lastIndex.current)
   window.addEventListener('pagehide',save)
   return {select,setSheet:art.setSheet,destroy(){
+    stopFamily()
     clear()
     art.destroy()
     window.removeEventListener('pagehide',save)

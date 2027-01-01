@@ -1,4 +1,5 @@
 import {vehiclePreview} from './vehiclePreview.js'
+import {observeArtworkFamily} from './artworkSources.js'
 
 // Share the carousel sheet during a fling. Only sharpen the current viewport
 // and a nearby row, even if the user visits the bottom of the list first.
@@ -11,14 +12,15 @@ export function observeCatalog(list){
   const limit=slow?2:4
   if(!window.IntersectionObserver){
     const retry=({target})=>{
-      if(target.dataset.car&&target.src.includes('/strip/'))target.src=vehiclePreview(target.dataset.car,true).src
+      if(target.dataset.car)vehiclePreview(target.dataset.car,!slow).onError({currentTarget:target})
     }
     list.addEventListener('error',retry,true)
     for(const img of images){
       img.loading='lazy'
       img.src=vehiclePreview(img.dataset.car,!slow).src
     }
-    return ()=>list.removeEventListener('error',retry,true)
+    const stopFamily=observeArtworkFamily(()=>{for(const img of images)img.src=vehiclePreview(img.dataset.car,!slow).src})
+    return ()=>{stopFamily();list.removeEventListener('error',retry,true)}
   }
   const nearby=new Set(),loading=new Set(),resident=new Set()
   let timer,scrolling=false,disposed=false
@@ -67,15 +69,19 @@ export function observeCatalog(list){
     clearTimeout(timer)
     timer=setTimeout(()=>{scrolling=false;fill()},90)
   }
-  function done({target}){
+  function done({target,type}){
     if(!loading.delete(target))return
-    if(!target.naturalWidth&&target.src.includes('/strip/')){
-      loading.add(target)
-      target.src=vehiclePreview(target.dataset.car,true).src
-      return
+    if(type==='error'){
+      const before=target.src
+      vehiclePreview(target.dataset.car,false).onError({currentTarget:target})
+      if(target.src!==before){loading.add(target);return}
     }
     fill()
   }
+  const stopFamily=observeArtworkFamily(()=>{
+    for(const img of images){img.removeAttribute('data-ready');img.removeAttribute('src');img.style.visibility=''}
+    resident.clear();loading.clear();fill()
+  })
   list.addEventListener('scroll',scroll,{passive:true})
   list.addEventListener('load',done,true)
   list.addEventListener('error',done,true)
@@ -88,6 +94,7 @@ export function observeCatalog(list){
   }
   return ()=>{
     disposed=true
+    stopFamily()
     clearTimeout(timer)
     observer.disconnect()
     list.removeEventListener('scroll',scroll)
