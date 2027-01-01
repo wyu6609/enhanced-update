@@ -1,3 +1,4 @@
+import {loadX6} from './x6Imported.js'
 import {engineTrim} from './f90EngineTrim.js'
 import {material,seq,mix} from './bodyKit.js'
 import {interior} from './x6Interior.js'
@@ -9,6 +10,7 @@ import {zfAutomatic} from './performanceAutomatics.js'
 import {bmwElectric} from './germanElectrification.js'
 
 export const design={
+  loadBody:loadX6,
   transmission:zfAutomatic,electrification:bmwElectric,
   sections:x6,rearFascia,register:registerTrim,headerMatch:true,archPower:2.026,lip:.055,
   bonnet:{dome:.029,wing:.023},details,interior,auxiliaries,

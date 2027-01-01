@@ -1,0 +1,12 @@
+2022 BMW X6M Competition by Es-star kings
+https://sketchfab.com/KINGSLEY_king
+https://sketchfab.com/3d-models/2022-bmw-x6m-competition-7e5665c023c24938bc06c2872ea30cc1
+Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+
+AutoSchema3D adaptation of the supplied GLB. The exterior was aligned
+to the existing 2.975 m wheelbase, segmented into working panels,
+repainted, stripped of donor running gear and plates, and compressed.
+Door trim, wheelhouses and cargo liners are illustrative additions.
+The cabin, wheels, S68 and 48 V system remain the 2024 X6 M60i
+illustration. The exterior shows a different model year and trim.
