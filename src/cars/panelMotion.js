@@ -25,11 +25,18 @@ export function createPanelMotion(parts,id,chapters=[]) {
     attachments.get(owner).push({mesh,bounds:new Box3().setFromObject(mesh)})
   }
   const filter=test=>parts.filter(p=>test(p.name,p)).map(p=>p.group)
-  function hinge(key,nodes,axis,pivot,angle){
+  function hinge(key,nodes,axis,pivot,angle,delay=0){
     if(!nodes.length)return
     supported.add(key)
     const records=nodes.map(node=>({node,p:node.position.clone(),q:node.quaternion.clone()}))
-    poses.push({key,records,axis,pivot,angle})
+    const stays=[]
+    for(const node of nodes)for(const mesh of node.children){
+      const stay=mesh.userData.liftStay
+      if(!stay)continue
+      const base=new Vector3(...stay.base),tip=new Vector3(...stay.tip)
+      stays.push({mesh,base,tip,barrel:stay.barrel,direction:tip.clone().sub(base).normalize()})
+    }
+    poses.push({key,records,axis,pivot,angle,delay,stays})
   }
   const hood=parts.find(p=>/\b(hood|bonnet)\b/i.test(p.name)&&!/latch|emblem|vent|scoop|extractor|roundel/i.test(p.name))
   if(hood){
@@ -110,6 +117,13 @@ export function createPanelMotion(parts,id,chapters=[]) {
       if(sideHinge){
         hatchLabel='Tailgate'
         hinge('hatch',assembly,Y,sideHinge,lid.group.userData.swingAngle??-1.31)
+        // The spare must swing clear before the top-hinged glass opens.
+        // Reverse the same path on close, using the same tailgate control.
+        const pane=parts.find(p=>p.name==='Rear liftglass')
+        if(pane&&(id==='bronco2'||id==='broncosport')){
+          const pivot=id==='bronco2'?new Vector3(1.898,1.804,0):new Vector3(2.113,1.736,0)
+          hinge('hatch',[pane.group],Z,pivot,1.52,.43)
+        }
       }else hinge('hatch',assembly,Z,lid.group.userData.doorHinge??new Vector3(min.x,max.y,0),deck?1.13:1.25)
     }
   }
@@ -124,6 +138,7 @@ export function createPanelMotion(parts,id,chapters=[]) {
   }
 
   const q=new Quaternion(), delta=new Vector3(), moved=new Box3()
+  const inverse=new Quaternion(),foot=new Vector3(),direction=new Vector3()
   function restore(){
     for(const pose of poses){
       if(!pose.active)continue
@@ -131,6 +146,11 @@ export function createPanelMotion(parts,id,chapters=[]) {
         node.position.copy(p)
         node.quaternion.copy(q)
         node.updateMatrix()
+      }
+      for(const {mesh} of pose.stays){
+        mesh.position.set(0,0,0)
+        mesh.quaternion.identity()
+        mesh.updateMatrix()
       }
       pose.active=false
     }
@@ -143,7 +163,8 @@ export function createPanelMotion(parts,id,chapters=[]) {
     restore()
     for(const pose of poses){
       const {key,axis,pivot,angle}=pose
-      const amount=values?.[key]
+      const value=values?.[key]??0
+      const amount=pose.delay?ease(value,pose.delay,1):value
       if(!amount)continue
       q.setFromAxisAngle(axis,amount*angle)
       delta.copy(pivot).applyQuaternion(q).negate().add(pivot)
@@ -152,6 +173,16 @@ export function createPanelMotion(parts,id,chapters=[]) {
         node.position.copy(p).applyQuaternion(q).add(delta)
         node.quaternion.copy(q).multiply(rest)
         node.updateMatrix()
+      }
+      // In pane coordinates the body-side joint moves backwards. Aim
+      // each stay at that joint, allowing the piston to slide in the tube.
+      for(const stay of pose.stays){
+        const {mesh,base,tip,barrel}=stay
+        foot.copy(base).sub(delta).applyQuaternion(inverse.copy(q).invert())
+        direction.subVectors(tip,foot).normalize()
+        mesh.quaternion.setFromUnitVectors(stay.direction,direction)
+        mesh.position.copy(barrel?tip:base).applyQuaternion(mesh.quaternion).negate().add(barrel?tip:foot)
+        mesh.updateMatrix()
       }
     }
   }

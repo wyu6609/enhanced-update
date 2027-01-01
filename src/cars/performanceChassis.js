@@ -16,6 +16,7 @@ import {castingKit, Casting, mountingFace, tau, X, Y, Z, vec, axis, rot, add, le
 // Lengths are metres, with the exception of rim diameter (inches).
 const black=0x131519, slate=0x343940, iron=0x515961
 const steel=0x929ea6, silver=0xd8dddf, copper=0xb17b4e, gold=0xdca657
+const isBronco=id=>id==='bronco2'||id==='broncosport'
 const sides=[1,-1]
 const side=s=>s>0?'Left ':'Right '
 const metalMaterial=()=>new T.MeshStandardMaterial({vertexColors:true,metalness:.71,roughness:.345})
@@ -176,7 +177,7 @@ function joints(b,p,n) {
   b.disk(silver,p,n,.012,.063,6)
 }
 
-function suspension({item,floor,style,running:r,low},{front,x,radius:y,z,width,sign:d,suspension:type},s,label) {
+function suspension({id,item,floor,style,running:r,low},{front,x,radius:y,z,width,sign:d,suspension:type},s,label) {
   const inside=z-width*.5
   const p=(dx,dy,w)=>[x+dx,y+dy,s*w]
   const pivot=inside-.037
@@ -192,8 +193,18 @@ function suspension({item,floor,style,running:r,low},{front,x,radius:y,z,width,s
     knuckle.rod(steel,p(.003,-.087,pivot),p(.003,.111,pivot),.027,.033)
     knuckle.disk(slate,p(0,-.09,pivot),Y,.034,.042)
     const split=front && r.doubleJoint
-    const arm=split?null:item(label+'lower wishbone and bushings','suspension',[d*.104,-.206,.255*s])
-    for(const sign of sides) {
+    const edge=front&&id==='edge'
+    const arm=split?null:item(label+(edge?'lower L-arm and bushings':'lower wishbone and bushings'),'suspension',[d*.104,-.206,.255*s])
+    if(edge){
+      const leading=p(-.064,-.084,.433),trailing=p(.183,-.079,.433)
+      const joint=p(.003,-.092,pivot),elbow=p(-.024,-.088,.524)
+      for(const end of [leading,trailing,joint]){
+        arm.bar(iron,elbow,end,.052,.039)
+        arm.rod(steel,add(elbow,Y,.019),add(end,Y,.019),.008)
+      }
+      joints(arm,leading,X)
+      joints(arm,trailing,Y)
+    }else for(const sign of sides) {
       const a=p(sign*(front ? .155 : .077),-.053,front ? r.frontPivot??.308 : .308)
       const link=arm??item(label+(sign<0?'forward':'aft')+' lower ball joint and link','suspension',[sign*.174,-.206,.255*s])
       const offset=split?sign*.037:0
@@ -233,10 +244,11 @@ function suspension({item,floor,style,running:r,low},{front,x,radius:y,z,width,s
     for(const high of [false,true]) {
       const v=high ? .324 : .459
       const link=item(label+(high?'upper axle link':'lower trailing arm'),'suspension',[.12,high ? .095 : -.143,s*(high ? .171 : .283)])
-      const a=p(high?-.444 : -.691,high ? .067 : -.071,v)
+      const a=p(high?(isBronco(id)?-.338:-.444) : -.691,high ? .067 : -.071,v)
       const b=p(-.026,high ? .071 : -.076,v+.056)
       link.rod(slate,a,b,high ? .021 : .028)
       link.bar(iron,b,p(0,0,v+.056),.051,.052)
+      if(high&&isBronco(id))link.bar(iron,a,p(-.338,.065,r.rail),.04,.045)
       joints(link,a,Z)
       joints(link,b,Z)
     }
@@ -269,12 +281,13 @@ function suspension({item,floor,style,running:r,low},{front,x,radius:y,z,width,s
         spring.bar(iron,at(i/8),at((i+1)/8),.079,.019)
       }
     }
-  }else if(!front && (fixed||type==='multi')) {
+  }else if(!front && (fixed||type==='multi')&&!isBronco(id)) {
     const a=p(0,fixed ? .046 : -.053,pivot-.122), b=[x,upper-.024,s*(pivot-.137)]
     coil(damper,r.spring,a,b,.061,low)
     damper.bar(iron,base,p(0,0,pivot),.046,.039)
   } else {
     coil(damper,r.spring,lerp(base,top,.292),lerp(base,top,.914),front?r.frontCoilRadius??.068:.068,low)
+    if(fixed)damper.bar(iron,base,p(0,0,pivot),.046,.039)
   }
   if(r.terrain&&!front) {
     const a=add(lerp(base,top,.362),X,.089),b=add(lerp(base,top,.836),X,.089)
@@ -360,6 +373,65 @@ function underfloor(c,layout){
   }
 }
 
+// The CD4 transaxle and oil pan sit between the cradle arms. Arch the
+// rear bridge over the propeller shaft and the exhaust downpipe.
+function edgeFrontCradle(sub,p,r){
+  for(const s of sides){
+    sub.box(slate,p(-.025,-.082,s*.421),[.688,.049,.059],.011)
+    for(const dx of [-.346,.292]){
+      const foot=p(dx,-.08,s*(dx<0?.445:.421)),head=p(dx,dx<0?.078:.028,s*(dx<0?r.rail+.022:r.rail))
+      sub.bar(iron,foot,head,.061,.061)
+      joints(sub,head,Y)
+    }
+  }
+  sub.path(slate,[p(-.345,-.083,-.421),p(-.381,-.11,-.295),p(-.389,-.117,0),
+    p(-.381,-.11,.295),p(-.345,-.083,.421)],.026,24)
+  sub.path(slate,[p(.295,-.079,-.421),p(.299,-.076,-.32),p(.302,.072,-.221),
+    p(.302,.095,0),p(.302,.072,.221),p(.299,-.076,.32),p(.295,-.079,.421)],.024,32)
+}
+
+// T6 racks are ahead of the M190, CD4 racks behind the PTU. Anchor
+// the boots along the tie-rod axes so each end stays on its knuckle.
+function fordFrontLinks(c,axle,p,bar,sub){
+  const truck=isBronco(c.id),v=uprightZ(axle)
+  const rack=c.item('Steering rack, assist motor and tie rods','suspension',[.057,.026,.29])
+  const column=c.item('Steering intermediate shaft and two universal joints','suspension',[-.061,.17,.37])
+  const x=truck?-.174:.228,y=truck?.013:.104
+  rack.disk(steel,p(x,y,0),Z,.028,.702,22)
+  rack.disk(slate,p(x,y,.164),Z,.032,.194,22)
+  rack.disk(iron,p(x,y+.058,.174),Z,.038,.174,22)
+  const pinion=p(x+.026,y+.062,.288),joint=[c.base-.106,c.floor+.173,.271]
+  rack.rod(iron,p(x,y,.265),pinion,.023)
+  column.rod(silver,pinion,joint,.015)
+  column.rod(iron,lerp(pinion,joint,.279),lerp(pinion,joint,.74),.019)
+  for(const end of [joint,pinion]){
+    column.disk(steel,end,Y,.012,.047)
+    column.disk(slate,end,Z,.014,.052)
+  }
+  const sx=truck?-.298:.347,sy=truck?-.016:.078,radius=truck?.016:.012
+  bar.disk(iron,p(sx,sy,0),Z,radius,.699)
+  for(const s of sides){
+    const inner=p(x,y,s*.338),outer=p(truck?-.112:.11,.028,s*(v-.034))
+    rack.rod(steel,inner,outer,.012)
+    rack.rod(iron,outer,p(truck?-.028:.026,.073,s*v),.019)
+    rack.disk(steel,outer,Y,.021,.043)
+    for(let i=0;i<8;i++)rack.disk(black,lerp(inner,outer,.043+i*.04),axis(inner,outer),.029-i*.0014,.009)
+    const shoulder=p(x,y,s*.292)
+    rack.disk(slate,shoulder,Z,.037,.033)
+    sub.rod(iron,shoulder,truck?p(-.159,-.061,s*.306):p(.299,.022,s*.265),.018)
+    const seat=p(sx,sy,s*.343)
+    bar.disk(black,seat,Z,radius+.009,.048)
+    sub.rod(steel,seat,truck?p(-.159,-.061,s*.306):p(.299,.009,s*.263),.014)
+    const tip=truck?p(-.052,.028,s*(v-.092)):p(.124,.094,s*(v-.061))
+    const bends=truck?[p(-.283,-.038,s*.473),p(-.166,-.052,s*.535),p(-.071,-.026,s*.556)]:
+      [p(.33,.103,s*.444),p(.259,.078,s*.554),p(.196,.082,s*.582)]
+    bar.path(iron,[seat,...bends,tip],radius,24)
+    const end=truck?p(-.052,-.082,s*(v-.092)):p(.064,.153,s*(v-.043))
+    bar.rod(steel,tip,end,.009)
+    for(const q of [tip,end])bar.disk(slate,q,X,.016,.031)
+  }
+}
+
 function structure(c) {
   const layout=c.floorLayout
   if(layout)underfloor(c,layout)
@@ -378,7 +450,8 @@ function structure(c) {
       sideMembers.bar(slate,p,q,beamHeight,.079)
       sideMembers.bar(iron,add(p,Y,.45*beamHeight),add(q,Y,.45*beamHeight),.009,.083)
     }
-    for(const x of layout?.braces??[-.627,.08,.642]) {
+    // The two Bronco wheelbases have dedicated through-members and mounts.
+    for(const x of layout?.braces??(isBronco(c.id)?[]:[-.627,.08,.642])) {
       sideMembers.bar(slate,[x,railY,z],[x,floor-.015,s*c.width*.387],.047,.053)
       sideMembers.disk(iron,[x,railY,s*r.rail],Y,.029,.062)
       if(c.motor.electric==='phev' && Math.abs(x-c.motor.battery[0])<.48){
@@ -393,10 +466,14 @@ function structure(c) {
     cross.box(iron,point(d*.413,.125,0),[.066,.077,r.rail*2])
     if(axle.suspension==='beam')continue
     const bar=item(label+'anti-roll bar and links','suspension',[d*.39,-.075,0])
+    const ford=first&&(isBronco(c.id)||c.id==='edge')
+    const edge=first&&c.id==='edge'
     if(c.design?.stabilizer)c.design.stabilizer(bar,axle,r)
-    else bar.disk(iron,point(d*.253,.04,0),Z,.016,.711)
+    else if(!ford)bar.disk(iron,point(d*.253,.04,0),Z,.016,.711)
     const solid=axle.suspension==='solid'
     const sub=item(label+(solid?'lateral rod brackets':'suspension cradle and mounts'),'frame',[d*.233,-.211,0])
+    if(edge)edgeFrontCradle(sub,point,r)
+    if(ford)fordFrontLinks(c,axle,point,bar,sub)
     if(c.design?.cradle)c.design.cradle(sub,axle,r)
     if(solid&&c.design?.rearLocator)c.design.rearLocator(c,axle,sub)
     else if(solid) {
@@ -409,13 +486,13 @@ function structure(c) {
     }
     for(const s of sides) {
       const v=uprightZ(axle)
-      if(!c.design?.stabilizer){
+      if(!ford&&!c.design?.stabilizer){
         bar.path(iron,[point(.253*d,.04,s*.332),point(.253*d,.04,s*(v-.07)),
           point(.176*d,.032,s*v),point(.076*d,.017,s*v)],.016)
         bar.rod(steel,point(.076*d,.017,s*v),point(.033*d,-.076,s*v),.011)
         bar.disk(black,point(.253*d,.04,s*r.rail),Z,.024,.047)
       }
-      if(solid||c.design?.cradle)continue
+      if(solid||edge||c.design?.cradle)continue
       sub.box(slate,point(0,-.066,s*.307),[.388,.056,.069],.009)
       for(const t of sides) {
         const p=point(.159*t,-.061,s*.306), q=point(.159*t,.122,s*r.rail)
@@ -424,7 +501,7 @@ function structure(c) {
       }
     }
     if(solid)continue
-    if(!c.design?.cradle)for(const t of sides) {
+    if(!edge&&!c.design?.cradle)for(const t of sides) {
       sub.path(slate,[point(.18*t,-.062,-.307),point(.18*t,-.072,-.204),point(.18*t,-.122,0),
         point(.18*t,-.072,.204),point(.18*t,-.062,.307)],.026)
     }
@@ -449,7 +526,7 @@ function structure(c) {
       }
     }
     if(first&&c.design?.steering)c.design.steering(c,axle)
-    else if(first) {
+    else if(first&&!ford) {
       const rack=item(r.hydraulic?'Hydraulic steering rack and tie rods':'Steering rack, assist motor and tie rods','suspension',[.057,.026,.29])
       const column=item('Steering intermediate shaft and two universal joints','suspension',[-.061,.17,.37])
       rack.disk(steel,point(.172,.046,0),Z,.029,.748)
@@ -643,10 +720,12 @@ function drivetrain(c) {
   const awd=drive==='awd'||drive==='4wd'
   const ratio=r.finalDrive??m.finalDrive??3
   const transfer=add(origin,X,.086)
+  // Offset the M190 input and transfer output together, clear of the 10R60.
+  const drop=isBronco(c.id)?.222:.16
   if(awd) {
     const box=item(r.torqueSplitter?'Angle drive housing':r.quattroCenter?'Self-locking centre differential case':c.id==='edge'?'8F35 power transfer unit (PTU)':drive==='4wd'?'Two-speed transfer case':'All-wheel-drive transfer case','drive',[-.018,.22,.241],{housing:true})
     box.disk(iron,transfer,X,.094,.181,22)
-    const z=m.transverse||m.frontOutput?0 : .16
+    const z=m.transverse||m.frontOutput?0 : drop
     box.box(steel,add(transfer,Z,z/2),[.141,.134,z+.064],.023)
     if(r.torqueSplitter) {
       const bevel=item('Angle drive bevel gears','drive',[.083,.193,.16],{pivot:origin,dir:Z})
@@ -687,11 +766,11 @@ function drivetrain(c) {
     if(!axle.driven)continue
     const {front,x,radius:y,z,sign:d,label,suspension}=axle
     const internal=front&&(m.transverse||m.frontOutput)
-    const diff=internal?(m.frontOutput??origin):[x,y,front ? .16 : 0]
+    const diff=internal?(m.frontOutput??origin):[x,y,front ? drop : 0]
     if(!internal) {
       const nose=differential(c,axle,diff,ratio)
       if(front) {
-        const takeoff=awd?add(origin,Z,.16):origin
+        const takeoff=awd?add(origin,Z,drop):origin
         shaft(c,'Front propeller shaft and joints',nose,takeoff,ratio,[0,-.156,.297])
       } else {
         const tail=awd?add(transfer,X,.091):origin
@@ -801,17 +880,44 @@ function cooling(c) {
   }
 }
 
+// Factory single outlet and two isolators. The centre pipe grows with
+// wheelbase, while the rear bend stays local to the M220 and Panhard rod.
+function broncoSilencer(item,a,join,r){
+  const rear=item('Rear silencer and tailpipe','exhaust',[.36,-.117,0])
+  const anchor=add(r.tip,X,-.109)
+  const [,,z]=join
+  const cx=a+.429, cy=.359
+  rear.path(steel,[join,[a-.166,.422,z],[a-.045,.533,z],[a+.166,.546,z],
+    [a+.255,.53,z],[a+.338,.39,z],[cx,.359,z]],.029,36,12)
+  rear.disk(iron,[a+.148,.544,z],X,.036,.031,18)
+  rear.box(steel,[cx,cy,0],[.196,.143,.62],.051)
+  for(const s of sides){
+    rear.box(silver,[cx,cy,s*.287],[.199,.146,.012],.006)
+    rear.box(iron,[cx,cy,s*.195],[.201,.148,.017],.008)
+    rear.rod(iron,[cx,.389,s*.207],[cx,.441,s*.253],.008)
+    rear.disk(black,[cx,.454,s*.253],X,.024,.032,16)
+    rear.rod(iron,[cx,.469,s*.253],[cx,.498,s*.253],.008)
+  }
+  rear.path(steel,[[cx,cy,.282],[cx,cy,.338],add(anchor,X,-.024),add(anchor,X,.014)],.028,16,10)
+  const tip=item('Exhaust outlet trim','exhaust',[.549,-.052,0])
+  const R=r.tipRadius
+  tip.lathe(steel,anchor,X,[[.028,0],[R,.027],[R,.104],[R-.002,.109],
+    [R-.005,.109],[R-.005,.02],[.028,0]],26)
+  tip.disk(black,add(anchor,X,.025),X,R-.003,.004,26)
+}
+
 function exhaust({id,item,floor,axis:a,running:r,motor,drive,design}) {
-  const h=Math.max(.174,floor-.068,(r.groundClearance??0)+.066)
+  const bronco=isBronco(id)
+  const h=bronco?.36:Math.max(.174,floor-.068,(r.groundClearance??0)+.066)
   const outlets=motor.exhaust
   const single=outlets.length===1
-  const join=[a-.272,h+.021,0]
+  const join=bronco?[a-.30,h,0]:[a-.272,h+.021,0]
   for(const [i,port] of outlets.entries()) {
     // On a twin-turbo straight six both downpipes emerge on the same side.
     // Separate the two catalyst positions before continuing down the tunnel.
     const parallel=!single && outlets[0][2]*outlets[1][2]>0
     const sign=single?-1:parallel?sides[i]:Math.sign(port[2])||sides[i]
-    const z=sign*(drive==='fwd'&&single ? .064 : .128)
+    const z=sign*(bronco?.239:drive==='fwd'&&single ? .064 : .128)
     const prefix=single?'':'Bank '+(i+1)+' '
     const cat=item(prefix+'Downpipe and catalytic converter','exhaust',[-.129,-.126,.374*sign])
     const head=[Math.max(-a+.432,port[0]+.135),h,z]
@@ -838,6 +944,7 @@ function exhaust({id,item,floor,axis:a,running:r,motor,drive,design}) {
     join[1]=h+.054
   }
   if(design?.silencer)return design.silencer({item,join,axis:a,running:r})
+  if(bronco)return broncoSilencer(item,a,join,r)
   const [tx,ty,tz]=r.tip, count=r.tips
   const dual=count===2||count===4
   for(const s of dual?sides:[1]) {

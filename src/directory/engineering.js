@@ -1,3 +1,4 @@
+import {fordCoolantPath} from './fordEngineBay.js'
 import {accessories,storage,transverseSilencer,detailedVehicle} from './serviceHardware.js'
 import {hondaCVT,hondaAutomatic} from '../cars/hondaTransmissions.js'
 import {gr86Manual} from '../cars/toyotaManual.js'
@@ -104,8 +105,8 @@ export function directoryConfig(id,vehicle=vehicles[id]) {
   const coupeBoxer=boxer&&drive==='rwd'
   // Leave room for the GT's two airbox inlets behind the cooling pack.
   const originX=id==='mustang'?-axis+.154:transverse?-axis-.213:coupeBoxer?-axis+.032:boxer?-axis-.343:-axis+.062
-  const y=Math.max(tire+(coupeBoxer?.021:.045),clearance+.19)
-  const output=transverse?[-axis,tire,.128]:[originX+(boxer?.816:.858),tire,0]
+  const y=bronco?.632:Math.max(tire+(coupeBoxer?.021:.045),clearance+.19)
+  const output=transverse?[-axis,tire,.128]:[originX+(boxer?.816:.858),bronco?.478:tire,0]
   const motor={
     engine:v.engine,layout,transverse,output,origin:[originX,y,transverse?-.14:0],
     bore,stroke,turbos:turbo?1:0,transmission,gears,accent:turbo?0x902e2a:0x404c58,
@@ -203,7 +204,12 @@ export function directoryConfig(id,vehicle=vehicles[id]) {
     motor.detailed=true
     if(turbo){
       motor.frontIntercooler=true
-      motor.airbox=bronco?[-382,425,-194]:[-241,279,-160]
+      motor.fordBay=true
+      motor.coolerY=tire+.06
+      if(bronco)motor.exhaust=[[originX+.297,.341,-.235]]
+      motor.accent=0x252c31
+      motor.pump=bronco?[originX+.175,y+.327,.106]:[originX-.097,y+.315,.038]
+      design.coolantPath=fordCoolantPath
     }
     if(id==='mazda3hatch'){
       Object.assign(running,{tip:[2.087,.265,.581],tipRadius:.045,railFrontX:-1.988,rotor:.14,rotorRear:.1325,pistons:1,ventedRear:false})

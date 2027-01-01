@@ -34,6 +34,8 @@ const assistByModel={
 // Centres of the existing master barrels in the model-specific *Running
 // builders. Do not stack a second reservoir on the original cowl hardware.
 const fittedMaster={
+  // Firewall-side booster, with the master projecting into the engine bay.
+  bronco2:[-.921,1.015,.381],broncosport:[-1.041,1.015,.381],edge:[-1.231,.917,.305],
   elantra:[-1.175,.691,.289],kona:[-1.14,.708,.266],venue:[-1.092,.668,.215],
   tucson:[-1.148,.745,.256],sonata:[-1.181,.641,.233],palisade:[-1.13,.872,.268],
   santafe:[-1.101,.821,.246],is500:[-1.115,.679,.48],
@@ -162,7 +164,9 @@ function separateModulator(build,id,type,x,y,z,driver){
     check.disk(graphite,[x+.079,y-.035,z-.053],X,.017,.032,14)
     check.path(black,[[x+.078,y-.035,z-.053],[x+.029,y-.031,z-.083],[x-.058,y+.052,z-.124],[x-.17,y+.033,z-.16]],.007,14,7)
   }else conventionalSupply(build,id,type,x,y,z)
-  const a=accumulator?x-.012:x-.183,b=y-(accumulator?.105:.086),c=type==='installed'?z+.123:(accumulator?.433:.472)*driver
+  // The Ford hydraulic block sits inboard of the shock tower, below the hardline bends.
+  const a=accumulator?x-.012:x-.183,b=y-(accumulator?.105:.086)
+  const c=id.startsWith('bronco')?.346:id==='edge'?.259:type==='installed'?z+.123:(accumulator?.433:.472)*driver
   const block=build(servo?'VSA hydraulic modulator':'ABS hydraulic control unit',[0,.27,.46],
     'The valve block controls pressure at each wheel. The pump returns brake fluid during anti-lock operation.')
   block.box(casting,[a,b,c],[.132,.108,.077],.005)

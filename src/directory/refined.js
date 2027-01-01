@@ -1,8 +1,13 @@
 import {reinforce,splitRoof} from './reinforcement.js'
 import {fordDetails} from './fordDetails.js'
+import {broncoLiftglass} from './broncoLiftglass.js'
+import {cleanFordDonor} from './fordDonor.js'
+import {hoodLiner} from './hoodLiner.js'
+import {broncoCabin} from './broncoCabin.js'
+import {broncoDoor} from './broncoDoors.js'
 import {islands} from './islands.js'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
-import {Vector3,DoubleSide,Matrix4,Mesh,BufferGeometry,BufferAttribute,BoxGeometry,CircleGeometry,CylinderGeometry,MeshStandardMaterial} from 'three'
+import {Vector3,DoubleSide,Matrix4,Mesh,BufferGeometry,BufferAttribute,BoxGeometry,CircleGeometry,CylinderGeometry,RingGeometry,MeshStandardMaterial} from 'three'
 
 // Mesh indices refer to the credited, unmodified January GLBs.
 const fit={
@@ -12,6 +17,12 @@ const fit={
   broncosport:[1,.174,1.444,.425,.421]
 }
 const labels={
+ liftglass:['Rear liftglass',[.86,1.68,0]],
+ bay:['Upper radiator surround and cowl trim',[-.32,.72,.06],'frame'],
+ bottle:['Washer bottle and filler cap',[-.56,.42,-.72],'cooling'],
+ halfLeft:['Left rear folding seat frame',[.89,.38,.45],'cab'],
+ halfRight:['Right rear folding seat frame',[.89,.38,-.45],'cab'],
+ tubs:['Rear wheel housings',[.71,.37,.03],'frame'],
  topLeft:['Left MIC roof panel',[-.54,2.22,.91]],topRight:['Right MIC roof panel',[-.54,2.22,-.91]],
  middleRoof:['Center MIC roof panel',[.29,2.56,0]],
  cage:['Painted sport bar and roll cage',[.16,1.44,0],'frame'],
@@ -64,6 +75,8 @@ function cabinPart(id,i,key,x,y,z,lo,hi){
  if(id==='mazda3hatch'&&i===17)return 'mirror'
  if(id==='mazda3hatch'&&y>1.24&&w>.5)return 'trim'+side
  if(id==='broncosport'&&y>1.46&&w>.55)return 'trim'+side
+ if(id==='broncosport'&&lo[0]>-.43&&hi[0]<-.2&&lo[1]>1.06&&hi[1]<1.44&&lo[2]>.21&&hi[2]<.61)return 'wheel'
+ if(id==='broncosport'&&lo[0]<-.85&&hi[0]>.24&&lo[1]>1.21&&hi[1]>1.74&&lo[2]>.14)return 'trimL'
  if(id==='broncosport'&&x<-.33&&w>.22&&w<.53&&y>.91&&y<1.34&&width<.39&&z>0)return 'wheel'
  if(tall&&key==='cab'&&x<-.25&&y>.96)return 'dash'
  if(y<base+.1&&width>.32)return 'cab'
@@ -85,6 +98,9 @@ function cabinPart(id,i,key,x,y,z,lo,hi){
 function role(id,i,x,y,z,lo,hi){
  const side=z>0?'L':'R'
  if(id==='edge'){
+  if(i===230)return 'bay'
+  if(i===226||i===227)return 'bottle'
+  if((i===80||i===139)&&lo&&hi[0]-lo[0]>.46)return 'lampCase'
   if(i>=209||i>=64&&i<=69)return
   if(i>=14&&i<=45)return ['fL','fR','rL','rR'][Math.floor((i-14)/8)]
   if(i>=107&&i<=119)return i<115?'fL':'fR'
@@ -114,11 +130,15 @@ function role(id,i,x,y,z,lo,hi){
   if([11,12,16,17,18].includes(i))return 'cab'
   return i===26||i===32?'rear':i===27||i===28?'nose':i>=75&&i<=77?'tails':i===78||i===79?'lamps':'shell'
  }
+ const card=broncoDoor(id,i,x,y,z,lo,hi)
+ if(card)return card
  if(id==='bronco2'){
-  if(i>=152||i>=146&&i<150||i>=115&&i<=123)return
+  // Discard the source model's second exhaust, skid and drivetrain.
+  if(i===16&&lo&&hi[1]<=.82&&Math.max(Math.abs(lo[2]),Math.abs(hi[2]))<=.69)return
+  if(i===10||i>=17&&i<=19||i>=152||i>=146&&i<150||i>=115&&i<=123)return
   // Separate the complete inner card, pocket, latch, stitching and decals.
   // The cowl mirrors, roll cage, jambs and seat belts stay on the tub.
-  if(lo&&i>=46&&i<=66&&lo[2]*hi[2]>0&&Math.abs(z)>.685&&
+  if(lo&&i!==47&&i>=46&&i<=66&&lo[2]*hi[2]>0&&Math.abs(z)>.685&&
     lo[0]>-.61&&hi[0]<.65&&lo[1]>.56&&hi[1]<1.375&&
     (x>-.46||hi[0]>.05)&&!(i===65&&hi[1]<.68))return 'f'+side
   if(i===86)return lo&&lo[2]*hi[2]>0&&Math.abs(z)>.62?'f'+side:'roof'
@@ -135,6 +155,8 @@ function role(id,i,x,y,z,lo,hi){
  const w=Math.abs(z)
  if(i===65||i===66||y<.38&&Math.abs(x)<1.82)return
  if(i===28&&hi[1]<.61)return
+ // The four-door file includes a second low transmission, tank and prop shaft.
+ if(lo[1]<.46&&hi[1]<.59&&Math.max(Math.abs(lo[2]),Math.abs(hi[2]))<.58&&lo[0]>-1.62&&hi[0]<1.7)return
  if([2,3,5,184,185].includes(i)||i===4&&x>0||i>=171&&i<=173&&x>2&&w>.67)return 'tails'
  if([7,8,67,68,165,166,167,168,169,170].includes(i)||i===4&&x<0||i>=171&&i<=173&&x< -1.9&&y>.88&&w<.85)return 'lamps'
  if((i===1||i>=26&&i<=29||i>=152&&i<=164))return x>1.82&&w<.52?'gate':undefined
@@ -180,6 +202,7 @@ export async function prepare(id,{signal}={}){
   materials.add(mat)
   for(const t of Object.values(mat))if(t?.isTexture)textures.add(t)
   const g=mesh.geometry.clone().applyMatrix4(new Matrix4().multiplyMatrices(transform,mesh.matrixWorld))
+  cleanFordDonor(id,i,g)
   const glass=id==='edge'?/windowglass|darkglass/i.test(mat.name):id==='mazda3hatch'?[6,8,36,37,42,43,49,50,58,59,93,94].includes(i):id==='bronco2'?[142,143,150,151].includes(i):i>=167&&i<=182
   if(id==='edge'&&[142,149,77,136].includes(i)&&/clearglass/i.test(mat.name)){
    mat.color.set(0xe4edf4)
@@ -202,8 +225,12 @@ export async function prepare(id,{signal}={}){
   }
   if(/carpaint\.002|1218030001|Pintura/.test(mat.name)||id==='bronco2'&&[25,27,32,45].includes(i))mat.userData.bodyPaint=true
   const cabin=id!=='broncosport'&&['cab','seat','dash'].includes(role(id,i))
-  const lampSplit=id==='edge'&&i>=142&&i<=155
-  const split=lampSplit||cabin||id==='mazda3hatch'&&i===7||id==='broncosport'||id==='bronco2'&&(i>=22&&i<=25||i===86||i===93||i===150||i===151)
+  if(id==='edge'&&[61,227,230].includes(i)){
+   mat.color.set(i===227?0x2687cd:0x15191d)
+   Object.assign(mat,{map:null,roughness:.68,metalness:0,side:DoubleSide})
+  }
+  const lampSplit=id==='edge'&&(i===80||i===139||i>=142&&i<=155)
+  const split=lampSplit||cabin||id==='mazda3hatch'&&i===7||id==='broncosport'||id==='bronco2'&&(i===16||i>=22&&i<=25||i===86||i===93||i===150||i===151)
   if(!split){
    const key=role(id,i)
    if(key)output.push([key,new Mesh(g,mat)])
@@ -218,7 +245,7 @@ export async function prepare(id,{signal}={}){
    if(!groups.has(key))groups.set(key,[])
    const bucket=groups.get(key)
    for(const index of indices)bucket.push(index)
-  })
+  },!(id==='bronco2'&&i===47))
   else for(let n=0;n<(idx?.count??p.count);n+=3){
    const a=idx?idx.getX(n):n,b=idx?idx.getX(n+1):n+1,c=idx?idx.getX(n+2):n+2
    const key=role(id,i,(p.getX(a)+p.getX(b)+p.getX(c))/3,(p.getY(a)+p.getY(b)+p.getY(c))/3,(p.getZ(a)+p.getZ(b)+p.getZ(c))/3)
@@ -240,7 +267,11 @@ export async function prepare(id,{signal}={}){
     sub.setAttribute(name,new BufferAttribute(values,size))
    }
    sub.setIndex(indices)
-   output.push([key,new Mesh(sub,mat)])
+   if(key==='lampCase'){
+    const casing=new MeshStandardMaterial({color:0x191c1f,roughness:.69,side:DoubleSide})
+    materials.add(casing)
+    output.push(['lamps',new Mesh(sub,casing)])
+   }else output.push([key,new Mesh(sub,mat)])
   }
  })
  if(id==='edge'||id.startsWith('bronco'))fordDetails(id,output,materials)
@@ -249,28 +280,72 @@ export async function prepare(id,{signal}={}){
   edge:[-1.03,.36,1.01,1.66,1.46],mazda3hatch:[-.99,.265,.82,1.6,1.36],
   bronco2:[-.72,.51,1.18,1.54,1.54],broncosport:[-.84,.49,1.11,1.87,1.51]
  }[id]
+ hoodLiner(id,output,materials)
+ if(id.startsWith('bronco'))broncoCabin(id,output,materials)
  if(id.startsWith('bronco'))splitRoof(output,id==='broncosport')
+ broncoLiftglass(id,output,materials)
  reinforce(id,output,materials,firewall,deck)
  const liner=new MeshStandardMaterial({color:0x202328,roughness:.94})
  materials.add(liner)
- const panel=(x,y,l,h,w)=>{
+ const panel=(x,y,l,h,w,key='floor',z=0)=>{
   const mesh=new Mesh(new BoxGeometry(l,h,w),liner)
-  mesh.geometry.translate(x,y,0)
-  output.push([l<.05?'firewall':'floor',mesh])
+  mesh.geometry.translate(x,y,z)
+  output.push([key,mesh])
  }
- panel(firewall,(deck+top)/2,.028,top-deck,width)
- panel((firewall+end)/2,deck,end-firewall,.035,width)
+ if(id==='mazda3hatch')panel(firewall,(deck+top)/2,.028,top-deck,width,'firewall')
+ if(id.startsWith('bronco')){
+  // Keep the raised cargo deck above the M220, including the riser behind the footwell.
+  const step=half*ratio-.28
+  const sill=.741,halfWidth=.294,run=.153-firewall,flat=width/2-halfWidth
+  // Seal the forward floor around the sloped gearbox and transfer housing.
+  for(const s of [-1,1]){
+   const z=s*(halfWidth+flat/2)
+   panel(firewall,(deck+top)/2,.028,top-deck,flat,'firewall',z)
+   panel(firewall+run/2,deck,run,.035,flat,'floor',z)
+   panel(firewall+run/2,(deck+sill)/2,run,sill-deck,.016,'floor',s*halfWidth)
+  }
+  panel(firewall,(top+sill)/2,.028,top-sill,2*halfWidth,'firewall')
+  panel(firewall+run/2,sill,run,.019,halfWidth*2+.016)
+  const tunnel=.568,span=step-.153
+  panel(.153,(sill+tunnel)/2,.018,sill-tunnel,2*halfWidth)
+  panel(.153+span/2,tunnel,span,.018,halfWidth*2)
+  for(const s of [-1,1]){
+   panel(.153+span/2,deck,span,.035,flat,'floor',s*(halfWidth+flat/2))
+   panel(.153+span/2,(deck+tunnel)/2,span,tunnel-deck,.016,'floor',s*halfWidth)
+  }
+  panel(step,(deck+.618)/2,.028,.618-deck,width)
+  panel((step+end)/2,.618,end-step,.035,width)
+ }else if(id==='edge'){
+  const tunnel=.49,hw=.177,flat=width/2-hw
+  for(const s of [-1,1]){
+   const z=s*(hw+flat/2)
+   panel(firewall,(deck+top)/2,.028,top-deck,flat,'firewall',z)
+   panel((firewall+end)/2,deck,end-firewall,.035,flat,'floor',z)
+   panel((firewall+end)/2,(deck+tunnel)/2,end-firewall,tunnel-deck,.017,'floor',s*hw)
+  }
+  panel(firewall,(top+tunnel)/2,.028,top-tunnel,2*hw,'firewall')
+  panel((firewall+end)/2,tunnel,end-firewall,.019,2*hw)
+ }else panel((firewall+end)/2,deck,end-firewall,.035,width)
  if(id.startsWith('bronco')){
   const well=new MeshStandardMaterial({color:0x14171b,roughness:.97,side:DoubleSide})
   materials.add(well)
   for(const axle of [-1,1])for(const side of [-1,1]){
    const x=axle*(id==='bronco2'?1.27508:1.47447)
-   const backing=new CircleGeometry(.505,40,.29,Math.PI-.58)
+   const backing=new CircleGeometry(.546,52,.04,Math.PI-.08)
    backing.translate(x,.407,side*.615)
-   const arch=new CylinderGeometry(.498,.498,.245,40,1,true,Math.PI/2+.29,Math.PI-.58)
+   const arch=new CylinderGeometry(.467,.467,.245,52,1,true,Math.PI/2+.04,Math.PI-.08)
    arch.rotateX(Math.PI/2)
    arch.translate(x,.407,side*.735)
-   for(const geometry of [backing,arch])output.push(['shell',new Mesh(geometry,well)])
+   const flange=new RingGeometry(.465,.549,52,1,.04,Math.PI-.08)
+   // The donor front fender arches higher than the rear one at the crown.
+   if(axle<0){
+    const p=flange.attributes.position
+    for(let i=0;i<p.count;i++){
+     if(Math.hypot(p.getX(i),p.getY(i))>.5)p.setY(i,p.getY(i)+.076*(p.getY(i)/.549)**3)
+    }
+   }
+   flange.translate(x,.407,side*.786)
+   for(const geometry of [backing,arch,flange])output.push(['shell',new Mesh(geometry,well)])
   }
  }
  function dispose(){

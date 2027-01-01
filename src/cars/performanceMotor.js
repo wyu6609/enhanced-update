@@ -27,7 +27,19 @@ export function motorMounts(spec){
   const exhaust=spec.exhaust??(inline||turbos===1?[world([inline?235:242,-111,crankEnd+96])]:
     [world([242,-111,crankEnd+96]),world([-242,-111,crankEnd+96])])
   const battery=spec.battery??(electric==='phev'?[.18,.285,0]:[1.15,.47,0])
-  return {crankEnd,output,coolant,exhaust,battery}
+  const mounts={crankEnd,output,coolant,exhaust,battery}
+  if(spec.fordBay){
+    // Keep the Edge downpipe on the passenger side of the AWD takeoff.
+    if(transverse&&!spec.exhaust)mounts.exhaust=[world([339,-111,12])]
+    // The charge pipes must meet the same throttle and turbo ports even if the chassis loads first.
+    const deck=deckHeight(spec,spec.rod??Math.max(125,spec.stroke*1.7),spec.stroke/2)
+    mounts.plenumY=deck+(transverse?37:104)
+    mounts.throttle=world([-183,mounts.plenumY,-crankEnd-38])
+    mounts.compressor=world([201,deck-63,-64])
+    mounts.discharge=world([251,deck-63,-36])
+    mounts.coverY=origin[1]+(deck+124)*.001
+  }
+  return mounts
 }
 
 // World coordinates are metres. Component dimensions and the internal crank
@@ -36,6 +48,10 @@ export function motorMounts(spec){
 function bodyAxes(spec,[x,y,z]){
   if(spec.transverse)return [x,y,z]
   return spec.rearEngine?[-z,y,x]:[z,y,-x]
+}
+
+function deckHeight(spec,rodLength,throwR){
+  return rodLength+throwR+19+(spec.chamberHeight??12)
 }
 
 export function performanceMotor({part,profile,id,config}){
@@ -62,7 +78,7 @@ export function performanceMotor({part,profile,id,config}){
   const mounts=motorMounts(spec)
   // The charge extends from the 30 mm piston crown to the valve seat
   // 11 mm above the deck. Match a specified equivalent clearance volume.
-  const deck=linkage?.deck??rodLength+throwR+19+(spec.chamberHeight??12)
+  const deck=linkage?.deck??deckHeight(spec,rodLength,throwR)
   const {crankEnd}=mounts
   const output=local(mounts.output)
   const [x,y,z]=output
@@ -111,7 +127,18 @@ export function performanceMotor({part,profile,id,config}){
   const gearbox=config.design?.transmission??transmissionRig
   manifolds(rig)
   const gearStart=moving.length
-  gearbox(rig)
+  if(spec.fordBay&&!transverse){
+    // Pitch the complete 10R60 from the crank flange down to the transfer
+    // case. Keep all planetary stages and their animation on the same axis.
+    const rise=-output[1],run=output[2]-crankEnd
+    const angle=Math.atan2(rise,run)
+    const fit=(...args)=>{
+      const flange=joint(make(...args),0,0,crankEnd)
+      flange.rotation.x=angle
+      return joint(flange,0,0,-crankEnd)
+    }
+    gearbox({...rig,make:fit,output:[0,0,crankEnd+Math.hypot(run,rise)]})
+  }else gearbox(rig)
   const gearEnd=moving.length
   if(electric)(config.design?.electrification??electrification)(rig)
   // Fixed demonstration speeds. No integration step, so seeking, reversing
@@ -183,15 +210,19 @@ function plumbing(rig){
     return {side,z,inlet:port(-d),exhaust:port(d),number}
   })
   if(rig.crossBank)return crossBankInduction(rig,ports)
-  const plenumX=inline?-157:0,plenumY=inline?deck-46:deck+132
-  const inlet=make('intake','Intake plenum and individual runners',[-.09,.48,-.05],true)
+  const ford=spec.fordBay
+  const plenumX=ford?-183:inline?-157:0,plenumY=ford?mounts.plenumY:inline?deck-46:deck+132
+  const inlet=make('intake',ford?'Composite intake manifold and four runners':'Intake plenum and individual runners',[-.09,.48,-.05],true)
   surface(inlet,({tube,disk,box})=>{
     if(!hotV){
       disk(black,plenumX,plenumY,0,45,crankEnd*2)
       for(const s of signs)box(accent,plenumX+s*23,plenumY+38,0,7,9,crankEnd*1.77)
     }
     for(const {side,z,inlet:[x,y]} of ports){
-      if(inline)tube(rubber,21,[[x,y,z],[-133,y+4,z],[-184,y-16,z],[plenumX,plenumY,z]])
+      if(ford){
+        tube(black,28,[[x,y,z],[-112,y+8,z],[-138,plenumY+29,z],[-185,plenumY+32,z],[plenumX,plenumY,z]])
+        disk(iron,-150,plenumY+31,z,30,6,'x')
+      }else if(inline)tube(rubber,21,[[x,y,z],[-133,y+4,z],[-184,y-16,z],[plenumX,plenumY,z]])
       else if(hotV)tube(rubber,22,[[x,y,z],[x+side*55,y+20,z],[side*259,deck+39,z]])
       else tube(rubber,21,[[x,y,z],[x*.75,y+34,z],[side*64,plenumY-9,z],[0,plenumY,z]])
       disk(iron,x,y,z,26,12,'x')
@@ -203,16 +234,16 @@ function plumbing(rig){
   },true)
   const dualIntake=rig.id==='m3'&&inline&&turbos===2
   if(dualIntake)s58Intakes(rig)
-  const feed=make('intake',spec.detailed?'Air cleaner, MAF, intake boot and throttle body':dualIntake?'Electronic throttle':'Air cleaner and electronic throttle',[-.38,.21,-.24],true)
+  const feed=make('intake',ford?'Electronic throttle body':spec.detailed?'Air cleaner, MAF, intake boot and throttle body':dualIntake?'Electronic throttle':'Air cleaner and electronic throttle',[-.38,.21,-.24],true)
   const [ax,ay,az]=spec.airbox??[inline?-208:-286,inline?deck+44:deck-78,-crankEnd+44]
   surface(feed,({box,disk,tube,sleeve})=>{
-    if(!dualIntake){
+    if(!dualIntake&&!ford){
       box(black,ax,ay,az,108,94,149)
       box(rubber,ax,ay+19,az,113,8,155)
       for(let i=-4;i<=4;i++)box(iron,ax,ay+49,az+14*i,91,7,6)
     }
     const x=hotV?-259:plenumX,y=hotV?deck+39:plenumY
-    if(spec.detailed){
+    if(spec.detailed&&!ford){
       box(iron,ax,ay+31,az-71,51,34,37)
       for(let j=0;j<7;j++)disk(iron,ax,ay,-crankEnd-7-j*9,30,4)
     }
@@ -252,7 +283,11 @@ function plumbing(rig){
         tube(0xa67554,17,[[x,y,z],[x+side*(hotV?-35:47),y+12,z],[tx,ty+42,tz+z*.54],end])
         disk(cast,x,y,z,21,14,'x')
       }
-      if(!inline&&turbos===1&&i===1){
+      if(ford&&spec.transverse){
+        tube(iron,27,[end,[tx,ty,tz+84],[262,ty-23,85],[299,26,32],
+          [outlet[0]-24,outlet[1]+21,outlet[2]],outlet])
+        disk(silver,...outlet,33,12,'x')
+      }else if(!inline&&turbos===1&&i===1){
         tube(iron,25,[end,[tx,ty,crankEnd+68],[0,ty,crankEnd+78],[-tx,ty,crankEnd+68],[-tx,ty,36]])
       }else{
         tube(iron,27,[end,[tx,ty,tz+114],[outlet[0],outlet[1]+47,outlet[2]-51],outlet])
@@ -265,18 +300,20 @@ function plumbing(rig){
       disk(cast,tx+50,ty,tz-36,28,29)
       tube(rubber,11,[[tx+50,ty,tz-36],[tx+52,ty+42,tz-72],[tx,ty,tz-64]])
     })
-    const lines=make('boost',label+'Compressor inlet and charge cooler',[side*.16,.35,-.26],true)
+    const lines=make('boost',ford?'Front air-to-air intercooler':label+'Compressor inlet and charge cooler',[side*.16,.35,-.26],true)
     surface(lines,({box,tube})=>{
       const x=hotV?side*259:plenumX,y=hotV?deck+39:plenumY
       const z=-crankEnd-77
-      if(!dualIntake)tube(rubber,24,[[ax,ay,az],[ax,ay+38,z+5],[0,ty+78,z],[tx,ty,z+5],[tx,ty,tz-64]])
+      if(!dualIntake&&!ford)tube(rubber,24,[[ax,ay,az],[ax,ay+38,z+5],[0,ty+78,z],[tx,ty,z+5],[tx,ty,tz-64]])
       if(spec.frontIntercooler&&spec.detailed){
-        const port=s=>local([spec.coolerX,spec.origin[1]+.015,s*.308])
-        const mid=local([spec.coolerX,spec.origin[1]+.015,0])
+        const coolerY=spec.coolerY??spec.origin[1]+.015
+        const port=s=>local([spec.coolerX,coolerY,s*.308])
+        const mid=local([spec.coolerX,coolerY,0])
         const [cx,cy,cz]=mid
         box(cast,cx,cy,cz,...(spec.transverse?[54,149,620]:[620,149,54]))
         for(let n=-6;n<=6;n++)box(iron,cx-(spec.transverse?28:0),cy+n*10,cz-(spec.transverse?0:28),...(spec.transverse?[4,3,602]:[602,3,4]))
-        const hot=port(-1),cold=port(1)
+        if(ford)return // Contoured pipes are separate assemblies in fordEngineBay.
+      const hot=port(-1),cold=port(1)
         const bend=(p,h)=>[p[0]+(spec.transverse?135:0),p[1]+h,p[2]+(spec.transverse?0:135)]
         tube(rubber,26,[[tx+50,ty,tz-36],[tx+92,ty+54,z],[0,ty+83,z-71],bend(hot,90),hot])
         tube(iron,26,[cold,bend(cold,75),[x-97,y+53,z+140],[x,y,z],[x,y,-crankEnd-38]])

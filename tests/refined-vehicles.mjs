@@ -25,9 +25,45 @@ for(const id of ['bronco2','broncosport','edge','mazda3hatch']){
  for(const key of ['front','rear','hood','hatch']){
   car.draw({mode:'all',amount:0,doors:{[key]:1},engineTime:0},{yaw:50,pitch:12,zoom:1})
   const moved=groups.filter(g=>g.quaternion.w!==1)
-  assert.equal(moved.length,key==='front'?2:key==='rear'?doors.length-2:1,id+' '+key)
+  assert.equal(moved.length,key==='front'?2:key==='rear'?doors.length-2:key==='hatch'&&id.startsWith('bronco')?2:1,id+' '+key)
   draw(0)
   assert.ok(moved.every(g=>g.quaternion.w===1&&g.position.lengthSq()===0))
+ }
+ const bounds=re=>{
+  const g=groups.find(g=>re.test(g.name))
+  assert.ok(g,id+' missing '+re)
+  return new T.Box3().setFromObject(g,true)
+ }
+ if(id.startsWith('bronco')){
+  const cover=bounds(/Inline valve cover/),hood=bounds(/^Hood$/)
+  assert.ok(cover.max.y>1.01&&cover.max.y<hood.min.y,id+' valve cover height')
+  assert.ok(bounds(/^Air cleaner/).max.z<0)
+  assert.ok(bounds(/^AGM battery/).max.x<bounds(/^Power distribution box/).min.x)
+  assert.ok(bounds(/^Expansion reservoir/).max.z<0)
+  const glass=groups.find(g=>g.name==='Rear liftglass')
+  const gate=groups.find(g=>g.name==='Liftgate')
+  const paneBounds=()=>{
+   const b=new T.Box3()
+   glass.updateMatrixWorld(true)
+   for(const m of glass.children)if(!m.userData.liftStay)b.expandByObject(m,true)
+   return b
+  }
+  const closed=paneBounds()
+  for(const hatch of [.52,1,.62,0]){
+   car.draw({mode:'all',amount:0,doors:{hatch},engineTime:0},{yaw:45,pitch:15,zoom:1})
+   assert.equal(glass.quaternion.z>0,hatch>0)
+   assert.equal(Math.abs(gate.quaternion.y)>0,hatch>0)
+   if(hatch===1)assert.ok(paneBounds().min.y>closed.min.y+.18)
+  }
+  assert.ok(paneBounds().min.distanceTo(closed.min)<1e-6)
+  if(id==='bronco2'){
+   bounds(/Left rear folding seat frame/)
+   bounds(/Right rear folding seat frame/)
+   assert.ok(!names.includes('Center MIC roof panel'))
+  }
+ }
+ if(id!=='mazda3hatch'){
+  for(const re of [/charge pipe/i,/core support shroud/i,/shock tower/i,/cold air snorkel/i,/fender wiring/i,/turbocharger turbine heat shield/i,/serpentine belt/i,/heater core hoses/i])bounds(re)
  }
  const required=['crankshaft','ABS','Expansion reservoir','High-pressure fuel','alternator','fuel tank|polymer tank','Exhaust flange','caliper','shaft','electronic parking']
  if(id.startsWith('bronco'))required.push('M190','M220','10R60','propeller shaft','bash plate','Panhard','MIC roof','transfer case','upper wishbone')

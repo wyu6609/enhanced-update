@@ -1,9 +1,9 @@
-export function islands(g,cb){
+export function islands(g,cb,weld=true){
  const p=g.attributes.position,idx=g.index,count=idx?.count??p.count
  const root=Int32Array.from({length:p.count},(_,i)=>i)
  function find(i){while(root[i]!==i){root[i]=root[root[i]];i=root[i]}return i}
  const welded=new Map()
- for(let i=0;i<p.count;i++){
+ if(weld)for(let i=0;i<p.count;i++){
   const k=Math.round(p.getX(i)*1e5)+","+Math.round(p.getY(i)*1e5)+","+Math.round(p.getZ(i)*1e5)
   if(welded.has(k))root[i]=welded.get(k)
   else welded.set(k,i)

@@ -80,6 +80,29 @@ function fitLeadingEdge(geometry,hood){
   geometry.computeBoundingSphere()
 }
 
+// The G80 export shares a red center-cap material with the rear spoke faces.
+// The hub badge is recessed (92-95 mm), the spoke castings start at 103 mm.
+function matchSpokes(wheel,silver){
+  const red=wheel.children.find(m=>m.isMesh&&m.material.name==='Material.032')
+  if(!red||!silver)return
+  const g=red.geometry,position=g.attributes.position,cap=[],spokes=[]
+  for(let i=0;i<g.index.count;i+=3){
+    const a=g.index.getX(i)
+    const target=Math.abs(position.getZ(a))>.1?spokes:cap
+    target.push(a,g.index.getX(i+1),g.index.getX(i+2))
+  }
+  if(!spokes.length)return
+  const faces=new T.BufferGeometry()
+  for(const [key,value] of Object.entries(g.attributes))faces.setAttribute(key,value)
+  faces.setIndex(spokes)
+  g.setIndex(cap)
+  const cast=red.clone(false)
+  cast.name='Silver spoke faces'
+  cast.geometry=faces
+  cast.material=silver
+  wheel.add(cast)
+}
+
 export async function loadM3({archive,signal,profile}={}){
   signal?.throwIfAborted()
   const local=typeof document==='undefined'
@@ -100,6 +123,7 @@ export async function loadM3({archive,signal,profile}={}){
   }
   try{signal?.throwIfAborted()}catch(error){dispose();throw error}
   const pivots=asset.extras.registration.pivots
+  const silver=[...materials].find(m=>m.name==='Material.039')
   const front=pivots.wheelFL,rear=pivots.wheelRL
   const fit={pattern:'mesh',count:5,finish:'silver',lugs:5,tread:'sport',
     front:{R:front[1],W:.2982,rim:22,rimWidth:10.5},rear:{R:rear[1],W:.3624,rim:23,rimWidth:12}}
@@ -115,6 +139,7 @@ export async function loadM3({archive,signal,profile}={}){
         const front=key.includes('F'),left=key.endsWith('L')
         const existing=parts.find(p=>p.system==='wheels'&&p.name.startsWith((front?'Front ':'Rear ')+(left?'left ':'right ')))
         if(!existing)throw Error('Missing M3 wheel attachment '+key)
+        if(!front)matchSpokes(group,silver)
         const hub=existing.group.children[0]
         // Keep the rotating hub captured by the chassis animation. Only replace its visible children.
         const sourcePosition=group.position.clone();group.position.set(0,0,0)

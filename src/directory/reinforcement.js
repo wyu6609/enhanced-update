@@ -48,6 +48,51 @@ export function splitRoof(output,long){
  }
 }
 
+// The short Bronco has two separate rear seats between the wheel houses.
+// Follow the rake of the imported backrests and the curved wheel liners.
+function shortBroncoRear(kit,start,steel){
+ const {rod,box,skin}=kit
+ const hinge=material('Seat hinge and latch',0x323b43,.58,.41)
+ const liner=material('Wheel housing liner',0x1c2126,.03,.72)
+ for(const s of [-1,1]){
+  start(s>0?'halfLeft':'halfRight')
+  const z1=s*.151,z2=s*.428
+  const pivot=[1.29,.908],top=[1.447,1.408]
+  for(const z of [z1,z2]){
+   kit.bead(steel,[[.845,.89,z],[1.073,.862,z],[1.24,.859,z],[...pivot,z]],.011,12)
+   rod(steel,[...pivot,z],[...top,z],.012)
+   rod(hinge,[...pivot,z-.013],[...pivot,z+.013],.031,20)
+   rod(steel,[...pivot,z-.016],[...pivot,z+.016],.012,12)
+   box(hinge,.89,.867,z,.085,.045,.037,.006)
+   box(hinge,1.271,.872,z,.079,.062,.035,.006)
+  }
+  for(const [x,y] of [[.845,.89],[1.073,.862]])rod(steel,[x,y,z1],[x,y,z2],.01)
+  for(const t of [0,.31,.64,1]){
+   const point=pivot.map((v,i)=>v+t*(top[i]-v))
+   rod(steel,[...point,z1],[...point,z2],t===0?.016:.009)
+  }
+  box(hinge,1.436,1.374,z2,.033,.048,.047,.006)
+ }
+ start('tubs')
+ // Longitudinal station, cargo-pan shoulder and arch crown measured
+ // against the two-door shell. Taper before the rear sport bar foot.
+ const profile=[
+  [.976,.772,.944],
+  [1,.78,.959],[1.055,.783,.992],[1.11,.783,1.012],
+  [1.165,.783,1.026],[1.22,.782,1.035],[1.275,.777,1.037],
+  [1.33,.774,1.033],[1.385,.794,1.021],[1.44,.781,1.008],
+  [1.495,.767,.988],[1.55,.74,.959],[1.605,.731,.914],
+  [1.65,.72,.863],[1.72,.703,.769]
+ ]
+ for(const s of [-1,1]){
+  skin(liner,profile.map(([x,base,y])=>{
+   const outer=.693-.095*Math.min(1,Math.max(0,(x-1.54)/.09))
+   return [[x,base+.012,s*.568],[x,y-.017,s*.568],[x,y,s*.585],
+    [x,y,s*outer],[x,y-.009,s*outer]]
+  }))
+ }
+}
+
 export function reinforce(id,output,materials,firewall,deck){
  const truck=id.startsWith('bronco'),long=id==='broncosport',edge=id==='edge'
  const steel=material('Stamped steel',0x626e76,.7,.45),foam=material('Impact foam',0x242a2e,0,.6)
@@ -70,7 +115,8 @@ export function reinforce(id,output,materials,firewall,deck){
   box(foam,firewall+.174,deck+.106,z,.023,.076,z>.4?.096:.046,.007)
  }
  rod(foam,[firewall-.03,deck+.286,.373],[firewall+.032,deck+.286,.373],.046,20)
- if(id!=='bronco2'){
+ if(id==='bronco2')shortBroncoRear(kit,start,steel)
+ else{
   for(const [key,a,b] of [['bench60',-.62,.121],['bench40',.137,.62]]){
    start(key)
    const x=long?1.31:1.084,h=deck+.185
@@ -86,7 +132,7 @@ export function reinforce(id,output,materials,firewall,deck){
   for(const s of [-1,1]){
    const z=.651*s
    rod(paint,[front+.24,y,z],[end,y,z],.036,16)
-   for(const x of long?[.302,1.173,end]:[.622,end])rod(paint,[x,deck+.054,z],[x,y,z],.042,16)
+   for(const x of long?[.302,1.173,end]:[.622,end])rod(paint,[x,x>1?.881:deck+.054,z],[x,y,z],.042,16)
   }
   for(const x of [joint,end])rod(paint,[x,y,-.65],[x,y,.65],.037,16)
   for(const s of [-1,1]){

@@ -1,0 +1,58 @@
+import assert from 'node:assert/strict'
+import * as T from 'three'
+
+globalThis.self=globalThis
+globalThis.requestAnimationFrame=fn=>setTimeout(fn,0)
+
+// Sample the interior face of each door, clear of the seats, jambs and wheel arch.
+// Limit ray depth to the trim layer so the outer skin cannot pass for a door card.
+const openings={
+  bronco2:{front:[-.25,.36]},
+  broncosport:{front:[-.4,.02],rear:[.51,.85]}
+}
+
+for(const [id,spans] of Object.entries(openings)){
+  const scene=new T.Scene(),camera=new T.PerspectiveCamera(32,1.6,.01,100)
+  const {loadCar}=await import('../src/'+id+'.js')
+  const car=await loadCar({scene,camera,profile:{},progress(){},glassFade:{value:0},
+    shadow:new T.Group(),grid:new T.Group(),preview:()=>false})
+  const draw=doors=>{
+    car.draw({mode:'all',amount:0,doors,engineTime:0},{yaw:50,pitch:12,zoom:1})
+    scene.updateMatrixWorld(true)
+  }
+  draw({})
+  const probes=[]
+  for(const [key,[start,end]] of Object.entries(spans))for(const side of [-1,1]){
+    const door=scene.children.find(g=>g.userData.door===key&&g.userData.doorSide===side)
+    assert.ok(door,id+' missing '+key+' door on side '+side)
+    for(let i=0;i<=8;i++)for(let j=0;j<=7;j++){
+      const origin=new T.Vector3(T.MathUtils.lerp(start,end,i/8),.765+.38*j/7,side*.675)
+      const ray=new T.Raycaster(origin,new T.Vector3(0,0,side),0,.125)
+      const label=id+' '+door.name+' at grid '+i+','+j
+      probes.push({door,ray,label})
+    }
+  }
+  for(const open of [false,true,false]){
+    draw({front:Number(open),rear:Number(open)})
+    const meshes=[]
+    scene.traverseVisible(m=>{if(m.isMesh)meshes.push(m)})
+    for(const probe of probes){
+      const {door,ray,label}=probe
+      const hit=ray.intersectObjects(meshes,false)[0]
+      if(open){
+        assert.ok(!hit,label+' blocked by '+hit?.object.parent.name)
+        // The card must still be present at the hinge-transformed location.
+        const moved=new T.Raycaster(ray.ray.origin.clone().applyMatrix4(door.matrixWorld),
+          ray.ray.direction.clone().transformDirection(door.matrixWorld),0,ray.far)
+        const card=moved.intersectObject(door,true)[0]
+        assert.ok(card&&Math.abs(card.distance-probe.depth)<1e-5,label+' lost its liner on opening')
+      }else{
+        assert.ok(hit?.object.parent===door,label+' liner belongs to '+hit?.object.parent.name)
+        probe.depth??=hit.distance
+        assert.ok(Math.abs(hit.distance-probe.depth)<1e-5,label+' did not return flush')
+      }
+    }
+  }
+  console.log(id,probes.length,'liner samples passed closed, open and closed again')
+  car.dispose()
+}

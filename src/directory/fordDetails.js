@@ -1,5 +1,5 @@
 import {Group} from 'three'
-import {builder,material} from '../cars/bodyKit.js'
+import {builder,material,seq} from '../cars/bodyKit.js'
 import {fordOval} from './fordOval.js'
 import {glyph} from './edgeRear.js'
 
@@ -13,17 +13,34 @@ export function fordDetails(id,output,materials){
  const black=material('Textured graphite',0x1b2026,.07,.53)
  const rubber=material('Soft touch',0x0b0e13,.01,.68)
  if(id==='edge'){
+  // The grille lattice sits ahead of the imported badge socket. Span that
+  // recess with a mounting boss, then seat the bezel on the curved outer face.
+  function oval(width,at,back){
+   const ring=(r,face)=>seq(48,t=>{
+    const angle=2*Math.PI*t
+    return face(width*r*.5*Math.cos(angle),width*r*.195*Math.sin(angle),0)
+   })
+   kit.skin(black,[ring(0,back),ring(1.012,back),ring(1.012,at),ring(0,at)])
+   fordOval(kit,at,width)
+  }
   start('nose')
-  fordOval(kit,(x,y,d)=>[-2.344+y*.13-d,.858+y,x],.222)
+  const grille=(u,v,d)=>[-2.391+.215*v+.38*u*u-d,.858+v,u]
+  rod(black,[-2.316,.858,0],[-2.383,.858,0],.028,24)
+  oval(.226,grille,(u,v)=>grille(u,v,-.013))
+  // The complete gasket, oval and lettering share the liftgate transform.
   start('gate')
-  fordOval(kit,(x,y,d)=>[2.335+d,1.175+y,-x],.166)
+  oval(.158,(u,v,d)=>[2.333+d,1.165+v,-u],(u,v)=>[2.320+.08*v-.2*u*u,1.165+v,-u])
   function badge(word,z,width,height){
    const pitch=width/word.length
    for(const [i,ch] of [...word].entries()){
     const [path,...holes]=glyph[ch]
     panel(silver,path,(u,v,d)=>{
      const side=z+width/2-(i+(u*.087+(v-5)*.018))*pitch
-     return [2.358-.17*side*side-.143*Math.pow(side,4)+d,.808+height*(v/10-.5),side]
+     // Cubic fit to the liftgate's lower stamping, in metres. Embed the
+     // bottom half millimetre of each letter so the outer edges stay seated.
+     const q=Math.abs(side)-.5,h=height*(v/10-.5)
+     const face=2.3048-q*(.244+q*(.78+1.6*q))+h*(.08-.235*q-.8*q*q)
+     return [face-.0005+d,.808+h,side]
     },.004,holes)
    }
   }
