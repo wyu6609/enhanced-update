@@ -1,5 +1,5 @@
 // Both images of a native registered pair must move to the same cache identity.
-const revisions=Object.freeze({taycanct:'side-pair-2'})
+const revisions=Object.freeze({taycanct:'three-quarter-pair-3'})
 export const hasNativeArtworkPair=id=>Object.hasOwn(revisions,id)
 
 export function showroomArtworkFile(path){

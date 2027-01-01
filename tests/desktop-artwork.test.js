@@ -89,7 +89,7 @@ test('Taycan mobile and desktop use the matching native pair with a shared fresh
     const paths=revealPaths('taycanct',family)
     const base='./showroom/'+(family===desktopArtworkFamily?'desktop-high-res/':'')
     for(const view of ['hero','exterior','strip']){
-      const expected=base+view+'/taycanct.webp?v=side-pair-2'
+      const expected=base+view+'/taycanct.webp?v=three-quarter-pair-3'
       assert.equal(paths[view],expected)
       assert.equal(showroomArtworkFile(expected.split('?')[0].slice(2)),expected.slice(2))
     }
