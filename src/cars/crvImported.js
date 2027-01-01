@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {builder,material,spline} from './bodyKit.js'
+import {installCRVBadges} from './crvBadges.js'
 
 // Palma123 JAAT's 2025 exterior, adapted to the Sport Touring Hybrid.
 // The car keeps the working powertrain, brake hardware and rotating wheels.
@@ -133,7 +134,9 @@ function installCRV(part,batches,bytes,offset){
     mesh.name=group.name
     group.add(mesh)
   }
-  groups.get('gate').userData.doorHinge=new T.Vector3(1.69,1.566,0)
+  const gate=groups.get('gate')
+  gate.userData.doorHinge=new T.Vector3(1.69,1.566,0)
+  installCRVBadges(gate)
   const b=builder(key=>groups.get(key))
   for(const s of [-1,1]){
     const side=s>0?'L':'R'
