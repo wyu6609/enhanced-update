@@ -209,6 +209,6 @@ function automatic(rig,family){
 }
 
 export const zfAutomatic=rig=>automatic(rig,eight)
-export const fordAutomatic=rig=>automatic(rig,rig.id==='explorer'?{...ten,code:'10R60'}:ten)
+export const fordAutomatic=rig=>automatic(rig,['explorer','bronco2','broncosport'].includes(rig.id)?{...ten,code:'10R60'}:ten)
 export const mercedesAutomatic=rig=>automatic(rig,nine)
 export const lexusAutomatic=rig=>automatic(rig,directShift)

@@ -85,6 +85,7 @@ function motion(part){
 // the hinges and structure follow. The main slider already eases time.
 const lead={lamp:.76,grille:.56,glass:.56,cover:.42,roof:.31,door:.04,mechanical:0,lid:.12,trim:-.14,lower:-.32,structure:-.52}
 function travel(position,path,t,sign=1){
+  if(path.linear){position.addScaledVector(path.linear,sign*t);return}
   const release=1-Math.max(0,1-t)**2.5
   const progress=release+lead[path.phase]*release*(1-release)
   position.addScaledVector(path.to,sign*progress)

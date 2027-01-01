@@ -1,3 +1,4 @@
+import {detailedVehicle,wheelFasteners} from '../directory/serviceHardware.js'
 import {damperInternals,fanConnector,waterCircuit} from './thermalAndDampers.js'
 import {iceDrive} from './iceDrive.js'
 import * as T from 'three'
@@ -60,9 +61,10 @@ function roadWheel({id,running:r,low,design,fit},{front,radius:R,rim:B,width:W,r
   const lugCircle=r.lugRadius??(r.lugs===6 ? .069 : .056)
   if(r.lugs>1)circle(r.lugs,a=>{
     wheel.disk(black,radial(lugCircle,a,hub+.017),Z,.015,.014,12)
-    wheel.disk(silver,radial(lugCircle,a,hub+.026),Z,.01,.018,6)
+    if(!detailedVehicle(id))wheel.disk(silver,radial(lugCircle,a,hub+.026),Z,.01,.018,6)
   })
 
+  if(detailedVehicle(id))wheelFasteners(root,r,hub,lugCircle)
   if(design?.wheel)design.wheel({wheel,low,R,B,W,lip,hub,color,edge,radial,rot,Z,fit})
   else if(bmw)bmwAlloy({wheel,B,lip,color,style:r.style})
   else factoryFace({wheel,id,fit,low,B,lip,hub})
@@ -86,7 +88,7 @@ function brakes({item,running:r,low},{front,x,z,radius:y,brake:R,pistons,sign:d}
   disc.lathe(iron,hub,[0,0,s],[[hat-.007,-.012],[hat,-.012],[hat,.025],[hat-.007,.025],[hat-.007,-.012]],32)
   disc.put(mountingFace(hat,bore,r.lugs,lug,.013,low),steel,point(0,0,s>0?.024:.037))
   const n=low?30 : 52
-  const half=front?(r.rotorThickness??.03)/2:vented?(r.ventedRearThickness??r.rotorRearThickness??.03)/2:.006
+  const half=front?(r.rotorThickness??.03)/2:vented?(r.ventedRearThickness??r.rotorRearThickness??.03)/2:(r.rotorRearThickness??.012)/2
   for(const k of vented?[-1,1]:[0]) {
     const w=vented ? half*4/15 : .006
     disc.lathe(r.discFinish??0x8b9197,point(0,0,k*(half-w)),Z,[[R*.463,-w],[R,-w],[R,w],[R*.463,w],[R*.463,-w]],n)
@@ -585,7 +587,7 @@ function mRearLock(c,center) {
 function differential(c,axle,center,ratio) {
   const {front,sign:d,suspension,z,label}=axle
   const live=suspension==='solid'
-  const housing=c.item(label+(live?'differential and solid axle tubes':'final drive housing'),'drive',[.278*d,-.137,0],{housing:true})
+  const housing=c.item(c.id?.startsWith('bronco')?(live?'Rear differential - Dana 44 M220 and solid axle tubes':'Front differential - M190'):label+(live?'differential and solid axle tubes':'final drive housing'),'drive',[.278*d,-.137,0],{housing:true})
   const size=live ? .128 : .098
   housing.disk(iron,center,Z,size,.157,24)
   housing.disk(slate,center,Z,size*.76,.256,24)
@@ -642,7 +644,7 @@ function drivetrain(c) {
   const ratio=r.finalDrive??m.finalDrive??3
   const transfer=add(origin,X,.086)
   if(awd) {
-    const box=item(r.torqueSplitter?'Angle drive housing':r.quattroCenter?'Self-locking centre differential case':drive==='4wd'?'Two-speed transfer case':'All-wheel-drive transfer case','drive',[-.018,.22,.241],{housing:true})
+    const box=item(r.torqueSplitter?'Angle drive housing':r.quattroCenter?'Self-locking centre differential case':c.id==='edge'?'8F35 power transfer unit (PTU)':drive==='4wd'?'Two-speed transfer case':'All-wheel-drive transfer case','drive',[-.018,.22,.241],{housing:true})
     box.disk(iron,transfer,X,.094,.181,22)
     const z=m.transverse||m.frontOutput?0 : .16
     box.box(steel,add(transfer,Z,z/2),[.141,.134,z+.064],.023)
@@ -693,7 +695,7 @@ function drivetrain(c) {
         shaft(c,'Front propeller shaft and joints',nose,takeoff,ratio,[0,-.156,.297])
       } else {
         const tail=awd?add(transfer,X,.091):origin
-        const needsSupport=nose[0]-tail[0]>1.565
+        const needsSupport=!c.id?.startsWith('bronco')&&nose[0]-tail[0]>1.565
         if(needsSupport) {
           const mid=lerp(tail,nose,.53)
           shaft(c,'Intermediate propeller shaft',tail,mid,ratio,[-.102,-.165,-.121])

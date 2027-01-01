@@ -18,7 +18,7 @@ const stepped={
   mazda3:['SKYACTIV-Drive',3.422],mazda3hatch:['SKYACTIV-Drive',3.85],
   cx30:['SKYACTIV-Drive',4.095],cx5:['SKYACTIV-Drive',4.624],
   cx50:['SKYACTIV-Drive',4.367],cx9:['SKYACTIV-Drive',4.411],
-  broncosport:['8F',3.8],edge:['8F',3.8],pathfinder:['GE9F01A',4.334],
+  edge:['8F',3.8],pathfinder:['GE9F01A',4.334],
 }
 
 export function configureTransmission(id,motor,design){

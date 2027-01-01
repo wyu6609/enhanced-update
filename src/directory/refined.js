@@ -1,3 +1,5 @@
+import {reinforce,splitRoof} from './reinforcement.js'
+import {fordDetails} from './fordDetails.js'
 import {islands} from './islands.js'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {Vector3,DoubleSide,Matrix4,Mesh,BufferGeometry,BufferAttribute,BoxGeometry,CircleGeometry,CylinderGeometry,MeshStandardMaterial} from 'three'
@@ -10,6 +12,17 @@ const fit={
   broncosport:[1,.174,1.444,.425,.421]
 }
 const labels={
+ topLeft:['Left MIC roof panel',[-.54,2.22,.91]],topRight:['Right MIC roof panel',[-.54,2.22,-.91]],
+ middleRoof:['Center MIC roof panel',[.29,2.56,0]],
+ cage:['Painted sport bar and roll cage',[.16,1.44,0],'frame'],
+ airLeft:['Driver curtain airbag and inflator',[.06,1.24,1.17],'cab'],
+ airRight:['Passenger curtain airbag and inflator',[.06,1.24,-1.17],'cab'],
+ pedals:['Pedals and steering shaft grommet',[-.69,-.055,.67],'cab'],
+ bench60:['Rear seat frame - 60 percent',[.787,.34,-.49],'cab'],
+ bench40:['Rear seat frame - 40 percent',[.787,.34,.49],'cab'],
+ well:['Spare wheel well',[.62,-.46,0],'frame'],
+ impact:['Front crash bar and foam absorber',[-1.04,-.27,0],'frame'],
+ crossRear:['Rear crash beam',[.97,-.24,0],'frame'],
  shell:['Body shell',[0,.75,0]],hood:['Hood',[-.55,1,0]],roof:['Roof panel',[0,1.5,0]],
  nose:['Front bumper',[-1.3,0,0]],rear:['Rear bumper',[1.3,0,0]],gate:['Liftgate',[1,.9,0]],
  dash:['Dashboard and instruments',[-.82,.93,0],'cab'],
@@ -81,7 +94,7 @@ function role(id,i,x,y,z,lo,hi){
   if(i>=56&&i<=63)return 'gate'
   if(i===76)return 'glass'
   if(i>=77&&i<=82||i>=136&&i<=141||i>=156&&i<=165)return 'lamps'
-  if(i>=142&&i<=155)return 'tails'
+  if(i>=142&&i<=155)return lo&&Math.max(Math.abs(lo[2]),Math.abs(hi[2]))<.718&&lo[0]>2?'gate':'tails'
   if(i>=83&&i<=106)return 'seat'
   if(i>=120&&i<=206)return 'dash'
   if(i===7||i===8)return 'cab'
@@ -89,7 +102,7 @@ function role(id,i,x,y,z,lo,hi){
  }
  if(id==='mazda3hatch'){
   if(i===7&&x< -1.13&&x> -1.96&&Math.abs(z)<.51&&y<.86)return
-  if(i>=102||i>=22&&i<=25||i===19||i===20)return
+  if(i===67||i>=102||i>=22&&i<=25||i===19||i===20)return
   if(i>=33&&i<=66)return i<41?'rL':i<49?'rR':i<58?'fL':'fR'
   if(i>=81&&i<=90)return i<86?'fL':'fR'
   if(i>=93)return 'gate'
@@ -103,6 +116,13 @@ function role(id,i,x,y,z,lo,hi){
  }
  if(id==='bronco2'){
   if(i>=152||i>=146&&i<150||i>=115&&i<=123)return
+  // Separate the complete inner card, pocket, latch, stitching and decals.
+  // The cowl mirrors, roll cage, jambs and seat belts stay on the tub.
+  if(lo&&i>=46&&i<=66&&lo[2]*hi[2]>0&&Math.abs(z)>.685&&
+    lo[0]>-.61&&hi[0]<.65&&lo[1]>.56&&hi[1]<1.375&&
+    (x>-.46||hi[0]>.05)&&!(i===65&&hi[1]<.68))return 'f'+side
+  if(i===86)return lo&&lo[2]*hi[2]>0&&Math.abs(z)>.62?'f'+side:'roof'
+  if(i===93&&lo&&lo[2]*hi[2]>0&&Math.abs(z)>.67&&lo[0]>-.59&&hi[0]<.6&&hi[1]<1.8)return 'f'+side
   if(i>=150)return x>-.43&&x<.63&&Math.abs(z)>.63?'f'+side:'glass'
   if(i>=22&&i<=25)return 'f'+side
   if(i>=41&&i<=45)return 'hood'
@@ -114,6 +134,9 @@ function role(id,i,x,y,z,lo,hi){
  }
  const w=Math.abs(z)
  if(i===65||i===66||y<.38&&Math.abs(x)<1.82)return
+ if(i===28&&hi[1]<.61)return
+ if([2,3,5,184,185].includes(i)||i===4&&x>0||i>=171&&i<=173&&x>2&&w>.67)return 'tails'
+ if([7,8,67,68,165,166,167,168,169,170].includes(i)||i===4&&x<0||i>=171&&i<=173&&x< -1.9&&y>.88&&w<.85)return 'lamps'
  if((i===1||i>=26&&i<=29||i>=152&&i<=164))return x>1.82&&w<.52?'gate':undefined
  if(hi[1]<.88&&hi[0]-lo[0]<.88&&w>.62&&Math.hypot(Math.abs(x)-1.475,y-.421)<.425)return
  if(i>=106&&i<=112)return ['fL','rL','fR','rR','fL','fR','rR'][i-106]
@@ -124,7 +147,8 @@ function role(id,i,x,y,z,lo,hi){
  if(i===113)return 'r'+side
  // Keep each welded panel intact, including door cards, seals and handles.
  const outboard=Math.min(Math.abs(lo[2]),Math.abs(hi[2]))
- const inDoor=outboard>.625&&w<.91&&lo[1]>.553&&hi[1]<1.46&&lo[0]>-.81&&hi[0]<1.206
+ if(i===54&&Math.abs(z)>.66&&lo[0]>.72&&hi[0]<1.1&&lo[1]>1&&hi[1]<1.11)return 'r'+side
+ const inDoor=lo[2]*hi[2]>0&&outboard>.625&&w<.91&&lo[1]>.553&&hi[1]<1.46&&lo[0]>-.81&&hi[0]<1.206
  if(inDoor&&hi[0]-lo[0]<1.11&&!(lo[0]<.18&&hi[0]>.37)&&!(i===31||i===54||i===52)){
   if(x<.18||x>.37||w>.83)return (x<.28?'f':'r')+side
  }
@@ -157,6 +181,19 @@ export async function prepare(id,{signal}={}){
   for(const t of Object.values(mat))if(t?.isTexture)textures.add(t)
   const g=mesh.geometry.clone().applyMatrix4(new Matrix4().multiplyMatrices(transform,mesh.matrixWorld))
   const glass=id==='edge'?/windowglass|darkglass/i.test(mat.name):id==='mazda3hatch'?[6,8,36,37,42,43,49,50,58,59,93,94].includes(i):id==='bronco2'?[142,143,150,151].includes(i):i>=167&&i<=182
+  if(id==='edge'&&[142,149,77,136].includes(i)&&/clearglass/i.test(mat.name)){
+   mat.color.set(0xe4edf4)
+   Object.assign(mat,{transparent:true,opacity:.14,depthWrite:false,roughness:.14,metalness:.05})
+  }
+  if(id==='edge'&&/redglass/i.test(mat.name)){
+   mat.color.set(0xc10916)
+   mat.emissive.set(0x760209)
+   Object.assign(mat,{transparent:false,opacity:1,roughness:.22,metalness:.18})
+  }
+  if(id==='broncosport'&&[2,3,5,184,185].includes(i)){
+   mat.color.set(0xb10e16)
+   mat.emissive.set(0x670309)
+  }
   if(id==='broncosport'&&i>=152&&i<=164)mat.color.set(0x202124)
   if(id==='bronco2'&&i===133)mat.userData.bodyPaint=true
   if(glass){
@@ -165,7 +202,8 @@ export async function prepare(id,{signal}={}){
   }
   if(/carpaint\.002|1218030001|Pintura/.test(mat.name)||id==='bronco2'&&[25,27,32,45].includes(i))mat.userData.bodyPaint=true
   const cabin=id!=='broncosport'&&['cab','seat','dash'].includes(role(id,i))
-  const split=cabin||id==='mazda3hatch'&&i===7||id==='broncosport'||id==='bronco2'&&(i>=22&&i<=25||i===150||i===151)
+  const lampSplit=id==='edge'&&i>=142&&i<=155
+  const split=lampSplit||cabin||id==='mazda3hatch'&&i===7||id==='broncosport'||id==='bronco2'&&(i>=22&&i<=25||i===86||i===93||i===150||i===151)
   if(!split){
    const key=role(id,i)
    if(key)output.push([key,new Mesh(g,mat)])
@@ -173,7 +211,7 @@ export async function prepare(id,{signal}={}){
    return
   }
   const p=g.attributes.position,idx=g.index,groups=new Map()
-  if(cabin||id==='broncosport')islands(g,({lo,hi,indices})=>{
+  if(lampSplit||cabin||id.startsWith('bronco'))islands(g,({lo,hi,indices})=>{
    const x=(lo[0]+hi[0])/2,y=(lo[1]+hi[1])/2,z=(lo[2]+hi[2])/2
    const key=cabinPart(id,i,role(id,i,x,y,z,lo,hi),x,y,z,lo,hi)
    if(!key)return
@@ -205,11 +243,14 @@ export async function prepare(id,{signal}={}){
    output.push([key,new Mesh(sub,mat)])
   }
  })
+ if(id==='edge'||id.startsWith('bronco'))fordDetails(id,output,materials)
  // Close the bulkhead below the cowl and seal the footwells.
  const [firewall,deck,top,end,width]={
   edge:[-1.03,.36,1.01,1.66,1.46],mazda3hatch:[-.99,.265,.82,1.6,1.36],
   bronco2:[-.72,.51,1.18,1.54,1.54],broncosport:[-.84,.49,1.11,1.87,1.51]
  }[id]
+ if(id.startsWith('bronco'))splitRoof(output,id==='broncosport')
+ reinforce(id,output,materials,firewall,deck)
  const liner=new MeshStandardMaterial({color:0x202328,roughness:.94})
  materials.add(liner)
  const panel=(x,y,l,h,w)=>{
@@ -246,7 +287,7 @@ export async function prepare(id,{signal}={}){
     const [name,offset,system='body']=labels[key]??[(s>0?'Driver ':'Passenger ')+(front?'front':'rear')+' door',[front?-.26:.28,.05,s*1.53]]
     const group=part(name,system,offset)
     if(key==='gate'&&id.startsWith('bronco'))Object.assign(group.userData,{sideHinge:new Vector3(id==='bronco2'?1.88:2.17,.91,-.64),swingAngle:1.31})
-    if(key==='roof')group.userData.cabinCover='roof'
+    if(['roof','topLeft','topRight','middleRoof'].includes(key))group.userData.cabinCover='roof'
     if(!labels[key]){
      const hinge={edge:[-.92,.15,.91],mazda3hatch:[-.85,.2,.85],bronco2:[-.59,0,.89],broncosport:[-.79,.28,.87]}[id]
      Object.assign(group.userData,{door:front?'front':'rear',doorSide:s,cabinCover:s>0?'left':'right',doorHinge:new Vector3(hinge[front?0:1],.6,s*hinge[2])})

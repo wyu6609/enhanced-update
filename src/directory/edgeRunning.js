@@ -35,19 +35,22 @@ export function edgeWheel({wheel,B,lip,color,edge,rot}){
 export function edgeSilencer({item,join,axis:a,running:r}){
   const steel=0x89939c,silver=0xc4c8ca,dark=0x191d20
   const [tx,ty,tz]=r.tip,cx=tx-.264,cy=ty+.087
-  const can=item('Rear silencer and tailpipe','exhaust',[.39,-.116,0])
+  const can=item('Rear exhaust Y-pipe','exhaust',[.39,-.116,0])
   can.path(steel,[join,[a-.047,.421,-.233],[a+.134,.419,-.309],
     [cx-.236,cy,-.278],[cx-.133,cy,-.278]],.031,30,12)
-  can.box(steel,[cx,cy,0],[.29,.154,.818],.069)
+
   for(const s of [-1,1]){
-    can.box(silver,[cx,cy,.384*s],[.297,.16,.013],.005)
+    const muffler=item((s>0?'Left':'Right')+' rear silencer','exhaust',[.43,-.19,s*.39])
+    can.path(steel,[[cx-.133,cy,-.278],[cx-.183,cy,-.064],[cx-.145,cy,.254*s]],.029)
+    muffler.box(steel,[cx,cy,.27*s],[.29,.154,.256],.056)
+    for(const d of [-1,1])muffler.box(silver,[cx+d*.114,cy,.27*s],[.012,.16,.26],.005)
     const tip=item((s>0?'Left':'Right')+' Exhaust outlet trim','exhaust',[.52,-.113,s*.547])
     const end=[tx,ty,tz*s]
     tip.path(steel,[[cx,cy,.392*s],[cx+.037,cy,.473*s],
-      [tx-.11,ty+.049,(tz-.033)*s],[tx-.03,ty+.019,tz*s],end],.032,20,14)
-    const direction=[.844,-.536,0]
-    tip.lathe(silver,end,direction,[[.029,-.025],[.034,-.02],[.034,.012],[.031,.012],[.031,-.006]],28)
-    tip.disk(dark,add(end,direction,.003),direction,.0305,.002,28)
+      [tx-.14,ty+.012,(tz-.012)*s],[tx-.08,ty,tz*s],end],.032,20,14)
+    const direction=[1,0,0]
+    tip.lathe(silver,end,direction,[[.032,-.09],[.048,-.056],[.048,.012],[.044,.012],[.044,-.019]],28)
+    tip.disk(dark,add(end,direction,-.016),direction,.044,.002,28)
     can.rod(steel,[cx-.048,cy,.393*s],[cx-.048,cy+.047,.506*s],.006)
     can.disk(dark,[cx-.048,cy+.047,.506*s],X,.022,.019)
   }

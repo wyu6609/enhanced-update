@@ -1,3 +1,4 @@
+import {detailedVehicle} from '../directory/serviceHardware.js'
 import {createDivoBoost,secondPairAt} from './divoBoost.js'
 import {explodedPitch} from '../explodedPitch.js'
 import {prepareExterior,placeExterior} from './exteriorSpread.js'
@@ -32,6 +33,8 @@ function visibleIn(part,mode) {
   if(mode==='wheelBrake')return frontLeft.test(part.name) &&
     (part.system==='brakes'||(part.system==='suspension'&&/hub flange/i.test(part.name)))
   if(mode==='drum')return part.system==='brakes' && /^rear left /i.test(part.name)
+  if(mode==='headlights'&&part.name==='Headlights')return true
+  if(mode==='taillights'&&part.name==='Taillights')return true
   if(mode==='headlights')return /head(?:light|lamp)$/i.test(part.name)
   if(mode==='taillights')return /(?:tail|rear) (?:light|lamp)$/i.test(part.name)
   if(mode==='seats')return part.system==='cab'&&/seat/i.test(part.name)
@@ -55,6 +58,35 @@ function visibleIn(part,mode) {
 // Keep original finishes by reference so a cutaway never changes stored colors.
 export async function mechanicalViewer({renderer,profile,scene,camera,shadow,grid,progress,glassFade,frameCamera,handoff,signal,preview,loadLog,takeBody},
     {id,motor:createEngine,chassis,cabin,exterior,loadBody,chapters,flow,tourTime,panels:buildPanels=createPanelMotion,tourSpans={},rearSuspensionView=false}) {
+  const detailed=detailedVehicle(id)
+  const finishesByMaterial=new Map()
+  function serviceFinish(p,base){
+    if(!base.isMeshStandardMaterial||!base.vertexColors)return base
+    const plastic=/shroud|air cleaner|battery,|polymer tank|hose|wiring|manifold|reservoir/i.test(p.name)
+    const cast=/cylinder block|cylinder head|bellhousing|gearbox|differential|transfer unit|compressor|pump|knuckle|alternator/i.test(p.name)
+    if(!cast&&!plastic)return base
+    const key=base.uuid+plastic
+    if(!finishesByMaterial.has(key)){
+      const mat=base.clone()
+      mat.metalness=plastic?0:.7
+      mat.roughness=plastic?.6:.45
+      finishesByMaterial.set(key,mat)
+      materials.add(base)
+    }
+    return finishesByMaterial.get(key)
+  }
+  const xrayPaint=new Map()
+  function xrayMaterial(base,body){
+    if(Array.isArray(base))return base.map(m=>xrayMaterial(m,body))
+    if(!body&&!base.transparent&&base.opacity===1)return base
+    const key=base.uuid+body
+    if(!xrayPaint.has(key)){
+      const copy=base.clone()
+      Object.assign(copy,{transparent:body,opacity:body?.15:1,depthWrite:!body,forceSinglePass:true})
+      xrayPaint.set(key,copy)
+    }
+    return xrayPaint.get(key)
+  }
   const parts=[], materials=new Set(), geometry=new Set(), hits=[], sealedCells=[]
   const skin=glassMaterial(.84,1,glassFade)
   const tires=glassMaterial(1.03,.58,glassFade)
@@ -182,6 +214,7 @@ export async function mechanicalViewer({renderer,profile,scene,camera,shadow,gri
       mesh.userData.part=p.key
       if(mesh.userData.sealedCells)sealedCells.push(mesh)
       geometry.add(mesh.geometry)
+      if(detailed&&!shell.has(p.system))mesh.material=serviceFinish(p,mesh.material)
       const base=mesh.material
       prepareFinish(p,base)
       p.meshes.push({mesh,base})
@@ -295,7 +328,9 @@ export async function mechanicalViewer({renderer,profile,scene,camera,shadow,gri
       const cover=group.userData.cabinCover
       const trimAlpha=cover&&mode==='cab'&&!override?cabinOpacity(cover,yaw,amount):1
       if(trimAlpha<1&&!cabinFinishes.has(cover))cabinFinishes.set(cover,new Map())
-      const pickable=trimAlpha>.35 && (!inspect||amount>.18) && !inCar && match && (highlight || !override || override===focus)
+      const serviceXray=detailed&&xray&&!inCar&&!highlight&&!surrounding&&!operation&&selected==null
+      if(serviceXray)override=null
+      const pickable=(!serviceXray||system!=='body')&&trimAlpha>.35 && (!inspect||amount>.18) && !inCar && match && (highlight || !override || override===focus)
       if(surrounding)override=surroundingGlass(p)
       if(inCar && (override===cast || override===ghost))override=structure
       const fade=mix!==null && (shell.has(system)||landmarks.has(system)) && (!inCar || override?.isShaderMaterial)
@@ -319,6 +354,7 @@ export async function mechanicalViewer({renderer,profile,scene,camera,shadow,gri
           mesh.material=boostFinish(base,.045+(lid?.28:.77)*T.MathUtils.smoothstep(amount,.04,.82),inspectionFinishes)
         }
         if(trimAlpha<1)mesh.material=boostFinish(base,trimAlpha,cabinFinishes.get(cover))
+        if(serviceXray)mesh.material=xrayMaterial(base,system==='body')
         if(operation&&mesh.material===base)mesh.material=signals.accent(base,operation,p)
         if(pickable && mesh.visible)hits.push(mesh)
       }
@@ -433,6 +469,18 @@ export async function mechanicalViewer({renderer,profile,scene,camera,shadow,gri
   const annotate=createMechanicalAnnotations(parts,rearSuspensionView,id)
   const panels=buildPanels(parts,id,chapters)
   prepareClearance(parts,id,panels.separate)
+  if(detailed)for(const p of parts){
+    const path=p.spread
+    const offset=path?path.to.clone():p.offset.clone()
+    if(path?.fan)offset.add(path.fan)
+    if(id.startsWith('bronco')&&p.name==='Body shell')offset.y=Math.max(offset.y,1.6)
+    p.group.userData.explodeOffset=offset
+    if(path)path.linear=offset
+    for(const layer of p.layers??[]){
+      layer.path.linear=layer.path.to.clone()
+      if(layer.path.fan)layer.path.linear.add(layer.path.fan)
+    }
+  }
   const cutaway=createCutaways(parts)
   const electricDrive=chapters.includes('battery')
   const plaid=id==='modelx'||id==='models'
@@ -630,6 +678,7 @@ export async function mechanicalViewer({renderer,profile,scene,camera,shadow,gri
       return {key,name,description,system:parts[key].system}
     },
     dispose(){
+      for(const mat of xrayPaint.values())mat.dispose()
       idle.dispose()
       adapted?.dispose()
       if(typeof releaseExterior==='function')releaseExterior()

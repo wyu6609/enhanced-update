@@ -1,3 +1,4 @@
+import {accessories,storage,transverseSilencer,detailedVehicle} from './serviceHardware.js'
 import {hondaCVT,hondaAutomatic} from '../cars/hondaTransmissions.js'
 import {gr86Manual} from '../cars/toyotaManual.js'
 import {performanceManual} from '../cars/performanceManual.js'
@@ -85,9 +86,10 @@ export function directoryConfig(id,vehicle=vehicles[id]) {
   // Missing clearances use the exterior's illustration estimate.
   // Keep the measurements null in the catalog.
   const clearance=(v.clearance??(id==='mustang'?130:id==='civic'?134:145))*.001,floor=clearance+.125
-  const drive=v.drive==='4WD'?'awd':v.drive.toLowerCase()
+  const bronco=id==='bronco2'||id==='broncosport'
+  const drive=bronco?'4wd':v.drive==='4WD'?'awd':v.drive.toLowerCase()
   const layout=/boxer/i.test(v.engine)?'H4':v.engine.match(/I[34]|V[68]/i)?.[0].toUpperCase()
-  const boxer=layout==='H4',transverse=!boxer && drive!=='rwd'
+  const boxer=layout==='H4',transverse=!bronco&&!boxer && drive!=='rwd'
   const cvt=/CVT|IVT|continuously variable/i.test(v.transmission)
   const turbo=/turbo/i.test(v.engine)
   const dualClutch=/dual[- ]clutch|\bDCT\b/i.test(v.transmission)
@@ -109,12 +111,12 @@ export function directoryConfig(id,vehicle=vehicles[id]) {
     bore,stroke,turbos:turbo?1:0,transmission,gears,accent:turbo?0x902e2a:0x404c58,
     spacing:bore+(boxer?18:10),
     dualInjection:coupeBoxer||['corolla','corollahatch','mustang','tucson',
-      'sportage','highlander','grandhighlander','santafe','sorento','sonata','broncosport'].includes(id),
+      'sportage','highlander','grandhighlander','santafe','sorento','sonata'].includes(id),
     portOnly:['civic','hrv','elantra','kona','venue','seltos','forte','soul','k4',
       'kicks','versa','murano'].includes(id),
     launchGear:cvt&&['corolla','corollahatch'].includes(id),
     chain:cvt&&(boxer||['rogue','murano','elantra','kona','venue','seltos','forte','soul','k4'].includes(id)),
-    twinScroll:turbo&&(boxer||id==='edge'||id==='explorer'),
+    twinScroll:turbo&&(bronco||boxer||id==='edge'||id==='explorer'),
     atkinson:['k4','forte','seltos','soul','kona'].includes(id),
     // Demonstration speed in wheel revolutions per second.
     wheelRate:1/3.4,finalDrive:3.4,
@@ -192,14 +194,31 @@ export function directoryConfig(id,vehicle=vehicles[id]) {
     Object.assign(design,{wheel:edgeWheel,silencer:edgeSilencer})
     Object.assign(running,{lugRadius:.054,rimWidth:8,rotor:.1725,rotorRear:.158,pistons:2,
       ventedRear:false,finish:0xc5c8c9,edge:0xeff0f1,cap:0x142b61,groundClearance:clearance,
-      tip:[rear-.178,.249,.56],radiatorY:.548})
+      tip:[2.352,.394,.596],tipRadius:.048,radiatorY:.548})
   }
-  if(id==='broncosport'||id==='bronco2'){
-    // US 200A wheel and 1.5 L axle ratio, Ford 2024 order guide p. 18.
-    Object.assign(motor,{firing:[1,3,4,2],finalDrive:3.73})
-
-    Object.assign(running,{rimWidth:7,finish:0x525459,edge:0x656970,cap:0x191c20,
-      groundClearance:clearance,railFrontX:front+.29,radiatorX:front+.31,radiatorY:.84,tip:[rear-.49,clearance+.109,.536]})
+  if(detailedVehicle(id)){
+    design.auxiliaries=accessories
+    design.fuelTank=storage
+    motor.pump=[originX+.067,y+.285,motor.origin[2]+.161]
+    motor.detailed=true
+    if(turbo){
+      motor.frontIntercooler=true
+      motor.airbox=bronco?[-382,425,-194]:[-241,279,-160]
+    }
+    if(id==='mazda3hatch'){
+      Object.assign(running,{tip:[2.087,.265,.581],tipRadius:.045,railFrontX:-1.988,rotor:.14,rotorRear:.1325,pistons:1,ventedRear:false})
+      design.silencer=transverseSilencer
+    }
+  }
+  if(bronco){
+    // Ford Bronco technical specifications, drivetrain, suspension and brakes.
+    Object.assign(motor,{firing:[1,3,4,2],finalDrive:3.73,wheelRate:1/3.73,
+      ratios:[4.714,2.997,2.149,1.769,1.521,1.275,1,.853,.689,.636]})
+    design.transmission=fordAutomatic
+    Object.assign(running,{frontSuspension:'wishbone',rimWidth:7.5,lugs:6,lugRadius:.06985,
+      rotor:.1555,rotorThickness:.034,rotorRear:.154,rotorRearThickness:.024,ventedRear:true,pistons:2,pistonsRear:1,
+      finish:0x525459,edge:0x656970,cap:0x191c20,groundClearance:clearance,
+      railFrontX:front+.29,radiatorX:front+.31,radiatorY:.84,tip:[rear-.49,clearance+.154,.374]})
   }
   if(id==='tucson'&&v.trim==='SE'&&drive==='fwd')tucsonHardware(motor,running,design,axis,tire,clearance)
   if(id==='cx5')Object.assign(running,{rimWidth:7,rotor:.1485,rotorRear:.1515,spokes:5,pattern:'split',
@@ -351,6 +370,7 @@ export function directoryConfig(id,vehicle=vehicles[id]) {
   if(id==='elantra'&&v.trim==='SE')elantraHardware(motor,running,design,clearance)
   if(id==='kona'&&v.trim==='SE'&&drive==='fwd')konaHardware(motor,running,design,clearance)
   if(id==='venue'&&v.trim==='SE'&&drive==='fwd')venueHardware(motor,running,design,axis,tire,clearance)
+  if(motor.frontIntercooler)motor.coolerX=(running.radiatorX??front+.255)-.09
   configureTransmission(id,motor,design)
   return {id,front,rear,rearBumper:id.startsWith("bronco")?rear-.32:undefined,axis,length,width,height,base:-axis+tire+.11,trackFront,trackRear,
     floor:id==='bronco2'?.52:id==='broncosport'?.49:id==='venue'?.303:id==='tucson'?.364:id==='sonata'?.235:id==='santafe'?.391:id==='palisade'?.41:id==='pilot'?.445:id==='passport'?.465:floor,clearance,tire,tireRear,drive,motor,running,design,style:v.kind}

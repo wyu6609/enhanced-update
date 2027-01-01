@@ -203,7 +203,7 @@ function plumbing(rig){
   },true)
   const dualIntake=rig.id==='m3'&&inline&&turbos===2
   if(dualIntake)s58Intakes(rig)
-  const feed=make('intake',dualIntake?'Electronic throttle':'Air cleaner and electronic throttle',[-.38,.21,-.24],true)
+  const feed=make('intake',spec.detailed?'Air cleaner, MAF, intake boot and throttle body':dualIntake?'Electronic throttle':'Air cleaner and electronic throttle',[-.38,.21,-.24],true)
   const [ax,ay,az]=spec.airbox??[inline?-208:-286,inline?deck+44:deck-78,-crankEnd+44]
   surface(feed,({box,disk,tube,sleeve})=>{
     if(!dualIntake){
@@ -212,6 +212,10 @@ function plumbing(rig){
       for(let i=-4;i<=4;i++)box(iron,ax,ay+49,az+14*i,91,7,6)
     }
     const x=hotV?-259:plenumX,y=hotV?deck+39:plenumY
+    if(spec.detailed){
+      box(iron,ax,ay+31,az-71,51,34,37)
+      for(let j=0;j<7;j++)disk(iron,ax,ay,-crankEnd-7-j*9,30,4)
+    }
     if(!boosted)tube(rubber,28,[[ax,ay,az],[ax,ay,-crankEnd-76],[x,y,-crankEnd-85],[x,y,-crankEnd-36]])
     for(const u of (hotV?[-259,259]:[x])){
       sleeve(cast,u,y,-crankEnd-23,36,29,49)
@@ -228,10 +232,22 @@ function plumbing(rig){
     const tz=inline&&branches===2?(i?1:-1)*crankEnd*.49:0
     const label=branches===1?'':(i+1)+' '
     const outlet=outlets[i]??outlets[0]
-    const collector=make('engine',label+'Exhaust collector',[side*.38,-.11,.18*(i?1:-1)])
+    const collector=make('engine',rig.id==='mazda3hatch'?'4-2-1 stainless exhaust collector':label+'Exhaust collector',[side*.38,-.11,.18*(i?1:-1)])
     const turbo=boosted&&i<turbos
     const end=turbo?[tx,ty,tz+36]:[tx,ty,tz]
     surface(collector,({tube,disk})=>{
+      if(rig.id==='mazda3hatch'){
+        // Pair the outer and inner cylinders separately before the final collector.
+        for(const {exhaust:[x,y,z],number} of row){
+          const bank=number===1||number===4?-1:1
+          disk(cast,x,y,z,21,14,'x')
+          tube(0xbc9471,17,[[x,y,z],[x+65,y+17,z],[201+bank*31,y-21,z*.85],[261,ty,bank*66]])
+        }
+        for(const bank of [-1,1])tube(0xa78165,21,[[261,ty,bank*66],[287,ty-57,bank*66],[266,ty-93,94],[235,ty-108,172]])
+        tube(0xb8a18c,29,[[235,ty-108,172],[235,ty-146,231],outlet])
+        disk(silver,...outlet,33,12)
+        return
+      }
       for(const {exhaust:[x,y,z]} of row){
         tube(0xa67554,17,[[x,y,z],[x+side*(hotV?-35:47),y+12,z],[tx,ty+42,tz+z*.54],end])
         disk(cast,x,y,z,21,14,'x')
@@ -245,11 +261,27 @@ function plumbing(rig){
     })
     if(!turbo)continue
     turbocharger(rig,label,side,tx,ty,tz)
+    if(spec.detailed)surface(make('boost','Compressor bypass valve and return hose',[.38,.37,-.29]),({disk,tube})=>{
+      disk(cast,tx+50,ty,tz-36,28,29)
+      tube(rubber,11,[[tx+50,ty,tz-36],[tx+52,ty+42,tz-72],[tx,ty,tz-64]])
+    })
     const lines=make('boost',label+'Compressor inlet and charge cooler',[side*.16,.35,-.26],true)
     surface(lines,({box,tube})=>{
       const x=hotV?side*259:plenumX,y=hotV?deck+39:plenumY
       const z=-crankEnd-77
       if(!dualIntake)tube(rubber,24,[[ax,ay,az],[ax,ay+38,z+5],[0,ty+78,z],[tx,ty,z+5],[tx,ty,tz-64]])
+      if(spec.frontIntercooler&&spec.detailed){
+        const port=s=>local([spec.coolerX,spec.origin[1]+.015,s*.308])
+        const mid=local([spec.coolerX,spec.origin[1]+.015,0])
+        const [cx,cy,cz]=mid
+        box(cast,cx,cy,cz,...(spec.transverse?[54,149,620]:[620,149,54]))
+        for(let n=-6;n<=6;n++)box(iron,cx-(spec.transverse?28:0),cy+n*10,cz-(spec.transverse?0:28),...(spec.transverse?[4,3,602]:[602,3,4]))
+        const hot=port(-1),cold=port(1)
+        const bend=(p,h)=>[p[0]+(spec.transverse?135:0),p[1]+h,p[2]+(spec.transverse?0:135)]
+        tube(rubber,26,[[tx+50,ty,tz-36],[tx+92,ty+54,z],[0,ty+83,z-71],bend(hot,90),hot])
+        tube(iron,26,[cold,bend(cold,75),[x-97,y+53,z+140],[x,y,z],[x,y,-crankEnd-38]])
+        return
+      }
       if(spec.frontIntercooler)return
       const ix=(tx+x)/2
       tube(iron,23,[[tx+50,ty,tz-36],[tx+67,ty+73,tz-36],[tx,ty+75,z],[ix,y,z]])
