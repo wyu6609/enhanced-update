@@ -4,6 +4,8 @@ import {Box3,Group,Raycaster,Vector3} from 'three'
 import {bodyFinish} from '../src/paint.js'
 import {vehicles} from '../src/directory/vehicles.js'
 import {directoryConfig} from '../src/directory/engineering.js'
+import {corollaExterior} from '../src/directory/corollaImported.js'
+import {createPanelMotion} from '../src/cars/panelMotion.js'
 import {exterior} from '../src/directory/exterior.js'
 import {performanceChassis} from '../src/cars/performanceChassis.js'
 
@@ -68,7 +70,7 @@ for(const id of ['corolla','corollahatch'])for(const tier of ['Low','Medium','Hi
     near(shell.max.x,config.rear)
     near(shell.max.y,config.height)
     near(shell.max.z-shell.min.z,config.width)
-    assert.equal(config.running.rim,16)
+    assert.equal(config.running.rim,hatch?16:18)
     assert.equal(config.running.spokes,id==='corolla'?8:12)
     assert.equal(config.running.tips,1)
     assert.ok(bounds(get('Exhaust outlet trim')).max.x<config.rear-.08)
@@ -121,3 +123,33 @@ for(const id of ['corolla','corollahatch'])for(const tier of ['Low','Medium','Hi
     })
   })
 }
+
+test('2020 SE imported sedan carries four windows, both mirrors and the trunk on their hinges',async()=>{
+  const id='corolla',vehicle=vehicles[id],config=directoryConfig(id),parts=[]
+  await corollaExterior({vehicle,config,part(name,system,offset){
+    const group=new Group()
+    group.name=name
+    parts.push({name,group,system,offset})
+    return group
+  }})
+  for(const item of parts){
+    item.bounds=bounds(item.group)
+    assert.ok(!item.bounds.isEmpty(),item.name)
+    assert.ok(item.offset.every(Number.isFinite),item.name)
+  }
+  const get=name=>parts.find(p=>p.name===name).group
+  const panels=createPanelMotion(parts,id)
+  for(const amount of [0,.25,.5,1,0]){
+    panels.set({front:amount,rear:amount,hood:amount,hatch:amount})
+    for(const side of ['Driver','Passenger'])for(const row of ['front','rear']){
+      const door=get(side+' '+row+' door')
+      const glass=get(door.name+' glass')
+      assert.ok(glass.children.some(m=>m.material.transparent))
+      assert.equal(door.quaternion.w===1,!amount)
+      assert.ok(door.matrix.equals(glass.matrix))
+      if(row==='front')assert.ok(door.matrix.equals(get(side+' side mirror').matrix))
+    }
+    for(const key of ['Trunk lid','Hood'])assert.equal(get(key).quaternion.w===1,!amount)
+    for(const key of ['Laminated windshield','Rear windshield'])assert.equal(get(key).quaternion.w,1)
+  }
+})

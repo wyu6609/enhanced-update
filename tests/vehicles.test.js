@@ -377,6 +377,12 @@ for(const [id,model] of Object.entries(models)) {
     const panes=installedParts.filter(g=>/side glass and pillars|side windows|roof panel and side frames|liftback and rear glass| door$/i.test(g.name))
       .flatMap(g=>g.children).filter(m=>m.userData.door==='front'||m.userData.door==='rear'||
         (m.material?.transparent&&m.material.opacity<.95))
+    // Imported sedans can have independently selectable window groups.
+    if(id==='corolla'){
+      const glass=installedParts.filter(g=>/ (front|rear) door glass$/i.test(g.name))
+      assert.equal(glass.length,4)
+      panes.push(...glass)
+    }
     const installed=panes.map(m=>m.position.clone())
     draw('all',false,.5)
     const half=panels.map(g=>g.position.clone())

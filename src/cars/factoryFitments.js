@@ -70,7 +70,7 @@ export const factoryFitments={
   gt86:fit('215/45R17',7,5,'twin',5,'machined','performance'),
   civic:fit('215/55R16',7,5,'cover',5,'machined'),
   accord:fit('225/50R17',7.5,5,'blade',5,'silver'),
-  corolla:fit('205/55R16',7,5,'cover',8,'silver'),
+  corolla:fit('225/40R18',8,5,'split',4,'machined'),
   altima:fit('215/60R16',7,5,'cover',5,'machined'),
   sentra:fit('205/60R16',6.5,5,'cover',5,'silver'),
   elantra:fit('195/65R15',6,5,'blade',5,'silver'),
