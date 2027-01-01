@@ -73,7 +73,7 @@ export function createMechanicalAnnotations(parts,rearSuspensionView=false,id) {
       charging:[part('Charge port',/^Right rear charge inlet/)],
     })
   }
-  if(['model3','cybertruck','modelx','models','bz4x','u9','seal'].includes(id)){
+  if(['model3','cybertruck','modelx','models','bz4x','u9','seal','taycanct'].includes(id)){
     const battery=part('Battery',/^high[- ]voltage cell/i)
     const front=part('Front motor',/^front (traction )?motor rotor/i)
     const rear=part('Rear motor',/^(?:driver )?rear (traction )?motor rotor/i)

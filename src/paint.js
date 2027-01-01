@@ -17,7 +17,7 @@ export const showroomColors={
   camry2020:0x8a949f,
   fk8:0x1975ce,
   captiva:0xedeeef,
-  gt3rs:0x77b835,
+  gt3rs:0x77b835,taycanct:0x507f9e,
   models:0xb41427,civictyper:0xeeeae0,bz4x:0xf1f1ee,
   raptor:0x194fa4,everest:0xededec,
   u9:0xff660b,seal:0x89b8ce,ls500h:0x454950,gx550:0xb49f82,nx350h:0x384738,

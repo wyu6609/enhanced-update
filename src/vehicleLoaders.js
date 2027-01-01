@@ -1,6 +1,7 @@
 // Explicit imports let Vite split each vehicle and preload its deep link.
 // Keep this table in sync with the catalog. tests/vehicles.test.js checks both.
 export const loaders={
+  'taycanct':()=>import('./taycanct.js'),
   'chiron':()=>import('./chiron.js'),
   'divo':()=>import('./divo.js'),
   'durango':()=>import('./durango.js'),

@@ -41,6 +41,7 @@ export const factoryFitments={
   grcorolla:fit('235/40R18',8.5,5,'single',15,'black','performance'),
   models:fit('265/35R21',9.5,5,'twin',5,'graphite','performance','295/30R21',10.5),
   civictyper:fit('265/30R19',9.5,5,'split',5,'black','performance'),
+  taycanct:fit('255/40R20',9,5,'aero',5,'machined','performance','295/35R20',11),
   bz4x:fit('235/50R20',7.5,5,'twin',5,'machined'),
   gryaris:fit('225/40R18',8,5,'forged',10,'black','performance'),
   g700:fit('295/40R22',10,5,'mesh',7,'black','performance'),

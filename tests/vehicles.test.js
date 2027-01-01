@@ -161,7 +161,7 @@ test('every car has five independent narrated soundtracks',()=>{
       assert.ok(bytes.length>300000,id+' '+lang)
       // The RAV4 retains its original soundtrack. Model S and Type R
       // use dry speech, including the Model S camera and cost chapters.
-      const tag=['chiron','divo','durango','ioniq5n','velostern','sto','gt63','grgt','gt86','elantran','camry2020','fk8','captiva','gt3rs','models','civictyper','bz4x','u9','seal','ls500h','nx350h','gx550','m2','rs7r','zr1','raptor','everest','sienna','4runner','g700','amggt3','gryaris'].includes(id)?'AutoSchema3D-Voice-1':'AutoSchema3D-Pearl-2'
+      const tag=['taycanct','chiron','divo','durango','ioniq5n','velostern','sto','gt63','grgt','gt86','elantran','camry2020','fk8','captiva','gt3rs','models','civictyper','bz4x','u9','seal','ls500h','nx350h','gx550','m2','rs7r','zr1','raptor','everest','sienna','4runner','g700','amggt3','gryaris'].includes(id)?'AutoSchema3D-Voice-1':'AutoSchema3D-Pearl-2'
       if(id!=='rav4')assert.ok(bytes.subarray(0,4096).includes(tag),
         id+' '+lang+' missing '+tag+', see tools/audio/README.md')
       const duration=id==='rav4'?169:id==='juniper'?195:['model3','models','modelx','cybertruck'].includes(id)?135:90

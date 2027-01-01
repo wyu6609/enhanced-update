@@ -23,7 +23,7 @@ export function createTourCamera(chapters,rearSuspensionView,mount,id) {
   const keys=plaid ? [[0,32,16],[4.5,48,15],[7.5,65,12]] : [[0,32,16],[4.5,52,19],[7.5,69,29]]
   for(let i=1;i<chapters.length-1;i++){
     const mode=chapters[i]
-    const port=mode==='charging'&&({seal:[220,21,246,14],ioniq5n:[211,26,238,18],bz4x:[38,22,67,14]})[id]
+    const port=mode==='charging'&&({taycanct:[-38,22,-67,14],seal:[220,21,246,14],ioniq5n:[211,26,238,18],bz4x:[38,22,67,14]})[id]
     const [a,b,c,d]=port||bearings[mode==='suspension'&&rearSuspensionView?'rear':mode]||[47,20,77,26]
     keys.push([10*i+2,a,b],[10*i+7.45,c,d])
   }

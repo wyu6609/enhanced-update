@@ -1,0 +1,15 @@
+2021 Porsche Taycan Turbo S Cross Turismo by Ddiaz Design
+https://sketchfab.com/ddiaz-design
+https://sketchfab.com/3d-models/2021-porsche-taycan-turbo-s-cross-turismo-d5f64b488a9d4978b1665139935ed59e
+
+Original model and adapted model licensed under Creative Commons
+Attribution-NonCommercial-ShareAlike 4.0 International
+https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+Adaptation for the 2022 Taycan Turbo S Cross Turismo illustration in
+AutoSchema3D. The supplied 2021 body and cockpit were scaled to axle
+stations, segmented into articulated panels, re-materialized and
+supplemented with trim, controls, front luggage bin and rear load floor.
+The donor wheel assemblies were removed in favor of the app's working
+running gear. Geometry was indexed, quantized and compressed for delivery.
+This is an illustrative adaptation. No manufacturer or artist endorsement.

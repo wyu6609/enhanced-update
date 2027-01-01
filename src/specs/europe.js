@@ -2,6 +2,16 @@
 const audi2024 = 'https://vpic.nhtsa.dot.gov/mid/home/displayfile/fe3d103e-734d-4e10-9153-ca9ec4e88a23#page=5'
 
 export const europe = {
+  taycanct: {
+    body:'wagon', seats:4, drive:'AWD', fuel:'ev', batteryKWh:93.4,
+    engine:'Dual permanent-magnet synchronous motors', transmission:'dualAxle',
+    range:202, mpge:[74,73,73], torqueNm:1050, wheelbaseMm:2904,
+    sources:[
+      'https://www.fueleconomy.gov/feg/Find.do?action=sbs&id=44796',
+      'https://newsroom.porsche.com/dam/jcr%3A45d11b14-60b6-47ef-bf12-adef0623bad4/PM_Taycan_CT_EN.pdf#page=19',
+      'https://newsroom.porsche.com/en_US/products/taycan/battery-18557.html',
+    ],
+  },
   // 2023 Competition package with the 617 hp calibration.
   f90: {
     body: 'sedan', seats: 5, drive: 'AWD', fuel: 'gas',

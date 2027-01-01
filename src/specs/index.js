@@ -16,6 +16,7 @@ const fuels = {
   diesel:'Diesel',gas:'Gasoline', hybrid:'Hybrid', mild:'Mild hybrid', phev:'Plug-in hybrid', ev:'Electric',
 }
 const transmissions = {
+  dualAxle:'Single-speed front, two-speed rear',
   sequential:'sequential',automatic:'automatic', manual:'manual', cvt:'CVT', dct:'dual-clutch', eCVT:'Electronic CVT',
   multistage:'Multistage eCVT + automatic',single:'Single-speed', hybrid:'Hybrid direct drive',
 }
@@ -50,6 +51,7 @@ export function specDetails(id) {
     ['Transmission',directory[id]?transmission:(speeds ? speeds+'-speed ' : '')+transmissions[transmission]],
   ]
   if(id==='x6')rows.push(['3D powertrain','Illustrative 48 V setup from the 2024 X6 M60i'])
+  if(id==='taycanct')rows.push(['Launch Control','560 kW'],['Battery system','800 V'],['Peak DC charging','270 kW'])
   if(car.hybrid)rows.push(
     ['Traction motor',car.motorKW+' kW'],['Hybrid battery',car.batteryVolts+' V'],
     ['Engine torque',car.engineTorque+' lb-ft'],['Motor torque',car.motorTorque+' lb-ft'],

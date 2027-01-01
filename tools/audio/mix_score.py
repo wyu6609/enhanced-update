@@ -25,6 +25,7 @@ if not FFMPEG:
 SCORE = Path(__file__).with_name('pearl.flac')
 TAG = b'AutoSchema3D-Pearl-2'
 VOICE_ONLY = {
+    'taycanct',
     'chiron', 'divo', 'durango', 'ioniq5n', 'velostern', 'sto', 'gt63', 'gt86', 'grgt',
     'elantran', 'camry2020', 'fk8', 'captiva', 'gt3rs', 'models', 'civictyper', 'bz4x', 'u9', 'seal', 'gx550', 'ls500h', 'nx350h',
     'm2', 'rs7r', 'zr1', 'raptor', 'everest', 'sienna', '4runner', 'gryaris', 'g700', 'amggt3',
