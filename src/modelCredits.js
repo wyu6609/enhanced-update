@@ -1,4 +1,5 @@
 import donors from './cars/donors.json' with {type:'json'}
+import {models} from './cars/models.js'
 
 const exteriorCredits = {
   ...donors,
@@ -44,3 +45,18 @@ export const modelCredits=Object.entries(exteriorCredits)
     via:study?'https://vision-less.com/'+study+'?lang=en':null,
   }))
   .sort((a,b)=>a.author.localeCompare(b.author,'en')||a.title.localeCompare(b.title,'en'))
+
+// Keep the original attribution records intact and group only their presentation.
+const standaloneMakes={rav4:'Toyota',juniper:'Tesla'}
+const otherAssets='Other assets'
+const creditMake=id=>standaloneMakes[id]??models[id]?.make??otherAssets
+const byLabel=new Intl.Collator('en',{numeric:true,sensitivity:'base'})
+const byMake=new Map()
+for(const credit of modelCredits){
+  const make=creditMake(credit.id)
+  if(!byMake.has(make))byMake.set(make,[])
+  byMake.get(make).push(credit)
+}
+export const modelCreditGroups=[...byMake]
+  .sort(([a],[b])=>a===otherAssets?1:b===otherAssets?-1:byLabel.compare(a,b))
+  .map(([make,credits])=>({make,credits:[...credits].sort((a,b)=>byLabel.compare(a.title,b.title))}))

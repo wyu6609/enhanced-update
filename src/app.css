@@ -152,6 +152,9 @@ dialog::backdrop{background:#0b12243d;backdrop-filter:blur(5px)}
 .modelCredits[open] summary svg:last-child{transform:rotate(180deg)}
 .modelCredits summary:hover{color:var(--red)}
 .sheet .modelCredits p{font-size:13px;line-height:1.5;margin:0 0 12px}
+.modelCredits .creditGroup{margin:16px 0 0;padding:0;min-width:0}
+.modelCredits .creditGroup:first-of-type{margin-top:4px}
+.modelCredits .creditMake{margin:0 0 5px;font-size:12px;line-height:1.4;font-weight:700;color:var(--interface-text-accent,var(--red))}
 .modelCredits ul{padding:0;list-style:none;margin:0}
 .modelCredits li{border-top:1px solid var(--line);padding:6px 0}
 .modelCredits .modelSource{font-size:14px;line-height:1.35;overflow-wrap:anywhere;padding:7px 0;margin:0}

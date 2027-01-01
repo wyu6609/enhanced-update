@@ -1,5 +1,5 @@
 import {useText} from './uiText.js'
-import {modelCredits} from './modelCredits.js'
+import {modelCreditGroups} from './modelCredits.js'
 import {commonText} from './commonText.js'
 import React,{useState,useEffect,useRef} from 'react'
 import {Play,MessageSquare,ArrowRight,X,Check,CarFront,Github,UserRound,ArrowUpRight,Box,ChevronDown} from 'lucide-react'
@@ -98,19 +98,23 @@ function AboutLinks(){
     <details className="modelCredits">
       <summary><Box size={19} aria-hidden="true"/>{t('Model credits')}<ChevronDown size={17} aria-hidden="true"/></summary>
       <p>{t('Adapted from Sketchfab for AutoSchema3D. Select a model to see the original or its license to see the changes.')}</p>
-      <ul>
-        {modelCredits.map(({id,title,author,source,terms,notice,via})=>
-          <li key={id}>
-            <a className="modelSource" href={source} target="_blank" rel="noopener noreferrer">
-              <span>{title}<small>{author}</small></span>
-              <ArrowUpRight size={15} aria-label={t('Opens in a new tab')}/>
-            </a>
-            <div>
-              <a href={'./'+notice} target="_blank" rel="noopener noreferrer">{terms}</a>
-              {via&&<a href={via} target="_blank" rel="noopener noreferrer">Visionless</a>}
-            </div>
-          </li>)}
-      </ul>
+      {modelCreditGroups.map(({make,credits})=>
+        <section className="creditGroup" key={make} aria-label={make}>
+          <h4 className="creditMake">{t(make)}</h4>
+          <ul>
+            {credits.map(({id,title,author,source,terms,notice,via})=>
+              <li key={id}>
+                <a className="modelSource" href={source} target="_blank" rel="noopener noreferrer">
+                  <span>{title}<small>{author}</small></span>
+                  <ArrowUpRight size={15} aria-label={t('Opens in a new tab')}/>
+                </a>
+                <div>
+                  <a href={'./'+notice} target="_blank" rel="noopener noreferrer">{terms}</a>
+                  {via&&<a href={via} target="_blank" rel="noopener noreferrer">Visionless</a>}
+                </div>
+              </li>)}
+          </ul>
+        </section>)}
     </details>
   </>
 }
