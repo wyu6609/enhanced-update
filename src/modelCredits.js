@@ -2,6 +2,17 @@ import donors from './cars/donors.json' with {type:'json'}
 
 const exteriorCredits = {
   ...donors,
+  accord:['2021 Honda Accord','Ddiaz Design','2021-honda-accord-e742636e46814de5af1568542e7c9bdb',null,'BY-NC-SA'],
+  taycanct:['2021 Porsche Taycan Turbo S Cross Turismo','Ddiaz Design','2021-porsche-taycan-turbo-s-cross-turismo-d5f64b488a9d4978b1665139935ed59e',null,'BY-NC-SA'],
+  mustang:['2024 Ford Mustang GT','Ddiaz Design','2024-ford-mustang-gt-16f0753d26a04a089223f2d9107a777f',null,'BY-NC-SA','CREDITS.md'],
+  elantra:['2021 Hyundai Elantra','KOElkast1007','2021-hyundai-elantra-19ea8faf080140429e83fc6968fcfae1',null,'Standard'],
+  crv:['2025 Honda CR-V 1.5 VTEC Turbo CVT','Palma123 JAAT','2025-honda-cr-v-15-vtec-turbo-cvt-91c6673859444597bf006a0ef8570005',null,'BY'],
+  sonata:['Hyundai Sonata 2024 (SEL and Hybrid Blue)','Nieve5677','hyundai-sonata-2024-3fa9a81188344d53b7e2bb893082a3d7',null,'BY'],
+  highlander:['Toyota Highlander 2020','ItsDiyor','toyota-highlander-2020-ff144d062f244a3ebfae71bc2a41564b',null,'BY'],
+  corolla:['Toyota Corolla 2020','ItsDiyor','toyota-corolla-2020-6d7d34ee42734d1ab28a6b1f1c5fc4fc',null,'BY'],
+  x6:['2022 BMW X6M Competition','Es-star kings','2022-bmw-x6m-competition-7e5665c023c24938bc06c2872ea30cc1',null,'BY'],
+  gr86:['2022 Toyota GR86 - EU','Ddiaz Design','2022-toyota-gr86-eu-2724aadbf88b4706a26cf7d1b2332d0c',null,'BY-NC-SA'],
+  m3:['BMW M3 Competition, modified','VTX','bmw-m3-competition-641603169bfa4285a297a59883c653de',null,'BY-NC-SA'],
   santafe:['2024 Hyundai Santa Fe','KOElkast1007','2024-hyundai-santa-fe-a1ee29b80c844b13ba56ac7e28971a53',null,'Standard'],
   g700:['2020 Mercedes-Benz G-Class AMG G 63','Ddiaz Design','2020-mercedes-benz-g-class-amg-g-63-64db1862be754722bbf4f23695bf06a5',null,'BY-NC-SA'],
   traffic:['Low Poly cars pack','matisosanimation','low-poly-cars-pack-1d942e1a2f564690a5d703fdc08657b3'],
@@ -24,11 +35,11 @@ const exteriorCredits = {
 // unlicensed input must never inherit another car's Sketchfab attribution.
 export const modelCredits=Object.entries(exteriorCredits)
   .filter(([,entry])=>entry[4]!=='Local')
-  .map(([id,[title,author,asset,study,license='BY']])=>({
+  .map(([id,[title,author,asset,study,license='BY',noticeFile='CREDITS.txt']])=>({
     id,title,author,
     source:'https://sketchfab.com/3d-models/'+asset,
     terms:license==='Standard'?'Sketchfab Standard':'CC '+license+' 4.0',
-    notice:id==='traffic'?'THIRD-PARTY-NOTICES.txt':id+'/CREDITS.txt',
+    notice:id==='traffic'?'THIRD-PARTY-NOTICES.txt':id+'/'+noticeFile,
     via:study?'https://vision-less.com/'+study+'?lang=en':null,
   }))
   .sort((a,b)=>a.author.localeCompare(b.author,'en')||a.title.localeCompare(b.title,'en'))

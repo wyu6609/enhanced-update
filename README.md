@@ -94,6 +94,17 @@ These Sketchfab models were adapted for AutoSchema3D. Changes include scaling, s
 
 | Original model | Creator | License and notes |
 | --- | --- | --- |
+| [2021 Honda Accord](https://sketchfab.com/3d-models/2021-honda-accord-e742636e46814de5af1568542e7c9bdb) | Ddiaz Design | [CC BY-NC-SA 4.0](public/accord/CREDITS.txt) |
+| [2021 Porsche Taycan Turbo S Cross Turismo](https://sketchfab.com/3d-models/2021-porsche-taycan-turbo-s-cross-turismo-d5f64b488a9d4978b1665139935ed59e) | Ddiaz Design | [CC BY-NC-SA 4.0](public/taycanct/CREDITS.txt) |
+| [2024 Ford Mustang GT](https://sketchfab.com/3d-models/2024-ford-mustang-gt-16f0753d26a04a089223f2d9107a777f) | Ddiaz Design | [CC BY-NC-SA 4.0](public/mustang/CREDITS.md) |
+| [2021 Hyundai Elantra](https://sketchfab.com/3d-models/2021-hyundai-elantra-19ea8faf080140429e83fc6968fcfae1) | KOElkast1007 | [Sketchfab Standard](public/elantra/CREDITS.txt) |
+| [2025 Honda CR-V 1.5 VTEC Turbo CVT](https://sketchfab.com/3d-models/2025-honda-cr-v-15-vtec-turbo-cvt-91c6673859444597bf006a0ef8570005) | Palma123 JAAT | [CC BY 4.0](public/crv/CREDITS.txt) |
+| [Hyundai Sonata 2024 (SEL and Hybrid Blue)](https://sketchfab.com/3d-models/hyundai-sonata-2024-3fa9a81188344d53b7e2bb893082a3d7) | Nieve5677 | [CC BY 4.0](public/sonata/CREDITS.txt) |
+| [Toyota Highlander 2020](https://sketchfab.com/3d-models/toyota-highlander-2020-ff144d062f244a3ebfae71bc2a41564b) | ItsDiyor | [CC BY 4.0](public/highlander/CREDITS.txt) |
+| [Toyota Corolla 2020](https://sketchfab.com/3d-models/toyota-corolla-2020-6d7d34ee42734d1ab28a6b1f1c5fc4fc) | ItsDiyor | [CC BY 4.0](public/corolla/CREDITS.txt) |
+| [2022 BMW X6M Competition](https://sketchfab.com/3d-models/2022-bmw-x6m-competition-7e5665c023c24938bc06c2872ea30cc1) | Es-star kings | [CC BY 4.0](public/x6/CREDITS.txt) |
+| [2022 Toyota GR86 - EU](https://sketchfab.com/3d-models/2022-toyota-gr86-eu-2724aadbf88b4706a26cf7d1b2332d0c) | Ddiaz Design | [CC BY-NC-SA 4.0](public/gr86/CREDITS.txt) |
+| [BMW M3 Competition, modified](https://sketchfab.com/3d-models/bmw-m3-competition-641603169bfa4285a297a59883c653de) | VTX | [CC BY-NC-SA 4.0](public/m3/CREDITS.txt) |
 | [Ford Everest Sport 2023](https://sketchfab.com/3d-models/ford-everest-sport-2023-c37bec0353a94f90a3acbe09ceb3aecf) | Asadawut.Kaewma | [CC BY 4.0](public/everest/CREDITS.txt) |
 | [2019 Chevrolet Corvette ZR1](https://sketchfab.com/3d-models/2019-chevrolet-corvette-zr1-92b1b185b0d44847b0d099a787f8ed12) | Ddiaz Design | [CC BY 4.0](public/zr1/CREDITS.txt) |
 | [2020 Mercedes-Benz G-Class AMG G 63](https://sketchfab.com/3d-models/2020-mercedes-benz-g-class-amg-g-63-64db1862be754722bbf4f23695bf06a5) | Ddiaz Design | [CC BY-NC-SA 4.0](public/g700/CREDITS.txt) |
