@@ -1,0 +1,11 @@
+2021 Hyundai Elantra by KOElkast1007
+https://sketchfab.com/koelkastasbers
+https://sketchfab.com/3d-models/2021-hyundai-elantra-19ea8faf080140429e83fc6968fcfae1
+Source license identified in upload as Sketchfab Standard
+https://sketchfab.com/licenses
+
+Embedded viewer adaptation for AutoSchema3D. The supplied shell, glass,
+lamps, door panels and mirrors have been regrouped and aligned to the U.S.
+SE wheelbase and overall dimensions. The custom running gear, cockpit,
+engine and IVT illustrations come from the app. Trim and fit are approximate.
+The source model is not included as a standalone download.

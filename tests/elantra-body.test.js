@@ -21,8 +21,8 @@ test('CN7 PE fascia returns, steep rear glass and door folds meet across cuts',(
     screen(0,s).forEach((v,j)=>near(v,side(s,cowl,belt(cowl))[j],1e-9))
     backlight(0,s).forEach((v,j)=>near(v,side(s,rx,belt(rx))[j],1e-9))
   }
-  near(nose(0,.284)[0],-2.28)
-  near(tail(0,.492)[0],2.43)
+  near(nose(0,.284)[0],-2.255)
+  near(tail(0,.492)[0],2.42)
   near(config.clearance,.135)
   near(valley(-.295),kick(-.295))
   for(const x of [-.12,.145,.37,.56]){
@@ -61,7 +61,7 @@ for(const tier of ['Low','Medium','High'])test(tier+' Elantra SE envelope, cloth
   const b=bounds(body),m=bounds(mirrors)
   near(b.min.x,config.front)
   near(b.max.x,config.rear)
-  near(b.max.x-b.min.x,4.71)
+  near(b.max.x-b.min.x,4.675)
   near(b.max.y,1.415)
   near(b.max.z-b.min.z,1.825)
   near(m.max.z-m.min.z,1.96)

@@ -1,4 +1,11 @@
-# 18 · 2024 Hyundai Elantra SE FWD · US CN7 PE
+# 18 · 2021 Hyundai Elantra SE FWD · US CN7
+
+The uploaded pre-facelift shell replaces the 2024 exterior in the viewer. Its axles align to the 2,720 mm wheelbase. The [2021 owner's manual](https://sweb2-owners.hyundaiusa.com/content/dam/hyundai/us/myhyundai/manuals/glovebox-manual/2021/elantra/2021-Elantra-Owners-Manual.pdf#page=22) lists 4,675 × 1,825 × 1,415 mm and tracks of 1,593 / 1,604 mm with 195/65 R15 tires. The [launch dimensions](https://www.prnewswire.com/news-releases/all-new-2021-hyundai-elantra-and-elantra-hybrid-make-world-premiere-in-hollywood-301025793.html) put the front and rear overhangs at 35.2 and 41.7 inches, approximately 895 and 1,060 mm. The [SE fuel economy](https://www.edmunds.com/hyundai/elantra/2021/sedan/st-401845374/features-specs/) is 33/43/37 mpg.
+
+The existing 2.0 L IVT, controls, seats and 15-inch wheels remain. See public/elantra/CREDITS.txt for donor details. The following archival notes describe the original procedural fallback.
+
+## 2024 procedural reference
+
 
 ## Reference configuration
 

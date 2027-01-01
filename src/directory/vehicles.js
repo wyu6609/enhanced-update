@@ -57,15 +57,14 @@ export const vehicles = {
     ],
   },
   elantra: {
-    make: 'Hyundai', name: 'Hyundai Elantra', year: 2024, trim: 'SE', kind: 'sedan', cockpit: true,
-    length: 4710, width: 1825, height: 1415, wheelbase: 2720, frontTrack: 1593, rearTrack: 1604, clearance: 135,
+    make: 'Hyundai', name: 'Hyundai Elantra', year: 2021, trim: 'SE', kind: 'sedan', cockpit: true,
+    length: 4675, frontOverhang: 895, width: 1825, height: 1415, wheelbase: 2720, frontTrack: 1593, rearTrack: 1604, clearance: 135,
     tire: '195/65R15', drive: 'FWD', engine: '2.0L I4', cc: 1999, bore: 81, stroke: 97, hp: 147, torque: 132,
-    transmission: 'CVT', frontSuspension: 'MacPherson', rearSuspension: 'Torsion beam', seats: 5, mpg: [32,41,36],
+    transmission: 'CVT', frontSuspension: 'MacPherson', rearSuspension: 'Torsion beam', seats: 5, mpg: [33,43,37],
     sources: [
-      'https://ownersmanual.hyundai.com/full_webhelp/CN7/2024/en_US/id70d45014823.html',
-      'https://cdn.dealereprocess.org/cdn/servicemanuals/hyundai/2024-elantra.pdf',
-      'https://www.new-cars.com/hyundai/elantra/2024/specs.html',
-      'https://www.caranddriver.com/hyundai/elantra/specs/2024/hyundai_elantra_hyundai-elantra_2024',
+      'https://sweb2-owners.hyundaiusa.com/content/dam/hyundai/us/myhyundai/manuals/glovebox-manual/2021/elantra/2021-Elantra-Owners-Manual.pdf#page=22',
+      'https://www.prnewswire.com/news-releases/all-new-2021-hyundai-elantra-and-elantra-hybrid-make-world-premiere-in-hollywood-301025793.html',
+      'https://www.edmunds.com/hyundai/elantra/2021/sedan/st-401845374/features-specs/',
     ],
   },
   mazda3: {
