@@ -294,6 +294,21 @@ main.draftingViewer.studio360{height:auto;min-height:100dvh;background:var(--pap
  .draftingViewer.studio360 .draftDock:has(.draftTransparency) .draftSpread input,.draftingViewer.studio360 .draftDock:has(.draftTransparency) .draftSpread output{visibility:hidden}
  .draftingViewer.studio360 .draftTransparency .transparency{width:100%;height:25px;padding:0}
 }
+/* Keep the tablet animation toolbar inside the viewport when the return button is present. */
+@media(min-width:721px) and (max-width:960px){
+ .draftingViewer.film>header:has(.modeToggle){padding-inline:var(--pad);gap:10px;min-width:0}
+ .draftingViewer.film>header:has(.modeToggle) .brand{flex:none;white-space:nowrap;font-size:20px;gap:5px}
+ .draftingViewer.film>header:has(.modeToggle) .draftViewerNav{flex:1 1 auto;min-width:0;margin:0;justify-content:center;gap:6px}
+ .draftingViewer.film>header:has(.modeToggle) .draftViewerNav :is(a,button){font-size:12px;gap:4px;padding-inline:3px;white-space:normal;text-align:center;line-height:1.2}
+ .draftingViewer.film>header:has(.modeToggle) .tools{flex:none;gap:7px}
+ .draftingViewer.film>header:has(.modeToggle) .tools .language{gap:5px;white-space:nowrap}
+ .draftingViewer.film>header:has(.modeToggle) .tools>.icon{width:34px;height:36px}
+ .draftingViewer.film>header:has(.modeToggle) .tools .modeToggle{flex:none;padding-inline:10px;white-space:nowrap}
+}
+@media(min-width:721px) and (max-width:780px){
+ .draftingViewer.film>header:has(.modeToggle) .tools .language{width:34px;flex:none}
+ .draftingViewer.film>header:has(.modeToggle) .tools .language span,.draftingViewer.film>header:has(.modeToggle) .tools .language svg:last-child{display:none}
+}
 /* Keep the animation header inside narrow viewports, including translated labels. */
 @media(max-width:720px){
  .draftingViewer.film>header{padding-inline:clamp(8px,3vw,14px);gap:6px;min-width:0}
