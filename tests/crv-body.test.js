@@ -144,3 +144,26 @@ test('Glossy CR-V body carries the matching hybrid cabin trim and glass through 
     assert.equal(get('Laminated windshield').quaternion.w,1)
   }
 })
+
+for(const tier of ['Low','High'])test(tier+' Sport Touring bolsters, restraints and bench clear the console and door cards',()=>{
+  const seats=new Map()
+  body({cabinOnly:true,profile:{tier},part(name){
+    const g=new Group()
+    if(/seat/i.test(name))seats.set(name,g)
+    return g
+  }})
+  assert.equal(seats.size,5)
+  for(const [name,g] of seats){
+    const {min,max}=bounds(g)
+    assert.ok(min.y>=.389 && max.y<1.53,name)
+    assert.ok(Math.max(Math.abs(min.z),Math.abs(max.z))<.667,name)
+    if(name.includes('sport'))assert.ok(min.z>.12 || max.z<-.12,name)
+    if(name.startsWith('Centre'))continue
+    const byFinish=label=>g.children.find(m=>m.material.name===label)
+    const insert=byFinish('Perforated leather')
+    assert.ok(byFinish('Orange stitching') && byFinish('Belt release'),name)
+    assert.ok(bounds(insert).max.y>1 && bounds(insert).min.y<.7,name)
+    assert.ok(bounds(byFinish('Charcoal leather')).max.y>1.4,name)
+    if(tier==='Low')assert.ok(g.children.reduce((n,m)=>n+m.geometry.index.count/3,0)<9000)
+  }
+})

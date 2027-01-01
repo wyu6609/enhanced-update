@@ -4,6 +4,7 @@ import {continuousTrim} from '../directory/continuousTrim.js'
 import {between,surfaces} from './crvSections.js'
 import {crvFront} from './crvFront.js'
 import {crvRear} from './crvRear.js'
+import {crvSeats} from './crvSeats.js'
 import {crvControls} from './crvControls.js'
 
 // RS6. Coordinates in metres, X rearward, Z to the driver's side.
@@ -435,61 +436,10 @@ function mirror(c,s){
 
 
 function seats(c){
-  const {begin,skin,bead,box,rod,black,silver,trim,seal}=c
-  const leather=material('Charcoal leather',0x22252a,.11,.578)
-  const fabric=material('Perforated leather',0x35383f,.077,.709)
-  const orange=material('Orange stitching',0xc45e2d,.12,.46,0x210300)
+  const leather=material('Charcoal leather',0x26282d,.035,.5)
+  const fabric=material('Dashboard pad',0x35383f,.077,.709)
   const floor=.389
-  for(const fore of [true,false]){
-    const set=fore?[-1,1]:[-1,0,1]
-    for(const s of set){
-      const z=fore?.39*s:.454*s,x=fore?-.233:.761
-      const y=fore?.602:.625,w=fore?.524:s?.481:.422
-      const name=fore?label(s)+' sport seat':(s?('Rear '+(s>0?'left':'right')):'Centre')+' second-row seat'
-      begin(name,[fore?-.283:.385,fore?.841:1.135,z*1.72],'cab')
-      for(const k of [-1,1]){
-        if(fore){
-          box(black,x,.424,z+k*.171,.482,.061,.038,.011)
-          box(trim,x+.017,.48,z+k*.171,.365,.071,.036,.008)
-        }
-        const side=z+k*(w*.5-.052)
-        box(leather,x-.016,y+.019,side,.407,.093,.089,.038)
-        bead(orange,span(x-.199,x+.145,19).map(x=>[x,y+.06,side-.029*k]),.0025)
-      }
-      box(leather,x,y-.021,z,fore?.487:.466,fore?.151:.146,w-.014,.058)
-      box(fabric,x-.028,y+.044,z,.364,.051,w*.654,.023)
-      const head=fore?1.341:s?1.289:1.179
-      const back=(t,v,d=0)=>{
-        const curve=.035*Math.sin(Math.PI*t)
-        return [x+.11+t*.118-curve-.063*v*v+d,y+.018+(head-y-.109)*t,
-          z+v*(w*.454-.036*t*t)]
-      }
-      skin(fabric,seq(26,t=>span(-.654,.654,29).map(v=>back(t,v))))
-      skin(leather,seq(26,t=>span(1,-1,24).map(v=>{
-        const [x,y,z]=back(t,v)
-        return [x+.112+.059*v*v,y,z]
-      })))
-      for(const k of [-1,1]){
-        skin(leather,seq(26,t=>{
-          const [x,h,p]=back(t,k)
-          return [back(t,k*.654),back(t,k*.733,-.009),back(t,k*.941),
-            [x+.027,h,p+.009*k],[x+.126,h,p+.009*k],[x+.171,h,p]]
-        }))
-        bead(orange,seq(23,t=>back(t,k*.746,-.01)),.0025)
-        rod(silver,[x+.238,head-.169,z+.069*k],[x+.238,head-.053,z+.069*k],.008)
-      }
-      for(const t of [0,1])skin(leather,span(-1,1,24).map(v=>[back(t,v),back(t,v,.112+.059*v*v)]))
-      box(leather,x+.228,head,z,.162,.188,w*.558,.059)
-      box(fabric,x+.154,head,z,.026,.135,w*.421,.012)
-      if(fore){
-        box(trim,x+.033,y-.074,z+s*.238,.342,.077,.033,.013)
-        box(black,x-.036,y-.071,z+s*.254,.088,.021,.015,.007)
-      }
-      const buckle=[x+.122,y+.077,z+(s>0?-1:1)*w*.483]
-      box(black,...buckle,.053,.076,.034,.009)
-      box(orange,buckle[0],buckle[1]+.035,buckle[2],.036,.012,.021,.004)
-    }
-  }
+  crvSeats(c,leather)
   crvControls({...c,floor,dash:-.879,h:1.14,W:.93345,leather,fabric,
     lcd:material('Display',0x122235,.2,.15,0x071327),ink:material('White gauge marks',0xd6e8fc,.11,.159,0x4b637e)})
 }

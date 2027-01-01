@@ -55,3 +55,9 @@ Use `node --test tests/crv-body.test.js tests/platform.test.js` for the envelope
 [back]: https://www.mcgrathhondaelgin.com/viewdetails/new/7fars6h93te104127/2026-honda-cr-v-hybrid-4d-sport-utility
 [exit]: https://hdaa-a.hondadealers.com/cr-v/cr-v-specs-feature-modals/dual-chrome-exhaust-finishers?stub=0
 [cab]: https://www.bravohondavictoria.com/honda-hr-v-vs-cr-v/
+
+## 2026 Sport Touring Hybrid cabin
+
+The [Honda seating guide](https://www.hondainfocenter.com/2026/CR-V/Feature-Guide/Interior-Features/Seating/) identifies perforated leather with orange stitching. The [interior gallery](https://automobiles.honda.com/2026/cr-v?tw=hybrid) informed the horizontal inserts, shaped bolsters and head restraints. The rear center armrest is stowed. The five selectable seat groups retain their service offsets.
+
+[Honda interior measurements](https://www.hondainfocenter.com/2026/CR-V/Feature-Guide/Specifications/) list 55.6 and 52.6 inches of hip room and 57.9 and 55.9 inches of shoulder room for the front and rear rows. These are cabin clearances. Upholstery sections, stitching pitch and adjustment switches are estimated from photographs. Low and Medium detail omit the perforation shader.
