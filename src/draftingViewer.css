@@ -380,3 +380,36 @@ main.draftingViewer.studio360{height:auto;min-height:100dvh;background:var(--pap
  .draftingViewer.studio360 .stage .orbit .icon svg{width:15px;height:15px}
  .draftingViewer.studio360 .stage .orbit .icon.active{background:var(--tint);color:var(--red)}
 }
+
+/* Tablet sheet: fit the available visual viewport, with scrolling only inside the component list. */
+@media (min-width:721px) and (max-width:1366px){
+ html:has(.draftingViewer.studio360),body:has(.draftingViewer.studio360),#root:has(.draftingViewer.studio360){
+  height:100%;min-height:0;overflow:hidden;overscroll-behavior:none
+ }
+ main.draftingViewer.studio360{
+  height:100dvh;min-height:0;overflow:hidden;overscroll-behavior:none;padding-bottom:env(safe-area-inset-bottom)
+ }
+ .draftingViewer.studio360 .stage{
+  flex:1 1 0%;height:auto;min-height:0;grid-template-rows:104px minmax(0,1fr) 102px
+ }
+ .draftingViewer.studio360 .stage .viewport{min-height:0;min-width:0}
+ .draftingViewer.studio360 .stage .draftParts{min-height:0;min-width:0}
+ .draftingViewer.studio360 .draftPartsList{overflow-y:auto;overscroll-behavior-y:contain;touch-action:pan-y}
+ .draftingViewer.studio360.focus .stage{grid-template-rows:minmax(0,1fr) auto;min-height:0}
+ .draftingViewer.studio360.seated .stage{grid-template-rows:minmax(0,1fr);grid-template-areas:"car";min-height:0}
+}
+/* Landscape iPads can have substantially less height while Safari's bars are visible. */
+@media (min-width:721px) and (max-width:1366px) and (max-height:740px){
+ .draftingViewer.studio360>header{height:64px}
+ .draftingViewer.studio360:not(.focus):not(.seated) .stage{grid-template-rows:104px minmax(0,1fr) 84px}
+ .draftingViewer.studio360:not(.focus):not(.seated) .identity{padding-block:10px}
+ .draftingViewer.studio360 .draftPresets{padding-top:16px}
+ .draftingViewer.studio360 .identity .viewTools{bottom:5px}
+ .draftingViewer.studio360 .draftDock{padding-block:10px}
+ .draftingViewer.studio360 .orbit{top:122px}
+}
+
+/* The JSX uses mobile controls through 830px, including narrow iPads. */
+@media (min-width:721px) and (max-width:830px){
+ .draftingViewer.studio360.mobileViewer .stage .orbit .xray{display:flex;flex-direction:column;gap:0;font-size:9px;line-height:1.1}
+}
