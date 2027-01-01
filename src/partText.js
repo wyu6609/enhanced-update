@@ -3,6 +3,20 @@ import {uiLocale} from './uiText.js'
 // Short film callouts and selected assemblies use the same display text.
 // Columns are Simplified Chinese, Hindi and Bengali.
 const names={
+  "battery cooling plate and manifolds":["电池冷却板和歧管","बैटरी कूलिंग प्लेट और मैनिफोल्ड","ব্যাটারির কুলিং প্লেট ও ম্যানিফোল্ড"],
+  "high-voltage cell module row #":["高压电池模组第#排","उच्च वोल्टेज सेल मॉड्यूल की पंक्ति #","উচ্চ ভোল্টেজ সেল মডিউলের সারি #"],
+  "battery management and high voltage contactors":["电池管理系统和高压接触器","बैटरी प्रबंधन और उच्च वोल्टेज कॉन्टैक्टर","ব্যাটারি ব্যবস্থাপনা ও উচ্চ ভোল্টেজ কন্টাক্টর"],
+  "stator and hairpin windings":["定子和发卡式绕组","स्टेटर और हेयरपिन वाइंडिंग","স্টেটর ও হেয়ারপিন উইন্ডিং"],
+  "pulse inverter":["脉冲逆变器","पल्स इन्वर्टर","পালস ইনভার্টার"],
+  "two-speed planetary launch stage":["两挡变速器起步行星齿轮组","दो गियर वाली प्रणाली का शुरुआती प्लैनेटरी गियर सेट","দুই গতির গিয়ারবক্সের শুরুর প্ল্যানেটারি গিয়ার সেট"],
+  "aluminium underbody and crash rails":["铝制底板和防撞纵梁","एल्युमिनियम तल और टक्कर सुरक्षा बीम","অ্যালুমিনিয়ামের তলদেশ ও সংঘর্ষ সুরক্ষা বিম"],
+  "onboard charger and dc converter":["车载充电器和直流转换器","ऑनबोर्ड चार्जर और डीसी कन्वर्टर","অনবোর্ড চার্জার ও ডিসি কনভার্টার"],
+  "combined ac and dc charging cable":["交直流充电电缆","एसी और डीसी चार्जिंग केबल","এসি ও ডিসি চার্জিং কেবল"],
+  "sport seats":["运动座椅","स्पोर्ट सीटें","স্পোর্টস আসন"],
+  "instrument panel and displays":["仪表板和显示屏","इंस्ट्रूमेंट पैनल और डिस्प्ले","ইন্সট্রুমেন্ট প্যানেল ও ডিসপ্লে"],
+  "cabin carpet":["车内地毯","केबिन का कालीन","কেবিনের কার্পেট"],
+  "rearview mirror":["内后视镜","रियरव्यू मिरर","রিয়ারভিউ মিরর"],
+  "ccs charging socket":["CCS充电插座","CCS चार्जिंग सॉकेट","CCS চার্জিং সকেট"],
   "wheel speed sensor and lead":["轮速传感器和线束","पहिया गति सेंसर और तार","চাকার গতি সেন্সর ও তার"],
   "integrated brake hydraulic block":["集成式制动液压模块","एकीकृत ब्रेक हाइड्रॉलिक ब्लॉक","সমন্বিত ব্রেক হাইড্রোলিক ব্লক"],
   "brake fluid reservoir and level sensor":["制动液储罐和液位传感器","ब्रेक द्रव टंकी और स्तर सेंसर","ব্রেক তরলের ট্যাঙ্ক ও স্তর সেন্সর"],
