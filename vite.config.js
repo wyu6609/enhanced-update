@@ -43,7 +43,7 @@ export function routeDocument(template, directory, preload) {
     tags.push(preload.main, preload.viewer, preload[id])
     // The browser can start the current car's large archive while parsing
     // modules. Keep other vehicles, Home and the catalog off this path.
-    const panels = (id === 'sonata' || id === 'sonatahybrid') ? 'sonata/body.bin' : id === 'elantra' ? 'elantra/body.bin' : id === 'mustang' ? 'mustang/body.bin' : id === 'highlander' ? 'highlander/body.bin' : id === 'gr86' ? 'gr86/2022.bin' : id === 'corolla' ? 'corolla/body.bin' : id === 'accord' ? 'accord/body.bin' : id === 'taycanct' ? 'taycanct/body.bin' : id === 'crv' ? 'crv/body.bin' : id === 'x6' ? 'x6/body.bin' : id === 'm3' ? 'm3/modified.glb' : id === 'rav4' ? 'rav4/hybrid-v2.dat' : id === 'modelx' ? 'modelx/geometry.dat'
+    const panels = (id === 'sonata' || id === 'sonatahybrid') ? 'sonata/body.bin' : id === 'elantra' ? 'elantra/body.bin' : (id === 'mustang' || id === 'sentra') ? id+'/body.bin' : id === 'highlander' ? 'highlander/body.bin' : id === 'gr86' ? 'gr86/2022.bin' : id === 'corolla' ? 'corolla/body.bin' : id === 'accord' ? 'accord/body.bin' : id === 'taycanct' ? 'taycanct/body.bin' : id === 'crv' ? 'crv/body.bin' : id === 'x6' ? 'x6/body.bin' : id === 'm3' ? 'm3/modified.glb' : id === 'rav4' ? 'rav4/hybrid-v2.dat' : id === 'modelx' ? 'modelx/geometry.dat'
       : id === 'juniper' ? 'juniper/juniper-v3.dat'
       : Object.hasOwn(donors,fleetSource(id)) ? fleetSource(id)+'/body.bin' : null
     if (panels) tags.push('<link rel="preload" as="fetch" crossorigin href="./' + panels + '">')
@@ -95,7 +95,7 @@ export function offlineChunks(bundle) {
       files.add(donor+'/body.bin')
     }
     if (name==='sonata'||name==='sonatahybrid') files.add('sonata/body.bin')
-    if (name==='mustang') files.add('mustang/body.bin')
+    if (name==='mustang'||name==='sentra') files.add(name+'/body.bin')
     if (name==='gr86') files.add('gr86/2022.bin')
     if (Object.hasOwn(collectionModels,name)||name==='wrx'||name==='santafe'||name==='accord'||name==='taycanct'||name==='crv'||name==='x6'||name==='highlander'||name==='elantra'||name==='corolla') files.add(name+'/body.bin')
     if(name==='m3'){
