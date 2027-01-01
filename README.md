@@ -60,6 +60,8 @@ Check the cutaway against drivetrain references. For EVs show motors and the bat
 
 GitHub Pages serves the app. Your browser loads the selected vehicle, renders it in 3D and plays the narrated tour.
 
+**[Open the interactive Browser Architecture Lab](https://wyu6609.github.io/AutoSchema3D/docs/architecture-guide.html)** - explore the request-to-pixels pipeline, React and Three.js integration, CPU/GPU/RAM, model caching, rendering loops, and cloud GPU streaming. Includes a live WebGL teaching demo based on the enhanced-update architecture. [Self-contained HTML source](https://github.com/wyu6609/AutoSchema3D/blob/main/public/docs/architecture-guide.html).
+
 ![GitHub Actions builds the site for GitHub Pages. React, Three.js and WebGL 2 run in the browser.](docs/architecture.svg)
 
 ## Local development
