@@ -1,0 +1,12 @@
+Hyundai Sonata 2024 by Nieve5677 (https://sketchfab.com/niev)
+https://sketchfab.com/3d-models/hyundai-sonata-2024-3fa9a81188344d53b7e2bb893082a3d7
+Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+
+AutoSchema3D adapted the supplied GLB into a shared, compressed exterior
+for the Sonata SEL and Sonata Hybrid Blue. Changes include resizing,
+simplification, removal of donor wheels and trim-specific side emblems,
+segmentation for independently opening doors, hood and trunk, replacement
+finishes and glazing, body liners and a Hybrid badge. The apps provide
+the cabin, running gear and powertrain separately. The donor is a visual
+approximation of these two trims, not a factory scan of either one.
