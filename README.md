@@ -96,6 +96,7 @@ These Sketchfab models were adapted for AutoSchema3D. Changes include scaling, s
 | --- | --- | --- |
 | [2021 Honda Accord](https://sketchfab.com/3d-models/2021-honda-accord-e742636e46814de5af1568542e7c9bdb) | Ddiaz Design | [CC BY-NC-SA 4.0](public/accord/CREDITS.txt) |
 | [2021 Porsche Taycan Turbo S Cross Turismo](https://sketchfab.com/3d-models/2021-porsche-taycan-turbo-s-cross-turismo-d5f64b488a9d4978b1665139935ed59e) | Ddiaz Design | [CC BY-NC-SA 4.0](public/taycanct/CREDITS.txt) |
+| [2021 Nissan Sentra Sylphy ePower](https://sketchfab.com/3d-models/2021-nissan-sentra-sylphy-epower-92a9cabd5ae94cf1a745748652501307) | Ddiaz Design | [CC BY-NC-SA 4.0](public/sentra/CREDITS.md) |
 | [2024 Ford Mustang GT](https://sketchfab.com/3d-models/2024-ford-mustang-gt-16f0753d26a04a089223f2d9107a777f) | Ddiaz Design | [CC BY-NC-SA 4.0](public/mustang/CREDITS.md) |
 | [2021 Hyundai Elantra](https://sketchfab.com/3d-models/2021-hyundai-elantra-19ea8faf080140429e83fc6968fcfae1) | KOElkast1007 | [Sketchfab Standard](public/elantra/CREDITS.txt) |
 | [2025 Honda CR-V 1.5 VTEC Turbo CVT](https://sketchfab.com/3d-models/2025-honda-cr-v-15-vtec-turbo-cvt-91c6673859444597bf006a0ef8570005) | Palma123 JAAT | [CC BY 4.0](public/crv/CREDITS.txt) |

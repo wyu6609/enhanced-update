@@ -4,6 +4,7 @@ import {seatedEye} from './model/sightlines.js'
 // Use the same lateral alignment as the steering stations in teslaVision.
 const fixed = {
   amggt3:[.505,.932,.406],
+  sentra:[0,1.15,.398],
   juniper:[-.005,1.30,.393],
   model3:[.16,1.136,.375],
   modelx:[.024,1.24,.396],

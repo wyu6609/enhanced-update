@@ -4,6 +4,7 @@ const exteriorCredits = {
   ...donors,
   accord:['2021 Honda Accord','Ddiaz Design','2021-honda-accord-e742636e46814de5af1568542e7c9bdb',null,'BY-NC-SA'],
   taycanct:['2021 Porsche Taycan Turbo S Cross Turismo','Ddiaz Design','2021-porsche-taycan-turbo-s-cross-turismo-d5f64b488a9d4978b1665139935ed59e',null,'BY-NC-SA'],
+  sentra:['2021 Nissan Sentra Sylphy ePower','Ddiaz Design','2021-nissan-sentra-sylphy-epower-92a9cabd5ae94cf1a745748652501307',null,'BY-NC-SA','CREDITS.md'],
   mustang:['2024 Ford Mustang GT','Ddiaz Design','2024-ford-mustang-gt-16f0753d26a04a089223f2d9107a777f',null,'BY-NC-SA','CREDITS.md'],
   elantra:['2021 Hyundai Elantra','KOElkast1007','2021-hyundai-elantra-19ea8faf080140429e83fc6968fcfae1',null,'Standard'],
   crv:['2025 Honda CR-V 1.5 VTEC Turbo CVT','Palma123 JAAT','2025-honda-cr-v-15-vtec-turbo-cvt-91c6673859444597bf006a0ef8570005',null,'BY'],
