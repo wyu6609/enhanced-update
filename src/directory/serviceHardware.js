@@ -220,6 +220,33 @@ function armor(c,long){
    }
   }
  }
+ // Turned-up edges on the rocker side close the open run between
+ // the armor and the rail. Keep the rear lower links outboard and
+ // clear the swept volume of the front control arms.
+ const armorBlack=0x20252a
+ const nose=front+.184,breakX=front+.554,sump=-a-.148,back=-a+.362
+ const lip=item('Lower radiator deflector and bash plate returns','frame',[-.8,-.58,.03])
+ lip.bar(armorBlack,[nose-.105,long?.556:.433,0],[nose,.319,0],.014,1.23)
+ lip.bar(armorBlack,[breakX,.319,0],[sump,.245,0],.012,.642)
+ lip.bar(armorBlack,[back,.245,0],[shieldStart,.234,0],.012,.641)
+ for(const s of sides){
+  lip.box(armorBlack,[(nose+breakX)/2,.318,s*.506],[breakX-nose,.012,.238],.004)
+  lip.box(armorBlack,[(nose+breakX)/2,.398,s*.611],[breakX-nose,.166,.012],.004)
+  const g=item((s>0?'Left':'Right')+' formed skid returns and frame splash guard','frame',[.05,-.56,.58*s])
+  const join=shieldEnd+.006,stop=tank.x+tank.length/2+.02
+  const fold=(from,to,w,base,top)=>{
+   const x=(from+to)/2,l=to-from
+   g.bar(armorBlack,[x,base,s*w],[x,top,s*.442],l,.012)
+   g.box(armorBlack,[x,top,s*.467],[l,.012,.06],.004)
+   for(const u of [from+.045,to-.045])g.disk(steel,[u,top-.007,s*.479],Y,.008,.007,6)
+  }
+  fold(-a+.241,join,.334,.233,rail-.031)
+  // The tank is offset to the driver side, the opposite edge wraps
+  // the exhaust tunnel. Avoid blocking the rear axle articulation.
+  fold(join,stop,s>0?.423:.358,.231,rail-.031)
+  g.box(armorBlack,[(join+stop)/2,.235,s>0?.041:-.324],[stop-join,.012,s>0?.026:.08],.003)
+  g.box(armorBlack,[(-a+.476+stop)/2,rail+.027,s*.501],[stop+a-.476,.105,.017],.007)
+ }
  const planetary=item('Low-range planetary reduction and sliding dog collar','drive',[.18,.43,.58])
  const [x,y]=c.motor.output
  for(let j=0;j<4;j++){

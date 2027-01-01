@@ -21,6 +21,26 @@ for(const [id,spans] of Object.entries(openings)){
     scene.updateMatrixWorld(true)
   }
   draw({})
+  // Probe the shell without the wheels. A tire can hide an opening
+  // at one angle which reappears as soon as the camera is lowered.
+  const axle=id==='bronco2'?1.27508:1.47447
+  const shell=scene.getObjectByName('Body shell')
+  const liners=shell.children.filter(m=>m.material.color?.getHex()===0x14171b)
+  assert.ok(liners.length)
+  for(const side of [-1,1])for(const end of [-1,1]){
+    for(let i=-10;i<=10;i++)for(const y of [.345,.39,.411,.45,.49]){
+      if(y<.407&&Math.abs(i)<8)continue // axle and wishbone openings
+      const x=end*axle+i*.047
+      const ray=new T.Raycaster(new T.Vector3(x,y,side*1.1),new T.Vector3(0,.045,-side).normalize(),0,.54)
+      assert.ok(ray.intersectObjects(liners).length,id+' open wheelhouse '+x+','+y)
+    }
+  }
+  const armor=scene.children.filter(g=>/sump guard|bash plate|deflector and bash|transfer shield/.test(g.name))
+  for(let i=0;i<42;i++)for(const z of [-.274,0,.274]){
+    const x=-axle-.52+i*.023
+    const ray=new T.Raycaster(new T.Vector3(x,0,z),new T.Vector3(.03,1,0).normalize(),0,.37)
+    assert.ok(ray.intersectObjects(armor,true).length,id+' open seam under motor '+x+','+z)
+  }
   const probes=[]
   for(const [key,[start,end]] of Object.entries(spans))for(const side of [-1,1]){
     const door=scene.children.find(g=>g.userData.door===key&&g.userData.doorSide===side)

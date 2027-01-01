@@ -331,12 +331,15 @@ export async function prepare(id,{signal}={}){
   materials.add(well)
   for(const axle of [-1,1])for(const side of [-1,1]){
    const x=axle*(id==='bronco2'?1.27508:1.47447)
-   const backing=new CircleGeometry(.546,52,.04,Math.PI-.08)
+   // Roll the liner past horizontal. The old arc had open ends above
+   // the hub, leaving a line of sight into the engine bay from below.
+   const lip=.549
+   const backing=new CircleGeometry(lip,64,0,Math.PI)
    backing.translate(x,.407,side*.615)
-   const arch=new CylinderGeometry(.467,.467,.245,52,1,true,Math.PI/2+.04,Math.PI-.08)
+   const arch=new CylinderGeometry(.467,.467,.292,64,1,true,Math.PI/2,Math.PI)
    arch.rotateX(Math.PI/2)
-   arch.translate(x,.407,side*.735)
-   const flange=new RingGeometry(.465,.549,52,1,.04,Math.PI-.08)
+   arch.translate(x,.407,side*.759)
+   const flange=new RingGeometry(.467,lip,64,1,0,Math.PI)
    // The donor front fender arches higher than the rear one at the crown.
    if(axle<0){
     const p=flange.attributes.position
@@ -345,6 +348,19 @@ export async function prepare(id,{signal}={}){
     }
    }
    flange.translate(x,.407,side*.786)
+   // Molded splash returns meet the rocker and the inside of each
+   // bumper. Stop short of the wishbones, trailing links and tire.
+   for(const d of [-1,1]){
+    const height=axle<0&&d<0?.087:.103
+    const y=.407-height/2
+    const end=new BoxGeometry(.012,height,.29)
+    end.translate(x+d*.473,y,side*.76)
+    const cheek=new BoxGeometry(.191,height,.014)
+    cheek.translate(x+d*.452,y,side*.615)
+    const tab=new BoxGeometry(lip-.467,height,.012)
+    tab.translate(x+d*(lip+.467)/2,y,side*.786)
+    for(const g of [end,cheek,tab])output.push(['shell',new Mesh(g,well)])
+   }
    for(const geometry of [backing,arch,flange])output.push(['shell',new Mesh(geometry,well)])
   }
  }
