@@ -1,5 +1,5 @@
 // Both images of a native registered pair must move to the same cache identity.
-const revisions=Object.freeze({taycanct:'three-quarter-pair-3'})
+const revisions=Object.freeze({bronco2:'bronco-photo-v2',taycanct:'three-quarter-pair-3'})
 export const hasNativeArtworkPair=id=>Object.hasOwn(revisions,id)
 
 export function showroomArtworkFile(path){

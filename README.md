@@ -103,6 +103,10 @@ These Sketchfab models were adapted for AutoSchema3D. Changes include scaling, s
 | [Hyundai Sonata 2024 (SEL and Hybrid Blue)](https://sketchfab.com/3d-models/hyundai-sonata-2024-3fa9a81188344d53b7e2bb893082a3d7) | Nieve5677 | [CC BY 4.0](public/sonata/CREDITS.txt) |
 | [Toyota Highlander 2020](https://sketchfab.com/3d-models/toyota-highlander-2020-ff144d062f244a3ebfae71bc2a41564b) | ItsDiyor | [CC BY 4.0](public/highlander/CREDITS.txt) |
 | [Toyota Corolla 2020](https://sketchfab.com/3d-models/toyota-corolla-2020-6d7d34ee42734d1ab28a6b1f1c5fc4fc) | ItsDiyor | [CC BY 4.0](public/corolla/CREDITS.txt) |
+| [2019 Ford Edge](https://sketchfab.com/3d-models/2019-ford-edge-6812586921b3418b816b4e7906a24b0c) | Nieve5677 | [CC BY 4.0](public/refined/CREDITS.txt) |
+| [2020 Mazda 3 Hatchback](https://sketchfab.com/3d-models/2020-mazda-3-hatchback-a72de3f3c1604409a7e6fc6be9854c9d) | Ddiaz Design | [CC BY-NC-SA 4.0](public/refined/CREDITS.txt) |
+| [2021 Ford Bronco 2-door](https://sketchfab.com/3d-models/2021-ford-bronco-2-door-98b8590146a8447da52a1fefce064f0b) | Ddiaz Design | [CC BY-NC-SA 4.0](public/refined/CREDITS.txt) |
+| [2022 Ford Bronco](https://sketchfab.com/3d-models/2022-ford-bronco-9eda0b20a8454f7b936ac2a393d82e8f) | tonielpro520 | [CC BY 4.0](public/refined/CREDITS.txt) |
 | [2022 BMW X6M Competition](https://sketchfab.com/3d-models/2022-bmw-x6m-competition-7e5665c023c24938bc06c2872ea30cc1) | Es-star kings | [CC BY 4.0](public/x6/CREDITS.txt) |
 | [2022 Toyota GR86 - EU](https://sketchfab.com/3d-models/2022-toyota-gr86-eu-2724aadbf88b4706a26cf7d1b2332d0c) | Ddiaz Design | [CC BY-NC-SA 4.0](public/gr86/CREDITS.txt) |
 | [BMW M3 Competition, modified](https://sketchfab.com/3d-models/bmw-m3-competition-641603169bfa4285a297a59883c653de) | VTX | [CC BY-NC-SA 4.0](public/m3/CREDITS.txt) |

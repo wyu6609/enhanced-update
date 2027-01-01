@@ -8,6 +8,7 @@ export const desktopArtworkManifest={
     "altima",
     "amggt3",
     "ascent",
+    "bronco2",
     "broncosport",
     "brz",
     "bz4x",

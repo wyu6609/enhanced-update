@@ -109,7 +109,7 @@ export function createPanelMotion(parts,id,chapters=[]) {
       const sideHinge=lid.group.userData.sideHinge
       if(sideHinge){
         hatchLabel='Tailgate'
-        hinge('hatch',assembly,Y,sideHinge,-1.31)
+        hinge('hatch',assembly,Y,sideHinge,lid.group.userData.swingAngle??-1.31)
       }else hinge('hatch',assembly,Z,lid.group.userData.doorHinge??new Vector3(min.x,max.y,0),deck?1.13:1.25)
     }
   }

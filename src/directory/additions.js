@@ -197,7 +197,7 @@ export const additions={
     style: [0x374a68,0.258,0.423,0.571,0.76,0.818,0.843,0.965,0.62,0.557,"six","split",0.123,0.084,0.021,0.23,0.858,0.047],
   },
   edge: {
-    make: "Ford", name: "Ford Edge", year: 2024, trim: "SE", kind: "suv",
+    make: "Ford", name: "Ford Edge", year: 2019, trim: "SE", kind: "suv",
     length: 4795.52, width: 1927.86, height: 1734.82, wheelbase: 2849.88, frontTrack: 1645.92, rearTrack: 1643.38,
     clearance: 203.2, mirrorWidth: 2179.32,
     // Profile estimate constrained by the US wheelbase and length. See docs/references/08-edge.md.
@@ -213,20 +213,23 @@ export const additions={
     spokes: 5,
     style: [0x626870,0.246,0.448,0.556,0.728,0.829,0.774,0.934,0.625,0.613,"hex","swept",0.145,0.111,0.038,0.307,0.934,0.032],
   },
+  bronco2: {
+    make:"Ford", name:"Ford Bronco 2-Door", year:2021, trim:"Big Bend", kind:"suv",
+    length:4412, width:1928, height:1852, wheelbase:2550.16, frontTrack:1651, rearTrack:1651,
+    clearance:213, frontOverhang:780, mirrorWidth:2200, tire:"255/75R17", drive:"4WD",
+    engine:"2.3L turbo I4", cc:2264, bore:87.55, stroke:94, hp:275, torque:315,
+    transmission:"10-speed automatic", frontSuspension:"Independent", rearSuspension:"Solid axle", seats:4,
+    style: [0x608496,0.281,0.424,0.567,0.724,0.911,0.892,0.972,0.586,0.721,"square","round",0.097,0.048,0.012,0.195,0.804,0.063],
+    sources:["https://media.ford.com/content/dam/fordmedia/North%20America/US/product/2021/bronco/pdf/21_Bronco_TechSpecs.pdf"]
+  },
   broncosport: {
-    make: "Ford", name: "Ford Bronco Sport", year: 2024, trim: "Big Bend", kind: "suv",
-    length: 4386.58, width: 1887.22, height: 1783.08, wheelbase: 2669.54, frontTrack: 1610.36, rearTrack: 1595.12,
-    clearance: 198.12, frontOverhang: 855.98, mirrorWidth: 2087.88,
-    tire: "225/65R17", drive: "AWD", engine: "1.5L turbo I3", cc: 1497, bore: 84, stroke: 90, hp: 181, torque: 190,
-    transmission: "8-speed automatic", frontSuspension: "MacPherson", rearSuspension: "Short and long arm", seats: 5, mpg: [25,29,26],
-    sources: [
-      "https://www.caranddriver.com/ford/bronco-sport/specs/2024/ford_bronco-sport_ford-bronco-sport_2024",
-      "https://www.ford.co.uk/content/dam/guxeu/uk/documents/home/experience-ford/news/component-sales/engines/1.5L-Ecoboost-Engine-Bronco-Sport-180ps.pdf#page=1",
-      "https://www.automobile-catalog.com/car/2024/2953520/ford_bronco_sport_big_bend_1_5l_ecoboost.html",
-      "https://www.fromtheroad.ford.com/content/dam/fordmediasite/us/en/library/2024/order-guides/2024_Ford_Bronco_Sport_Order_Guide.pdf#page=4",
-      "https://www.fromtheroad.ford.com/content/dam/fordmediasite/us/en/library/2022/specs/2022-Ford-Bronco-Sport-Technical-Specifications.pdf#page=3",
-    ],
-    spokes: 5,
+    make: "Ford", name: "Ford Bronco 4-Door", year: 2022, trim: "Big Bend", kind: "suv",
+    length: 4813, width: 1928, height: 1852, wheelbase: 2948.94, frontTrack: 1651, rearTrack: 1651,
+    clearance: 198.12, frontOverhang: 770, mirrorWidth: 2087.88,
+    tire: "255/75R17", drive: "4WD", engine: "2.3L turbo I4", cc: 2264, bore: 87.55, stroke: 94, hp: 275, torque: 315,
+    transmission:"10-speed automatic", frontSuspension:"Independent", rearSuspension:"Solid axle", seats:5,
+    sources:["https://media.ford.com/content/dam/fordmedia/North%20America/US/product/2022/bronco/pdf/2022-Bronco-tech-specs.pdf"],
+    spokes: 6,
     style: [0x608496,0.281,0.424,0.567,0.724,0.911,0.892,0.972,0.586,0.721,"square","round",0.097,0.048,0.012,0.195,0.804,0.063],
   },
   sorento: {
@@ -399,7 +402,7 @@ export const additions={
     style: [0x454a52,0.277,0.461,0.533,0.71,0.795,0.66,0.923,0.673,0.595,"tiger","upright",0.142,0.062,0.021,0.366,0.986,0.019],
   },
   mazda3hatch: {
-    make: "Mazda", name: "Mazda 3 Hatchback", year: 2024, trim: "2.5 S Select Sport", kind: "hatchback",
+    make: "Mazda", name: "Mazda 3 Hatchback", year: 2020, trim: "Select", kind: "hatchback",
     length: 4459, width: 1797, height: 1440, wheelbase: 2726, frontTrack: 1568, rearTrack: 1581, clearance: 140,
     tire: "215/45R18", drive: "FWD", engine: "2.5L I4", cc: 2488, bore: 89, stroke: 100, hp: 191, torque: 186,
     transmission: "6-speed automatic", frontSuspension: "MacPherson", rearSuspension: "Torsion beam", seats: 5, mpg: [27,35,30],

@@ -36,6 +36,7 @@ export const loaders={
   'accord':()=>import('./accord.js'),
   'altima':()=>import('./altima.js'),
   'ascent':()=>import('./ascent.js'),
+  'bronco2':()=>import('./bronco2.js'),
   'broncosport':()=>import('./broncosport.js'),
   'brz':()=>import('./brz.js'),
   'model3':()=>import('./model3.js'),

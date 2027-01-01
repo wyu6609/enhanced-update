@@ -2,6 +2,10 @@ import donors from './cars/donors.json' with {type:'json'}
 import {models} from './cars/models.js'
 
 const exteriorCredits = {
+  edge:["2019 Ford Edge","Nieve5677","2019-ford-edge-6812586921b3418b816b4e7906a24b0c",null,"BY"],
+  mazda3hatch:["2020 Mazda 3 Hatchback","Ddiaz Design","2020-mazda-3-hatchback-a72de3f3c1604409a7e6fc6be9854c9d",null,"BY-NC-SA"],
+  bronco2:["2021 Ford Bronco 2-door","Ddiaz Design","2021-ford-bronco-2-door-98b8590146a8447da52a1fefce064f0b",null,"BY-NC-SA"],
+  broncosport:["2022 Ford Bronco","tonielpro520","2022-ford-bronco-9eda0b20a8454f7b936ac2a393d82e8f",null,"BY"],
   ...donors,
   accord:['2021 Honda Accord','Ddiaz Design','2021-honda-accord-e742636e46814de5af1568542e7c9bdb',null,'BY-NC-SA'],
   taycanct:['2021 Porsche Taycan Turbo S Cross Turismo','Ddiaz Design','2021-porsche-taycan-turbo-s-cross-turismo-d5f64b488a9d4978b1665139935ed59e',null,'BY-NC-SA'],
@@ -41,7 +45,7 @@ export const modelCredits=Object.entries(exteriorCredits)
     id,title,author,
     source:'https://sketchfab.com/3d-models/'+asset,
     terms:license==='Standard'?'Sketchfab Standard':'CC '+license+' 4.0',
-    notice:id==='traffic'?'THIRD-PARTY-NOTICES.txt':id+'/'+noticeFile,
+    notice:['edge','mazda3hatch','bronco2','broncosport'].includes(id)?'refined/CREDITS.txt':id==='traffic'?'THIRD-PARTY-NOTICES.txt':id+'/'+noticeFile,
     via:study?'https://vision-less.com/'+study+'?lang=en':null,
   }))
   .sort((a,b)=>a.author.localeCompare(b.author,'en')||a.title.localeCompare(b.title,'en'))

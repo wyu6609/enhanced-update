@@ -85,7 +85,7 @@ export function directoryConfig(id,vehicle=vehicles[id]) {
   // Missing clearances use the exterior's illustration estimate.
   // Keep the measurements null in the catalog.
   const clearance=(v.clearance??(id==='mustang'?130:id==='civic'?134:145))*.001,floor=clearance+.125
-  const drive=v.drive.toLowerCase()
+  const drive=v.drive==='4WD'?'awd':v.drive.toLowerCase()
   const layout=/boxer/i.test(v.engine)?'H4':v.engine.match(/I[34]|V[68]/i)?.[0].toUpperCase()
   const boxer=layout==='H4',transverse=!boxer && drive!=='rwd'
   const cvt=/CVT|IVT|continuously variable/i.test(v.transmission)
@@ -128,7 +128,7 @@ export function directoryConfig(id,vehicle=vehicles[id]) {
     motor.exhaust=pipes.map(s=>[originX+.349,y-.1,.218*s])
   }
   const beam=/torsion|twist/i.test(v.rearSuspension)
-  const rearSuspension=beam?'beam':/wishbone|short and long arm/i.test(v.rearSuspension)?'wishbone':'multi'
+  const rearSuspension=id.startsWith('bronco')?'solid':beam?'beam':/wishbone|short and long arm/i.test(v.rearSuspension)?'wishbone':'multi'
   const large=v.seats>5
   const twinTips=large||coupeBoxer||['cx5','cx50','cx30','cx9','mazda3','mazda3hatch','explorer','edge','murano'].includes(id)
   const spokeCount=v.spokes??spokes[id]??5
@@ -194,12 +194,12 @@ export function directoryConfig(id,vehicle=vehicles[id]) {
       ventedRear:false,finish:0xc5c8c9,edge:0xeff0f1,cap:0x142b61,groundClearance:clearance,
       tip:[rear-.178,.249,.56],radiatorY:.548})
   }
-  if(id==='broncosport'){
+  if(id==='broncosport'||id==='bronco2'){
     // US 200A wheel and 1.5 L axle ratio, Ford 2024 order guide p. 18.
-    Object.assign(motor,{firing:[1,2,3],finalDrive:3.8})
-    design.wheel=bigBendWheel
+    Object.assign(motor,{firing:[1,3,4,2],finalDrive:3.73})
+
     Object.assign(running,{rimWidth:7,finish:0x525459,edge:0x656970,cap:0x191c20,
-      groundClearance:clearance,radiatorY:.555,tip:[rear-.229,clearance+.109,.536]})
+      groundClearance:clearance,railFrontX:front+.29,radiatorX:front+.31,radiatorY:.84,tip:[rear-.49,clearance+.109,.536]})
   }
   if(id==='tucson'&&v.trim==='SE'&&drive==='fwd')tucsonHardware(motor,running,design,axis,tire,clearance)
   if(id==='cx5')Object.assign(running,{rimWidth:7,rotor:.1485,rotorRear:.1515,spokes:5,pattern:'split',
@@ -352,8 +352,8 @@ export function directoryConfig(id,vehicle=vehicles[id]) {
   if(id==='kona'&&v.trim==='SE'&&drive==='fwd')konaHardware(motor,running,design,clearance)
   if(id==='venue'&&v.trim==='SE'&&drive==='fwd')venueHardware(motor,running,design,axis,tire,clearance)
   configureTransmission(id,motor,design)
-  return {id,front,rear,axis,length,width,height,base:-axis+tire+.11,trackFront,trackRear,
-    floor:id==='venue'?.303:id==='tucson'?.364:id==='sonata'?.235:id==='santafe'?.391:id==='palisade'?.41:id==='pilot'?.445:id==='passport'?.465:floor,clearance,tire,tireRear,drive,motor,running,design,style:v.kind}
+  return {id,front,rear,rearBumper:id.startsWith("bronco")?rear-.32:undefined,axis,length,width,height,base:-axis+tire+.11,trackFront,trackRear,
+    floor:id==='bronco2'?.52:id==='broncosport'?.49:id==='venue'?.303:id==='tucson'?.364:id==='sonata'?.235:id==='santafe'?.391:id==='palisade'?.41:id==='pilot'?.445:id==='passport'?.465:floor,clearance,tire,tireRear,drive,motor,running,design,style:v.kind}
 }
 
 export function loadDirectoryCar(studio,id,buildExterior=exterior,loadBody) {

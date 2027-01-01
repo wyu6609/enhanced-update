@@ -20,7 +20,7 @@ const assistByModel={
   u9:'integrated',seal:'integrated',ls500h:'accumulator',nx350h:'accumulator',
   gx550:'vacuum',is350:'vacuum',is500:'installed',
   f150:'integrated',raptor:'vacuum',everest:'integrated',mustang:'integrated',
-  explorer:'vacuum',edge:'vacuum',broncosport:'vacuum',captiva:'vacuum',zr1:'vacuum',
+  explorer:'vacuum',edge:'vacuum',bronco2:'vacuum',broncosport:'vacuum',captiva:'vacuum',zr1:'vacuum',
   altima:'vacuum',sentra:'vacuum',murano:'vacuum',kicks:'vacuum',versa:'vacuum',pathfinder:'vacuum',rogue:'vacuum',
   miata:'vacuum',mazda3:'vacuum',mazda3hatch:'vacuum',cx30:'vacuum',cx5:'vacuum',cx50:'vacuum',cx9:'vacuum',
   outback:'electric',legacy:'electric',forester:'electric',ascent:'electric',crosstrek:'electric',
@@ -132,7 +132,7 @@ export function brakeHydraulics(part,corners,id){
       else if(id==='santafe')route.push([x+.14,.392,.58*s],[x+.32,.334,.641*s],
         [ax-.68,.334,.641*s],[ax-.48,.397,.6*s],[ax-.21,.429,.594*s])
       // Keep the 4Runner's rear pipes alongside its boxed frame rails.
-      else if(id==='4runner')route.push([x+.13,ay+.07,.53*s],[x+.43,ay+.075,.52*s],
+      else if(id==='4runner'||id==='bronco2'||id==='broncosport')route.push([x+.13,ay+.07,.53*s],[x+.43,ay+.075,.52*s],
         [ax-.49,ay+.075,.52*s],[ax-.21,ay+.075,.57*s])
       else route.push([x+.13,ay+.028,.58*s],[x+.43,ay-.104,.71*s],
         [ax-.49,ay-.102,.71*s],[ax-.21,ay+.031,.594*s])

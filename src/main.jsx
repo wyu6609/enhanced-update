@@ -605,7 +605,7 @@ function App(){
               aria-label={t('Specs')} title={t('Specs')}>
               <Info size={21} aria-hidden="true"/>
             </button>
-            <PaintPicker key={car.id} id={car.id} v={v}/>
+            <PaintPicker key={'paint-'+car.id} id={car.id} v={v}/>
           </div>
           {/* X-ray toggles off and Assemble closes a spread. Only inspection needs a return button. */}
           {!film&&(v.inspecting /* || v.xray || v.amount>0 */)&&<button className="fullCar" onClick={()=>choosePart('all')}>
@@ -615,13 +615,13 @@ function App(){
         {film&&!closing&&<Transparency v={v}/>}
         {!film&&!inside&&<DraftingPresets v={v}/>}
         <div className="viewTools">
-          {!inside&&!film&&!modeDisabled&&<OperatingModes key={car.id} car={car} v={v}
+          {!inside&&!film&&!modeDisabled&&<OperatingModes key={'modes-'+car.id} car={car} v={v}
         choose={choosePart} onStart={()=>{
           if(v.mode!=='all')choosePart('all')
           else if(v.transparency===0)v.setTransparency(undefined)
         }}/>}
           {!film&&<SoundToggle v={v}/>}
-          {showDoors&&<DoorControls key={car.id} v={v}/>}
+          {showDoors&&<DoorControls key={'doors-'+car.id} v={v}/>}
           {film&&Number.isFinite(visionStart(car.id))&&<button className="icon visionJump"
             title={t('Cameras & AI')} aria-label={t('Cameras & AI')} disabled={v.loading||!!v.error}
             onClick={()=>{
