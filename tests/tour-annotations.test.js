@@ -113,7 +113,7 @@ test('Juniper moves the pointer from front to rear dampers and from socket to co
   assert.equal(layer.style.opacity,'0')
 })
 
-for(const id of ['model3','cybertruck'])test(id+' localizes selectable parts and shows callouts for every film chapter',async t=>{
+for(const id of ['model3','cybertruck','taycanct'])test(id+' localizes selectable parts and shows callouts for every film chapter',async t=>{
   const {paint,layer,scene}=await film(t,id)
   const overview=['Battery','Rear motor']
   const chapters=[overview,['Battery'],['Front motor','Rear motor'],['Reduction gears'],['Half shaft'],
