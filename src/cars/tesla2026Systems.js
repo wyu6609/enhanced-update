@@ -181,6 +181,7 @@ export function cybertruckCabin({part,profile}){
   box(trim,front-.055,base+.26,0,.09,.50,1.53,.018)
   // The inner skins cover the bare exterior panels visible below the glass.
   for(const s of S){
+    cab(side(s)+' front door card',[-.27,.03,s*1.34])
     const lo=-1.15,hi=-.105,top=1.153
     const z=.856,span=hi-lo
     box(trim,(lo+hi)/2,(top+base)/2,s*z,span,top-base,.082,.026)

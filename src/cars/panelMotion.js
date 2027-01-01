@@ -38,7 +38,7 @@ export function createPanelMotion(parts,id,chapters=[]) {
       /(?:hood|bonnet) (?:emblem|vent|scoop|heat extractor|roundel)$/i.test(name))
     // The C7 pivots at the leading lip above the nose, opposite a cowl hinge.
     if(id==='zr1')hinge('hood',assembly,Z,new Vector3(hood.bounds.min.x,.652,0),1.22)
-    else hinge('hood',assembly,Z,new Vector3(max.x,max.y,0),-.83)
+    else hinge('hood',assembly,Z,new Vector3(max.x,max.y,0),hood.group.userData.doorAngle??-.83)
   }
 
   for(const p of parts){

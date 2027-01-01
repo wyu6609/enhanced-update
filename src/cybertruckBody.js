@@ -79,6 +79,46 @@ function register(x,y,z,role){
     y+.019*bed+.011*dome+.005*nose, z+Math.sign(z)*.016*mirror]
 }
 
+// The front apron lifts with the hood. Keep the tub on the body so the
+// electrical assemblies remain independently visible in X-ray and explode.
+function frunk(part,m){
+  const b=builder(part)
+  b.begin('Front trunk liner and loading sill',[-.82,.54,0])
+  // Approximate the curved threshold above the fixed projector housings.
+  const nose=z=>-2.625+.215*z*z+.46*Math.max(0,Math.abs(z)-.62)
+  const floor=.747
+  const stations=[-.9,-.77,-.62,-.45,-.3,-.15,0,.15,.3,.45,.62,.77,.9]
+  b.skin(m.trim,stations.map(z=>[
+    [nose(z),.681,z],[nose(z),.726,z],[nose(z)+.021,floor,z],[-2.06,floor,z]
+  ]))
+  const mat=[[-2.558,-.38],[-2.513,-.568],[-2.184,-.568],[-2.14,-.52],
+    [-2.14,.52],[-2.184,.568],[-2.513,.568],[-2.558,.38]]
+  b.panel(m.liner,mat,(x,z,d)=>[x,floor+d,z],.009)
+  for(let k=-7;k<=7;k++)b.box(m.trim,-2.345,.757,k*.07,.324,.004,.014)
+  // A sloping rear wall meets the windshield maintenance panel.
+  b.skin(m.trim,stations.map(z=>[
+    [-2.125,floor,z],[-2.094,.792,z],[-2.076,1.116,z],
+    [-2.113,1.138,z],[-2.113,1.164,z],[-2.046+.089*z*z,1.206,z]
+  ]))
+  b.box(m.liner,-2.098,.953,0,.025,.268,1.132,.012)
+  b.box(m.white,-2.114,1.07,0,.009,.015,.15,.004)
+  for(const s of [-1,1]){
+    // Taper the shoulders around the wheelhouses and return to the fenders.
+    const rows=[.59,.62,.77,.9,.924].map(z=>{
+      const x=nose(z)+.033
+      return [[x,.683,s*z],[x,.964,s*z],[x+.029,.989,s*z],
+        [-2.321,1.053,s*z],[-2.066,1.159,s*z],[-2.014,.683,s*z]]
+    })
+    b.skin(m.trim,rows)
+    for(const row of [rows[0],rows.at(-1)]){
+      b.panel(m.trim,row.map(([x,y])=>[x,y]),(x,y)=>[x,y,row[0][2]])
+    }
+    b.bead(m.liner,rows[1].slice(1,5),.012)
+    b.box(m.liner,-2.366,.89,s*.59,.255,.105,.014,.006)
+  }
+  b.finish()
+}
+
 function exteriorDetails(groups,m){
   // Detail batches belong to their moving parent, including the tailgate
   // light, the slatted cover and each projector, even when disassembled.
@@ -256,6 +296,10 @@ export async function truckBody({part},environment){
     else group.add(mesh)
   }
   exteriorDetails(groups,materials)
+  groups.get('hood0').userData.doorAngle=-1.28
+  groups.get('facade0').userData.door='hood'
+  groups.get('drl0').userData.door='hood'
+  frunk(part,materials)
   // The access flap follows the slope of the imported driver-side flare.
   const door=builder(part)
   door.begin('Driver side charge door',[.22,.18,1.12])
