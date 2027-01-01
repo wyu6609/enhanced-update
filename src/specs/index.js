@@ -23,7 +23,8 @@ const transmissions = {
 // Keep EPA city/highway/combined ratings separate. A plug-in hybrid has
 // a second set of gasoline-only estimates, independent of the MPGe values.
 export function specDetails(id) {
-  const car = specs[id]
+  const spec = specs[id]
+  const car = spec.productionFuel ? {...spec,fuel:spec.productionFuel} : spec
   const {body,fuel,engine,transmission,speeds,drive,torque,hp,seats,mpg,mpge,range,sources} = car
   const efficiency = mpge || mpg
   const unit = mpge ? 'MPGe' : 'MPG'
@@ -48,6 +49,7 @@ export function specDetails(id) {
     ['Drivetrain',drive],
     ['Transmission',directory[id]?transmission:(speeds ? speeds+'-speed ' : '')+transmissions[transmission]],
   ]
+  if(id==='x6')rows.push(['3D powertrain','Illustrative 48 V setup from the 2024 X6 M60i'])
   if(car.hybrid)rows.push(
     ['Traction motor',car.motorKW+' kW'],['Hybrid battery',car.batteryVolts+' V'],
     ['Engine torque',car.engineTorque+' lb-ft'],['Motor torque',car.motorTorque+' lb-ft'],
