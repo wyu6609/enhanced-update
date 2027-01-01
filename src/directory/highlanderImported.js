@@ -32,6 +32,37 @@ function mount(group,row,sign){
   group.userData.doorHinge=new Vector3(row==='front'?-.936:.154,.7,.886*sign)
 }
 
+// The donor packs the muffler into the black bumper batch. Split its
+// disconnected triangles so X-ray, selection and explosion use the exhaust.
+function separateSilencer(mesh,part){
+  const g=mesh.geometry,p=g.attributes.position
+  const exhaust=[],bumper=[],indices=g.index.array
+  const inside=i=>p.getZ(i)>-.52&&p.getZ(i)<-.38&&p.getY(i)<(p.getX(i)>2.19 ? .425 : .46)
+  for(let i=0;i<indices.length;i+=3){
+    const a=indices[i],b=indices[i+1],c=indices[i+2]
+    const target=inside(a)&&inside(b)&&inside(c)?exhaust:bumper
+    target.push(a,b,c)
+  }
+  if(!exhaust.length)return
+  // Compact both sets so bounds and pivots exclude the other part.
+  function subset(list){
+    const ids=[...new Set(list)],lookup=new Map(ids.map((id,i)=>[id,i]))
+    const out=new g.constructor()
+    for(const [key,attr] of Object.entries(g.attributes)){
+      const dst=new attr.constructor(new attr.array.constructor(ids.length*attr.itemSize),attr.itemSize,attr.normalized)
+      ids.forEach((id,i)=>dst.copyAt(i,attr,id))
+      out.setAttribute(key,dst)
+    }
+    return out.setIndex(list.map(id=>lookup.get(id)))
+  }
+  const muffler=mesh.clone()
+  muffler.geometry=subset(exhaust)
+  mesh.geometry=subset(bumper)
+  g.dispose()
+  muffler.name='Rear silencer and tailpipe'
+  part(muffler.name,'exhaust',[.36,-.117,-.433]).add(muffler)
+}
+
 function finishInterior(part){
   const {begin,box,rod,finish,skin}=builder(part)
   const trim=material('Charcoal lining',0x21252c,.08,.7)
@@ -131,6 +162,7 @@ export async function loadHighlander({signal}={}){
         if(/^(front|rear|mirror)/.test(role))mount(group,role.startsWith('rear')?'rear':'front',role.endsWith('L')?1:-1)
         groups.set(role,group)
       }
+      if(role==='bumper'&&mesh.material.name==='Index_0_1')separateSilencer(mesh,part)
       const owner=groups.get(role)
       mesh.name=owner.name
       owner.add(mesh)

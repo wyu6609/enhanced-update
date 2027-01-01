@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {builder,material} from './bodyKit.js'
+import {builder,material,spline} from './bodyKit.js'
 
 // Palma123 JAAT's 2025 exterior, adapted to the Sport Touring Hybrid.
 // The car keeps the working powertrain, brake hardware and rotating wheels.
@@ -24,6 +24,50 @@ for(const [suffix,s,name] of [['L',1,'Driver '],['R',-1,'Passenger ']]){
   ])labels[key+suffix]=[name+label,[x,y,s*z]]
 }
 
+// Stations measured across the imported lens in mm: lateral position,
+// top edge, upper guide depth and lower reflector depth (chassis X).
+const lensStations=[
+  [460,923,-2225,-2280],[480,926,-2211,-2264],[500,929,-2198,-2246],
+  [520,933,-2184,-2227],[540,936,-2170,-2209],[560,939,-2155,-2189],
+  [580,942,-2140,-2170],[600,946,-2124,-2150],[620,949,-2108,-2128],
+  [640,953,-2091,-2107],[660,957,-2073,-2085],[680,961,-2056,-2063],
+  [700,965,-2037,-2039],[720,969,-2017,-2015],[740,973,-1996,-1989],
+  [760,977,-1974,-1960],[780,982,-1947,-1925],[800,989,-1909,-1880],
+  [820,996,-1851,-1816]
+]
+const [brow,guide,bowl]=[1,2,3].map(i=>spline(lensStations.map(row=>[row[0],row[i]])))
+
+function headlamp(b,m,sign){
+  // Follow the two separate lens surfaces around the corner of the fender.
+  function band(mat,start,end,upper,lower,depth,offset=0,steps=24){
+    b.skin(mat,Array.from({length:steps+1},(_,i)=>{
+      const t=i/steps,z=start+(end-start)*t
+      return [upper,lower].map(edge=>{
+        const drop=typeof edge==='function'?edge(t):edge
+        const slope=depth===guide ? .19:Math.max(0,(670-z)/1000)
+        const x=depth(z)-slope*(drop-(depth===guide?10:65))+offset
+        return [x*.001,(brow(z)-drop)*.001,sign*z*.001]
+      })
+    }))
+  }
+  // Smoked bezel, tapered running light and short amber side marker.
+  band(m.black,465,818,3,20,guide,-2)
+  band(m.led,470,815,6,t=>8+8*Math.min(1,t*7),guide,-3)
+  band(m.led,798,815,12,t=>21+5*t,guide,-5,5)
+  band(m.amber,778,804,36,45,bowl,-3,8)
+  // Individual reflector facets flank the darker central high-beam chamber.
+  for(const [left,right,lit] of [[507,587,true],[590,661,false],[664,766,true]]){
+    const bottom=z=>Math.min(110,109-(z-510)*.083)
+    band(m.black,left,right,49,t=>bottom(left+(right-left)*t),bowl,5)
+    const pitch=(right-left)/5
+    for(let i=0;i<5;i++){
+      const z=left+i*pitch
+      band(lit?m.beam:m.metal,z+.5,z+pitch-.5,55,t=>bottom(z+t*pitch)-5,bowl,3,4)
+      band(m.metal,z+.5,z+pitch-.5,t=>bottom(z)-9-t*8,t=>bottom(z)-5,bowl,2,3)
+    }
+  }
+}
+
 function finishes(){
   const paint=new T.MeshPhysicalMaterial({
     name:'Gloss metallic paint',color:0x405a72,metalness:.43,roughness:.194,
@@ -37,6 +81,8 @@ function finishes(){
     glass:material('Tinted glass',0x1b2835,.22,.12,0,.54),
     lens:material('Clear lens',0x8693a0,.18,.11,0,.22),
     red:material('Red reflector',0x9e0510,.32,.2,0x320206),
+    amber:material('Amber side marker',0xf89931,.18,.24,0x813000),
+    beam:material('LED reflector',0xeaf4ff,.34,.18,0x9aaec7),
     led:material('Daytime LED',0xe4f6ff,.2,.16,0x7896b2),
   }
 }
@@ -81,7 +127,9 @@ function installCRV(part,batches,bytes,offset){
     offset+=length*2
     g.setAttribute('normal',new T.BufferAttribute(new Int8Array(bytes,offset,count*3).slice(),3,true))
     offset+=count*3+count%2
-    const mesh=new T.Mesh(g,palette[finish])
+    // Retain the donor reflector geometry without lighting the entire housing.
+    const lamp=key==='headL'||key==='headR'
+    const mesh=new T.Mesh(g,lamp&&finish==='led'?palette.black:palette[finish])
     mesh.name=group.name
     group.add(mesh)
   }
@@ -89,6 +137,8 @@ function installCRV(part,batches,bytes,offset){
   const b=builder(key=>groups.get(key))
   for(const s of [-1,1]){
     const side=s>0?'L':'R'
+    b.begin('head'+side)
+    headlamp(b,palette,s)
     for(const axle of [-1.35001,1.35001]){
       b.begin((axle<0?'fender':'quarter')+side)
       const arc=Array.from({length:33},(_,i)=>{

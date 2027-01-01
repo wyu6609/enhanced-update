@@ -161,6 +161,15 @@ export function directoryConfig(id,vehicle=vehicles[id]) {
       rail:.502,frontPivot:.451,tankFront:axis-.94,rotor:12*.0127,rotorRear:11.2*.0127,ventedRear:false,groundClearance:clearance,
       radiatorX:front+.215,radiatorY:.435,radiatorWidth:.787,tips:2,tip:[rear-.257,.252,-.565],tipRadius:.03})
   }
+  if(id==='highlander'){
+    // The LE shell already supplies a single right-hand muffler and downturned outlet.
+    Object.assign(running,{tips:1,tip:[2.323,.354,-.449],tipRadius:.028})
+    design.silencer=({item,join,axis})=>{
+      const pipe=item('Rear axle exhaust bend','exhaust',[.25,-.12,-.28])
+      pipe.path(0x686d70,[join,[axis-.15,.363,-.146],[axis,.464,-.251],
+        [axis+.122,.46,-.363],[1.645,.395,-.443],[1.704,.39,-.449]],.028,26,12)
+    }
+  }
   if(id==='grandhighlander'&&v.trim==='XLE'){
     Object.assign(design,{wheel:grandHighlanderWheel,silencer:grandHighlanderSilencer})
     Object.assign(running,{spokes:10,pattern:'straight',rimWidth:7.5,lugRadius:.06,

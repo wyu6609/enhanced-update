@@ -4,7 +4,7 @@ import {lexusExhaustOutlets} from '../cars/lexusExhaust.js'
 // The chassis supplies its fitted dimensions, including the alternate tips
 // used by imported shells. Coordinates are in assembled metres, +X aft.
 const slopes={
-  accord:.6,civic:.6,hrv:.8,grandhighlander:.751,explorer:.8,edge:.536,
+  accord:.6,civic:.6,hrv:.8,highlander:1,grandhighlander:.751,explorer:.8,edge:.536,
   elantra:.922,kona:.355,venue:.484,tucson:.873,sonata:.885,sonatahybrid:.6,pilot:1,
 }
 const sides=[1,-1]
