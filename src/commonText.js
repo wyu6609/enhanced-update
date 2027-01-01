@@ -1,5 +1,6 @@
 // English keys, then Simplified Chinese, Hindi and Bengali.
 export const commonText={
+  'Original interface':['\u539f\u59cb\u754c\u9762','\u092e\u0942\u0932 \u0907\u0902\u091f\u0930\u092b\u093c\u0947\u0938','\u09ae\u09c2\u09b2 \u0987\u09a8\u09cd\u099f\u09be\u09b0\u09ab\u09c7\u09b8'],
   'Interface color':['界面颜色','इंटरफ़ेस रंग','ইন্টারফেসের রং'],
   'Choose any color or enter a HEX value.':['选择任意颜色或输入十六进制值。','कोई भी रंग चुनें या HEX मान डालें।','যেকোনো রং বেছে নিন বা HEX মান লিখুন।'],
   'Reset color':['重置颜色','रंग रीसेट करें','রং রিসেট করুন'],

@@ -422,6 +422,7 @@ function ViewerMenu({car,v,open,close}){
       </div>
       <button aria-haspopup="dialog" onClick={()=>open('welcome')}><MessageSquare size={19}/>{common('Show welcome message')}</button>
       <button aria-haspopup="dialog" onClick={()=>open('about')}><Info size={19}/>{common('About AutoSchema3D')}</button>
+      <button onClick={()=>window.open('https://wyu6609.github.io/AutoSchema3D/','_blank','noopener,noreferrer')}><Layers size={19}/>{common('Original interface')} (V1)</button>
     </div>
   </Sheet>
 }

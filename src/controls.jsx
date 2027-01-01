@@ -95,6 +95,7 @@ function AboutLinks(){
       <span>{t('GitHub repository')}<small>wyu6609/AutoSchema3D</small></span>
       <ArrowUpRight size={17} aria-label={t('Opens in a new tab')}/>
     </a>
+    <a href="https://wyu6609.github.io/AutoSchema3D/" target="_blank" rel="noopener noreferrer"><CarFront size={19} aria-hidden="true"/><span>{t('Original interface')}<small>AutoSchema3D V1</small></span><ArrowUpRight size={17} aria-label={t('Opens in a new tab')}/></a>
     <details className="modelCredits">
       <summary><Box size={19} aria-hidden="true"/>{t('Model credits')}<ChevronDown size={17} aria-hidden="true"/></summary>
       <p>{t('Adapted from Sketchfab for AutoSchema3D. Select a model to see the original or its license to see the changes.')}</p>
