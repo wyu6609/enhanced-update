@@ -1,0 +1,11 @@
+Toyota Highlander 2020 by ItsDiyor
+https://sketchfab.com/ItsDiyor
+https://sketchfab.com/3d-models/toyota-highlander-2020-ff144d062f244a3ebfae71bc2a41564b
+Source and adapted body.bin licensed CC BY 4.0
+https://creativecommons.org/licenses/by/4.0/
+
+Adapted the uploaded model by separating doors, windows, mirrors, hood,
+liftgate, lamps and bodywork, adding inner panel surfaces and aligning the
+panels to the existing 2,850 mm wheelbase. The exterior is a 2020 reference.
+The viewer retains its 2024 LE powertrain, running gear, controls and seats.
+Trim, assembly clearances and bay details are illustrative.
