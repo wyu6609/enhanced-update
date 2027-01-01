@@ -2,6 +2,7 @@ import donors from './src/cars/donors.json' with {type:'json'}
 import {deliveryArchive} from './tools/juniper-delivery.mjs'
 import {fleetSource} from './src/cars/fleetSource.js'
 import {playbackFile} from './src/playbackFile.js'
+import {showroomArtworkFile} from './src/showroomArtworkFile.js'
 import {collectionModels} from './src/cars/collectionModels.js'
 import {ids,modelName} from './src/cars/models.js'
 import {defineConfig} from 'vite'
@@ -172,7 +173,7 @@ function offlineAssets() {
           files.push(folder + '/' + entry.name)
         }
       }
-      const metadata = {shell, files:files.sort().map(playbackFile), setup:chunks.setup, routes:routeDirectories, preload}
+      const metadata = {shell, files:files.sort().map(file=>showroomArtworkFile(playbackFile(file))), setup:chunks.setup, routes:routeDirectories, preload}
       const hash = createHash('sha256').update(worker).update(JSON.stringify(metadata))
       for (const path of [...shell, ...files]) hash.update(path).update(readFileSync(join(dir,path)))
       const version = hash.digest('hex').slice(0,20)

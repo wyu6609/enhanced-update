@@ -119,7 +119,7 @@ const StripButtons=React.memo(function StripButtons({setIndex}){
             const img=e.currentTarget
             decodePreview(e,()=>{img.dataset.ready='true'})
           }}/>
-        <span className="quickPreview" aria-hidden="true" style={tileStyle(id,true)}/>
+        {tileStyle(id,true)&&<span className="quickPreview" aria-hidden="true" style={tileStyle(id,true)}/>}
       </span>
       <span className="stripName"><small>{cars[id].make}</small> {modelOf(cars[id])}</span>
     </button>

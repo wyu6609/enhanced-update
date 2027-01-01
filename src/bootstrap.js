@@ -1,4 +1,5 @@
 import atlas from './showroomAtlas.json'
+import {showroomArtworkFile} from './showroomArtworkFile.js'
 import {read} from './storage.js'
 import {langCode} from './languageOptions.js'
 
@@ -41,7 +42,7 @@ if(home){
     poster.className='loadPoster'
     poster.alt=''
     poster.onerror=()=>poster.remove()
-    poster.src='./showroom/strip/'+id+'.webp'
+    poster.src=showroomArtworkFile('./showroom/strip/'+id+'.webp')
     const name=document.createElement('strong')
     name.className='loadName'
     name.textContent=document.title.includes(' · ')?document.title.split(' · ')[0]:id.toUpperCase()

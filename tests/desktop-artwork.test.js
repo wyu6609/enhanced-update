@@ -1,7 +1,8 @@
+import {showroomArtworkFile} from '../src/showroomArtworkFile.js'
 import {ids} from '../src/cars/models.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {hasDetailOverlay,revealPaths,revealAlignment,artworkAlignment,artworkFamily,artworkPaths,desktopArtworkEligible,desktopArtworkFamily,observeArtworkFamily,originalArtworkFamily,requestArtworkPair} from '../src/artworkSources.js'
+import {hasRegisteredArtwork,hasDetailOverlay,revealPaths,revealAlignment,artworkAlignment,artworkFamily,artworkPaths,desktopArtworkEligible,desktopArtworkFamily,observeArtworkFamily,originalArtworkFamily,requestArtworkPair} from '../src/artworkSources.js'
 const manifest={enabled:true,ids}
 const desktop={matches:true,userAgent:'Mozilla/5.0 Windows NT',platform:'Win32'}
 const tick=()=>new Promise(resolve=>setImmediate(resolve))
@@ -79,6 +80,21 @@ test('desktop alignment overrides never affect mobile or whole-pair original fal
 
 test('all desktop pairs exist and mobile retains original URLs and alignment',async()=>{
  const {desktopArtworkManifest:m}=await import('../src/desktopArtworkManifest.js');const fs=await import('node:fs');assert.deepEqual([...m.ids].sort(),[...ids].sort());
- for(const id of m.ids){for(const view of ['hero','exterior','strip']){const mobile=artworkPaths(id,originalArtworkFamily)[view];assert.equal(mobile,'./showroom/'+view+'/'+id+'.webp');assert.ok(fs.existsSync('public/'+mobile.slice(2)));assert.ok(fs.existsSync('public/showroom/desktop-high-res/'+view+'/'+id+'.webp'));const desktop=revealPaths(id,desktopArtworkFamily)[view];assert.ok(fs.existsSync('public/'+desktop.slice(2).split('?')[0]),desktop)}
- assert.equal(hasDetailOverlay(id,originalArtworkFamily),false);assert.deepEqual(revealPaths(id,originalArtworkFamily),artworkPaths(id,originalArtworkFamily));assert.deepEqual(artworkAlignment(id,originalArtworkFamily,{[id]:[101,112,0,-5]}),[101,112,0,-5])}
+ for(const id of m.ids){for(const view of ['hero','exterior','strip']){const mobile=artworkPaths(id,originalArtworkFamily)[view];assert.equal(mobile,showroomArtworkFile('./showroom/'+view+'/'+id+'.webp'));assert.ok(fs.existsSync('public/'+mobile.slice(2).split('?')[0]));assert.ok(fs.existsSync('public/showroom/desktop-high-res/'+view+'/'+id+'.webp'));const desktop=revealPaths(id,desktopArtworkFamily)[view];assert.ok(fs.existsSync('public/'+desktop.slice(2).split('?')[0]),desktop)}
+ assert.equal(hasDetailOverlay(id,originalArtworkFamily),false);assert.deepEqual(revealPaths(id,originalArtworkFamily),artworkPaths(id,originalArtworkFamily));assert.deepEqual(artworkAlignment(id,originalArtworkFamily,{[id]:[101,112,0,-5]}),id==='taycanct'?[100,100,0,0]:[101,112,0,-5])}
+})
+
+test('Taycan mobile and desktop use the matching native pair with a shared fresh cache identity',()=>{
+  for(const family of [originalArtworkFamily,desktopArtworkFamily]){
+    const paths=revealPaths('taycanct',family)
+    const base='./showroom/'+(family===desktopArtworkFamily?'desktop-high-res/':'')
+    for(const view of ['hero','exterior','strip']){
+      const expected=base+view+'/taycanct.webp?v=side-pair-2'
+      assert.equal(paths[view],expected)
+      assert.equal(showroomArtworkFile(expected.split('?')[0].slice(2)),expected.slice(2))
+    }
+    assert.deepEqual(revealAlignment('taycanct',family,{taycanct:[100,112.5,0,-6.25]}),[100,100,0,0])
+  }
+  assert.equal(hasRegisteredArtwork('taycanct'),true)
+  assert.equal(showroomArtworkFile('./showroom/strip/rav4.webp'),'./showroom/strip/rav4.webp')
 })

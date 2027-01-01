@@ -1,4 +1,5 @@
 import atlas from './showroomAtlas.json'
+import {hasNativeArtworkPair} from './showroomArtworkFile.js'
 import {cars} from './catalog.js'
 import {slides} from './showroom.js'
 import {vehiclePreview} from './vehiclePreview.js'
@@ -7,7 +8,7 @@ import {hasDetailOverlay,revealAlignment,artworkFamily,revealPaths,hasRegistered
 
 const tiles=new Map(atlas.ids.map((id,i)=>[id,i*2]))
 export function tileStyle(id,strip){
-  if(!tiles.has(id))return null
+  if(hasNativeArtworkPair(id)||!tiles.has(id))return null
   const tile=tiles.get(id)+(strip?1:0)
   const {columns,rows}=atlas
   return {
