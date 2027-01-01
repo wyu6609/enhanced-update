@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Box3, BoxGeometry, Matrix4, Mesh, MeshStandardMaterial, PerspectiveCamera, Vector3 } from 'three'
+import {moduleSpread, separateAssembly, separationPath} from '../src/model/rav4Separation.js'
 import { makeExploded, prepareMechanics } from '../src/model/exploded.js'
 import { createLiftgateSupports } from '../src/model/rav4Supports.js'
 import { panels as hinges } from '../src/inspection.js'
@@ -191,4 +192,34 @@ test('RAV4 progressive separation stays aligned through scrubbing, picks and fil
       assert.equal(m.morphTargetInfluences?.[0] ?? 0, 0)
     })
   })
+})
+
+test('RAV4 layers stay together through halfway and clear early without reversing', () => {
+  assert.equal(moduleSpread(0.5), 0)
+  assert.ok(moduleSpread(0.75) >= 0.875)
+  assert.equal(moduleSpread(1), 1)
+  for (let i = 1; i <= 1000; i++)
+    assert.ok(moduleSpread(i / 1000) >= moduleSpread((i - 1) / 1000))
+})
+
+test('RAV4 guide speed stays continuous through the halfway handoff in either direction', () => {
+  for (const key of ['frontBumper', 'frontLeft', 'rearRight', 'hood']) {
+    const separation = separationPath(key, [0, 0, 0])
+    const travel = new Vector3()
+    const mesh = {position:new Vector3(), morphTargetInfluences:[0],
+      userData:{separation, travel, origin:new Vector3()}}
+    function pose(amount) {
+      separateAssembly(mesh, amount)
+      return mesh.position.clone()
+    }
+    const step = 1e-6
+    const before = pose(0.5 - step)
+    const mid = pose(0.5)
+    const after = pose(0.5 + step)
+    const incoming = mid.clone().sub(before).divideScalar(step)
+    const outgoing = after.sub(mid).divideScalar(step)
+    assert.ok(incoming.length() > 0 && incoming.distanceTo(outgoing) < 0.001, key)
+    assert.deepEqual(pose(0.5), mid)
+    assert.deepEqual(pose(0.5 - step), before)
+  }
 })

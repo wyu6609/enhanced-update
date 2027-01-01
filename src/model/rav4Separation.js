@@ -151,9 +151,10 @@ export function separationPath(key, offset) {
 // From the middle detent, clear the larger shells first. The smaller
 // service details can keep separating smoothly right up to the stop.
 export function moduleSpread(amount) {
-  // Round only the first tenth of the second stage, then travel linearly.
-  const t = MathUtils.clamp(2 * amount - 1, 0, 1)
-  return t < 0.1 ? t * t / 0.19 : (t - 0.05) / 0.95
+  // Keep the guide moving through 50%, but let the layers clear each
+  // other early enough for inspection at 75% (7/8 of full spread).
+  const t = MathUtils.smoothstep(amount, 0.5, 1)
+  return 1 - (1 - t) ** 3
 }
 
 export function separateAssembly(mesh, amount) {
