@@ -216,7 +216,7 @@ export const vehicles = {
     ],
   },
   mustang: {
-    make: 'Ford', name: 'Ford Mustang', year: 2024, trim: 'GT Fastback', kind: 'coupe',
+    make: 'Ford', name: 'Ford Mustang GT', year: 2024, trim: 'Fastback', kind: 'coupe',
     length: 4810.76, width: 1915.16, height: 1397, wheelbase: 2717.8, frontTrack: 1574.8, rearTrack: 1643.38, clearance: null,
     split: 128/280, // Estimated from the GT profile, docs/references/11-mustang.md
     tire: '255/45R18', drive: 'RWD', engine: '5.0L V8', cc: 5038, bore: 93, stroke: 92.7, hp: 480, torque: 415,

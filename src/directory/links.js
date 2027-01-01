@@ -4,7 +4,7 @@ export const links={
     "label": "Base rear knuckle, stabilizer and spring",
     "url": "https://ford.oempartsonline.com/v-2024-ford-explorer--base--2-3l-l4-gas/suspension--rear-suspension"
   },
-  "Ford Mustang": {
+  "Ford Mustang GT": {
     "label": "GT rear knuckle, upper arm and lateral-arm adjustment hardware",
     "url": "https://www.onlinefordpartscatalog.com/v-2024-ford-mustang--gt--5-0l-v8-gas/suspension--rear-suspension?assembly=2"
   },
