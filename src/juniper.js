@@ -357,9 +357,9 @@ function cargoReturns() {
   return g
 }
 
-export async function loadCar({renderer,scene,camera,profile,shadow,environment,glassFade,build,progress=()=>{},frameCamera,signal}) {
-  progress(.12,'Reading component data')
-  const [data,bytes]=await Promise.all([
+// A single selection owns these bytes. decode() expands its deltas in place.
+export async function prepareBody({signal,progress=()=>{}}={}) {
+  return Promise.all([
     read(juniperArchive+'.json',signal).then(r=>r.json()),
     read(juniperArchive+'.dat',signal).then(r=>{
       const total=Number(r.headers.get('Content-Length'))
@@ -381,9 +381,16 @@ export async function loadCar({renderer,scene,camera,profile,shadow,environment,
       return new Response(stream.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
     }),
   ])
+}
+
+export async function loadCar({renderer,scene,camera,profile,shadow,environment,glassFade,build,progress=()=>{},frameCamera,signal,preview,takeBody,loadLog}) {
+  progress(.12,'Reading component data')
+  const [data,bytes]=await (takeBody?takeBody():prepareBody({signal,progress}))
   if(signal?.aborted)throw signal.reason??new DOMException('Vehicle changed','AbortError')
+  loadLog?.mark('bodyReady')
   progress(.54,'Decoding 3D geometry')
   const root=new T.Group(), parts=new Map()
+  if(preview)scene.add(root)
   const materials=Object.fromEntries(Object.keys(finishes).map(k=>[k,material(k)]))
   // Explicitly bind the env map so Three uses the roof's own intensity
   // instead of the brighter studio setting used for the white bodywork.
@@ -411,14 +418,15 @@ export async function loadCar({renderer,scene,camera,profile,shadow,environment,
   // Keep the original wheel part keys, offsets and labels, but replace the
   // oversized donor faces with three batches for the 19-inch Crossflow.
   const sections=data.sections.filter(s=>!generatedWheel(s))
-  // The decoder holds the entire decompressed export. Its lifetime must
-  // end with this iterator instead of being captured by the draw closure.
-  function* assemble(unpack) {
-    progress(.62,'Assembling vehicle')
-    const batches=planBatches(sections,materials)
+  // Plan the original batches once. Only the structure that the assembled
+  // view hides can wait, even when the user turns the camera underneath.
+  const sectionBatches=planBatches(sections,materials)
+  let completed=0
+  function* assemble(unpack,hidden=false) {
     const glazing={}
-    let next=0
-    for(const s of sections) {
+    for(const [indexInFile,s] of sections.entries()) {
+      if(preview&&includesPart(s,'all',0)===hidden)continue
+      signal?.throwIfAborted()
       const raw=unpack(s)
       // The imported liftgate combines two badges. The US car keeps only
       // MODEL Y below the 791 mm gap. Filter complete faces before batching.
@@ -473,7 +481,13 @@ export async function loadCar({renderer,scene,camera,profile,shadow,environment,
       }
       // The painted glass surround shares vertices with the pane.
       if(finish==='paint')refinePaint(g,materials[finish])
-      addSection(root,batches[next],part,g,materials[finish],finish)
+      addSection(root,sectionBatches[indexInFile],part,g,materials[finish],finish)
+      if(hidden){
+        // A drag can redraw the preview between generator steps.
+        part.node.visible=false
+        const item=part.instances.at(-1)
+        if(item)item.mesh.setVisibleAt(item.instance,false)
+      }
       if(fitted) for(const r of fitted.regions) {
         if(r.region==='pane')continue
         const border=new T.BufferGeometry()
@@ -483,9 +497,10 @@ export async function loadCar({renderer,scene,camera,profile,shadow,environment,
         const band=r.region==='frit'
         trim.push([band?s.key:r.region,border,band?'frit':'surround'])
       }
-      if(++next%32===0)progress(.62+.32*next/sections.length)
+      if(++completed%32===0)progress(.62+.32*completed/sections.length)
       yield
     }
+    if(hidden)return
     const crossflow=teslaAero('juniper',profile)
     const wheelBatches={}
     for(const s of data.sections){
@@ -511,7 +526,11 @@ export async function loadCar({renderer,scene,camera,profile,shadow,environment,
     matchGlassEdges(glazing.screenFront,glazing.sunroof)
     matchGlassEdges(glazing.sunroof,glazing.screenRear)
   }
-  await build(assemble(decode(data,bytes)))
+  // Release the decoder and its full archive as soon as both passes finish.
+  let unpack=decode(data,bytes)
+  progress(.62,'Assembling vehicle')
+  await build(assemble(unpack))
+  signal?.throwIfAborted()
   if(parts.has('cargo')){
     materials.cargoTrim=new T.MeshStandardMaterial({color:0x22262a,roughness:.92,side:T.DoubleSide})
     trim.push(['cargo',cargoReturns(),'cargoTrim'])
@@ -522,6 +541,62 @@ export async function loadCar({renderer,scene,camera,profile,shadow,environment,
     for(const i of geometry.index.array)part.bounds.expandByPoint(extremum.fromBufferAttribute(geometry.attributes.position,i))
     addSection(root,null,part,geometry,materials[finish],finish)
   }
+  const showroomBounds=new T.Box3()
+  const visible=[]
+  const out=new T.Vector3(), right=new T.Vector3(), up=new T.Vector3(), point=new T.Vector3()
+  const box=new T.Box3(), sectionBox=new T.Box3(), center=new T.Vector3(), delta=new T.Vector3()
+  const rad=Math.PI/180
+  // Use the same per-part camera fit for the installed preview and full car.
+  function fitOrbit(yaw,pitch,fixed,trace=false){
+    box.getCenter(center)
+    out.set(-Math.cos(yaw)*Math.cos(pitch),Math.sin(pitch),Math.sin(yaw)*Math.cos(pitch))
+    right.crossVectors(camera.up,out).normalize()
+    up.crossVectors(out,right)
+    let radius=.12
+    for(const p of visible) {
+      const {min,max}=trace ? box : p.framing
+      if(trace||fixed) delta.copy(center).negate()
+      else delta.copy(p.node.position).sub(p.center).sub(center)
+      for(let i=0;i<8;i++) {
+        point.set(i&1?min.x:max.x,i&2?min.y:max.y,i&4?min.z:max.z).add(delta)
+        const edge=Math.max(Math.abs(point.dot(up)),Math.abs(point.dot(right))/camera.aspect)
+        radius=Math.max(radius,point.dot(out)+edge/(.91*Math.tan(9*rad)))
+      }
+      if(trace) break
+    }
+    camera.position.copy(center).addScaledVector(out,radius)
+    camera.lookAt(center)
+    return radius
+  }
+  function projectOrbit(radius){
+    camera.near=.005*radius
+    camera.far=4*radius
+    camera.updateProjectionMatrix()
+    frameCamera?.(camera,radius)
+  }
+  if(preview){
+    for(const p of parts.values()){
+      if(p.id==='body'||p.id==='wheels')showroomBounds.union(p.bounds)
+      p.framing=p.bounds
+      visible.push(p)
+      box.union(p.bounds)
+    }
+    try{
+      const shown=preview({showroomBounds,draw(state,orbit){
+        const yaw=(orbit.yaw+(state.yaw??0))*rad
+        const pitch=T.MathUtils.clamp(orbit.pitch+(state.pitch??0),-82,82)*rad
+        shadow.visible=true
+        shadow.material.opacity=1
+        camera.zoom=orbit.zoom
+        projectOrbit(fitOrbit(yaw,pitch,true))
+      }})
+      if(shown)await new Promise(requestAnimationFrame)
+    }catch(error){console.warn('Juniper preview unavailable',error)}
+    signal?.throwIfAborted()
+    await build(assemble(unpack,true))
+    signal?.throwIfAborted()
+  }
+  unpack=null
   // Anchor both hose connections to the receiving cutaway, independent
   // of its cooling loop. These coordinates follow the imported tubing.
   const {batteryFeed,batteryReturn,pcsFeed,rearInverter}=data.thermalPaths
@@ -557,7 +632,6 @@ export async function loadCar({renderer,scene,camera,profile,shadow,environment,
     mesh.userData={key:p.key,finish:'hydraulics'}
   }
   // Measure the installed shell once, before doors or exploded offsets move it.
-  const showroomBounds=new T.Box3()
   const low=profile?.tier==='Low'
   for(const [group,p] of parts) {
     p.center=p.bounds.getCenter(new T.Vector3())
@@ -622,7 +696,7 @@ export async function loadCar({renderer,scene,camera,profile,shadow,environment,
     if(brakePath)tracePath(name,'brakes',brakePath)
     if(brakeFlex)tracePath(name,'brakes',brakeFlex)
   }
-  scene.add(root)
+  if(!preview)scene.add(root)
   const inspection=selectionFinishes()
   const ray=new T.Raycaster()
   const transform=new T.Matrix4()
@@ -638,10 +712,6 @@ export async function loadCar({renderer,scene,camera,profile,shadow,environment,
   const contextBatches=batches.map(m=>contextBatch(m,parts,
     m.userData.landmark==='body'?skin:m.userData.landmark==='wheels'?tires:hardware,veil,inspection))
   let lastXray,lastHighlight,lastBraking
-  const visible=[]
-  const out=new T.Vector3(), right=new T.Vector3(), up=new T.Vector3(), point=new T.Vector3()
-  const box=new T.Box3(), sectionBox=new T.Box3(), center=new T.Vector3(), delta=new T.Vector3()
-  const rad=Math.PI/180
   const annotate=createJuniperAnnotations(parts)
   const focus=new T.Vector3(),sectionPose=new T.Matrix4()
   const size=renderer&&resolution(profile,!profile.stillDpr)
@@ -849,30 +919,10 @@ export async function loadCar({renderer,scene,camera,profile,shadow,environment,
       box.expandByPoint(point.set(-2.34,0,-.96))
       box.expandByPoint(point.set(2.46,1.62,.96))
     }
-    box.getCenter(center)
-    out.set(-Math.cos(yaw)*Math.cos(pitch),Math.sin(pitch),Math.sin(yaw)*Math.cos(pitch))
-    right.crossVectors(camera.up,out).normalize()
-    up.crossVectors(out,right)
-    let radius=.12
-    for(const p of visible) {
-      const {min,max}=trace ? box : p.framing
-      if(trace||film||doors) delta.copy(center).negate()
-      else delta.copy(p.node.position).sub(p.center).sub(center)
-      for(let i=0;i<8;i++) {
-        point.set(i&1?min.x:max.x,i&2?min.y:max.y,i&4?min.z:max.z).add(delta)
-        const edge=Math.max(Math.abs(point.dot(up)),Math.abs(point.dot(right))/camera.aspect)
-        radius=Math.max(radius,point.dot(out)+edge/(.91*Math.tan(9*rad)))
-      }
-      if(trace) break
-    }
-    camera.position.copy(center).addScaledVector(out,radius)
-    camera.lookAt(center)
+    const radius=fitOrbit(yaw,pitch,film||doors,trace)
     camera.zoom=film ? orbit.zoom/(1+.24*(panels?.extension||0)) : orbit.zoom
     if(installed && state.follow!==false)focusMount(camera,focus.set(fx,fy,fz),span,weight,1)
-    camera.near=.005*radius
-    camera.far=4*radius
-    camera.updateProjectionMatrix()
-    frameCamera?.(camera,radius)
+    projectOrbit(radius)
     if(film&&state.markers&&!state.markers.hidden){
       const boundary=Math.min(time%18,18-time%18)
       state.markers.style.opacity=String(T.MathUtils.smoothstep(boundary,0,.55))

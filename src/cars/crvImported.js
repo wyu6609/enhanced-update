@@ -1,3 +1,4 @@
+import {readCRV} from './bodyArchives.js'
 import * as T from 'three'
 import {builder,material,spline} from './bodyKit.js'
 import {installCRVBadges} from './crvBadges.js'
@@ -88,12 +89,8 @@ function finishes(){
   }
 }
 
-export async function loadCRVBody({signal}={}){
-  const response=typeof document==='undefined'
-    ? new Response(process.getBuiltinModule('fs').readFileSync(new URL('../../public/crv/body.bin',import.meta.url)))
-    : await fetch((import.meta.env?.BASE_URL??'/')+'crv/body.bin',{signal})
-  if(!response.ok)throw Error('CR-V body '+response.status)
-  const bytes=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+export async function loadCRVBody({archive,signal}={}){
+  const bytes=await (archive??readCRV(signal))
   signal?.throwIfAborted()
   const size=new DataView(bytes).getUint32(0,true)
   const batches=JSON.parse(new TextDecoder().decode(new Uint8Array(bytes,4,size)))

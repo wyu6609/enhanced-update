@@ -87,7 +87,7 @@ export function createViewer(canvas,quality,invalidate) {
     renderer.renderLists.dispose()
   }
 
-  function acquire(id,report,prepared,signal) {
+  function acquire(id,report,prepared,signal,options) {
     // A vehicle is assembled only when selected. Reuse it on later visits.
     const found=slots.get(id)
     if(found) {
@@ -110,7 +110,8 @@ export function createViewer(canvas,quality,invalidate) {
     job.group=group
     job.done=(async()=>{
       try {
-        const mod=await loaders[id]()
+        const mod=await (options.module??loaders[id]())
+        options.log?.mark('moduleReady')
         signal?.throwIfAborted()
         progress(.06,'Preparing components')
         shadow.scale.set(1,1,1)
@@ -123,7 +124,18 @@ export function createViewer(canvas,quality,invalidate) {
           progress(.06+weight*(total?Math.min(1,bytes/total):0),'Downloading model',{bytes,total})
         }
         const assemble=(fraction,stage)=>progress(weight+fraction*(1-weight),stage)
-        job.car=await mod.loadCar({renderer,profile,shadow,grid,glassFade,environment:map.texture,scene:group,camera,build,progress:assemble,prepared,download,signal,
+        // The temporary draw handle shares this slot and renderer. It cannot
+        // publish a cache hit, enable selection, or replace the active vehicle.
+        const preview=options.preview&&((car)=>{
+          const partial={id,group,car,stageFit:fitStage(car.showroomBounds)}
+          bodyFinish(group,id).apply(savedPaint(id))
+          return options.preview(state=>{
+            if(signal.aborted||job.car)return
+            group.visible=true
+            try{draw(state,0,partial)}finally{group.visible=false}
+          })
+        })
+        job.car=await mod.loadCar({preview,takeBody:options.takeBody,loadLog:options.log,renderer,profile,shadow,grid,glassFade,environment:map.texture,scene:group,camera,build,progress:assemble,prepared,download,signal,
           frameCamera:handoff.frameCamera,handoff})
         // Builders own intermediate resources. Let them finish, then use
         // the normal disposal path if a newer selection superseded this one.
@@ -137,6 +149,9 @@ export function createViewer(canvas,quality,invalidate) {
         job.report=null
         return job
       }catch(e) {
+        // An interrupted preview may have primed GPU textures before the
+        // full car exists. Close its archive and release the partial tree.
+        if(!job.car)options.discardBody?.()
         release(job)
         throw e
       }
@@ -170,11 +185,11 @@ export function createViewer(canvas,quality,invalidate) {
       map.dispose()
       renderer.dispose()
     },
-    async load(vehicle,report,prepared,signal) {
+    async load(vehicle,report,prepared,signal,options={}) {
       signal?.throwIfAborted()
       handoff.reset()
       if(active && active!==slots.get(vehicle))active.group.visible=false
-      active=await acquire(vehicle,report,prepared,signal)
+      active=await acquire(vehicle,report,prepared,signal,options)
       active.group.visible=true
       if(!active.presented)await tick()
       signal?.throwIfAborted()
@@ -192,7 +207,8 @@ export function createViewer(canvas,quality,invalidate) {
     pick(x,y,language){return active.car.pick(x,y,language)},
   }
 
-  function draw(state,dt) {
+  function draw(state,dt=0,view=active) {
+      const active=view
       settled=false
       cachedMist=null
       const w=state.viewport?.width??canvas.clientWidth,h=state.viewport?.height??canvas.clientHeight

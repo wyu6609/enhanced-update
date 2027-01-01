@@ -12,4 +12,6 @@ function buildElantra(args){
   }})
 }
 
+export const prepareBody=loadElantra
+
 export const loadCar=studio=>loadDirectoryCar(studio,'elantra',buildElantra,loadElantra)

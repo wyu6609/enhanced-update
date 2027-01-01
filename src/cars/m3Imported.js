@@ -1,3 +1,4 @@
+import {readM3} from './bodyArchives.js'
 import {builder,material} from './bodyKit.js'
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
@@ -79,12 +80,10 @@ function fitLeadingEdge(geometry,hood){
   geometry.computeBoundingSphere()
 }
 
-export async function loadM3({signal,profile}={}){
+export async function loadM3({archive,signal,profile}={}){
   signal?.throwIfAborted()
   const local=typeof document==='undefined'
-  const response=local?new Response(process.getBuiltinModule('fs').readFileSync(new URL('../../public/m3/modified.glb',import.meta.url))):await fetch((import.meta.env?.BASE_URL??'/')+'m3/modified.glb',{signal})
-  if(!response.ok)throw Error('M3 body '+response.status)
-  const bytes=await response.arrayBuffer()
+  const bytes=await (archive??readM3(signal))
   const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
   // Headless geometry checks need no browser image decoder; production keeps original textures.
   if(local)loader.register(()=>({name:'geometryOnly',loadTexture:()=>Promise.resolve(new T.Texture())}))
@@ -104,7 +103,12 @@ export async function loadM3({signal,profile}={}){
   const front=pivots.wheelFL,rear=pivots.wheelRL
   const fit={pattern:'mesh',count:5,finish:'silver',lugs:5,tread:'sport',
     front:{R:front[1],W:.2982,rim:22,rimWidth:10.5},rear:{R:rear[1],W:.3624,rim:23,rimWidth:12}}
-  return {includesCabin:true,dispose,runningConfig:{importedWheels:true,trackFront:front[2],trackRear:rear[2],tire:front[1],tireRear:rear[1],wheelFit:fit},install(part,parts){
+  // Queue the original textures while the CPU assembles the suspension.
+  // initTexture and the first draw share the same renderer cache.
+  function primeTextures(renderer){
+    for(const t of textures)renderer.initTexture(t)
+  }
+  return {includesCabin:true,dispose,primeTextures,runningConfig:{importedWheels:true,trackFront:front[2],trackRear:rear[2],tire:front[1],tireRear:rear[1],wheelFit:fit},install(part,parts){
     for(const group of [...scene.children]){
       const key=group.userData.part??group.name
       if(key.startsWith('wheel')){

@@ -1,3 +1,5 @@
+import {prepareVehicle} from './progressiveLoad.js'
+import {beginLoad,progressiveFor} from './loadTiming.js'
 import {updateBearingDisplay} from './bearingDisplay.js'
 import {startOperation,mechanismTime} from './operatingModes.js'
 import {createVehicleSound} from './audio/vehicleSound.js'
@@ -22,7 +24,7 @@ const turntable=home('all')
 
 // The renderer owns the frame clock. A parked exhaust uses a slower cadence.
 // Narration is the master clock for both playback and frame-accurate seeks.
-export function useStudio(car, film, lang, track, labels, directEngine=false, mobile=false) {
+export function useStudio(car, film, lang, track, labels, directEngine=false, mobile=false, previewEntry=false) {
   // Keep film export paths unchanged. The browser and cache worker use the
   // same URL so an older, still-active worker cannot serve a previous mix.
   const audioSource=playbackFile(track.source)
@@ -30,6 +32,7 @@ export function useStudio(car, film, lang, track, labels, directEngine=false, mo
   const heading=useRef(), compass=useRef(), views=useRef()
   const canvas=useRef(), audio=useRef(), markers=useRef(), glow=useRef()
   const [restore,setRestore]=useState(0)
+  const [preview,setPreview]=useState(false)
   const [progress,setProgress]=useState(3)
   const [transfer,setTransfer]=useState(null)
   const [status,setStatus]=useState('Starting viewer')
@@ -292,14 +295,20 @@ export function useStudio(car, film, lang, track, labels, directEngine=false, mo
   }
   function paint(){
     s.parkedTick=false
-    if(s.ready && !s.raf && !document.hidden){
+    if((s.ready||s.previewDraw) && !s.raf && !document.hidden){
       clearTimeout(s.timer)
       s.raf=requestAnimationFrame(frame)
     }
   }
   function frame(now) {
     s.raf=0
-    if(!s.ready||document.hidden)return
+    if(document.hidden)return
+    if(!s.ready){
+      if(s.previewDraw){
+        try{s.previewDraw(s);recordDrag()}catch(error){stopPreview();console.warn('Continuing with full scene',error)}
+      }
+      return
+    }
     const parkedTick=s.parkedTick
     s.parkedTick=false
     const gap=s.last?(now-s.last)/1000:0
@@ -372,6 +381,7 @@ export function useStudio(car, film, lang, track, labels, directEngine=false, mo
         transitioning=s.viewer.draw(s,parkedTick&&!moving?0:dt)
       }
     } catch(e){fail(e,true);return}
+    recordDrag()
     captureFrame.current?.()
     if(transitioning||orbiting||s.transition||s.doorMoves||running||live||trace)paint()
     else if(parked && !document.hidden){
@@ -389,7 +399,18 @@ export function useStudio(car, film, lang, track, labels, directEngine=false, mo
       s.timer=setTimeout(()=>{if(!s.raf&&s.ready){s.last=0;paint()}},lightPhone?140:420)
     }
   }
+  function recordDrag(){
+    const log=s.loadTrace
+    if(log?.row.dragged&&log.row.stages.dragFrame===undefined)log.frame('dragFrame',canvas.current)
+  }
+  function stopPreview(){
+    if(!s.previewDraw)return
+    s.previewDraw=null
+    setPreview(false)
+  }
   function fail(err,graphics=false) {
+    stopPreview()
+    s.loadTrace?.mark('error')
     s.sound?.stop()
     console.error(err)
     s.ready=false
@@ -436,6 +457,7 @@ export function useStudio(car, film, lang, track, labels, directEngine=false, mo
       sound.stop()
       s.ready=false
       s.controls.cancel()
+      stopPreview()
       s.load?.abort()
       clearTimeout(s.timer)
       cancelAnimationFrame(s.raf)
@@ -486,8 +508,24 @@ export function useStudio(car, film, lang, track, labels, directEngine=false, mo
     const load=s.load=new AbortController()
     const {signal}=load
     const warm=s.viewer?.ready(car.id)
+    const log=s.loadTrace=beginLoad(car.id,warm)
+    const options={log}
+    if(progressiveFor(car.id)&&!warm&&!restore&&!film&&!directEngine){
+      const profile=s.viewer?.profile??deviceProfile(graphicsSettings().preset)
+      prepareVehicle(car.id,profile,signal,options)
+      if(previewEntry)options.preview=draw=>{
+        if(signal.aborted||s.film||s.mode!=='all'||s.amount||s.xray||s.selected||
+            s.lost||document.hidden||!canvas.current?.clientWidth||!canvas.current.clientHeight)return
+        draw(s)
+        s.previewDraw=draw
+        setPreview(true)
+        if(log){log.row.pilot=true;log.frame('orbit',canvas.current)}
+        return true
+      }
+    }
     const report=(fraction,stage,bytes)=>{
       if(signal.aborted || warm)return
+      if(stage&&log&&log.row.stages[stage]===undefined)log.mark(stage)
       setProgress(Math.min(99,Math.round(8+fraction*92)))
       setTransfer(bytes??null)
       if(stage)setStatus(stage)
@@ -514,8 +552,10 @@ export function useStudio(car, film, lang, track, labels, directEngine=false, mo
         try{s.viewer=createViewer(canvas.current,preset,paint)}
         catch(error){fail(error,true);return}
       }
-      const available=await s.viewer.load(car.id,report,prepared,signal)
+      log?.mark('rendererReady')
+      const available=await s.viewer.load(car.id,report,prepared,signal,options)
       if(signal.aborted)return
+      stopPreview()
       s.panelPose=available.panelPose
       s.doorKeys=available.keys
       s.chapters=available.chapters
@@ -524,6 +564,7 @@ export function useStudio(car, film, lang, track, labels, directEngine=false, mo
       s.ready=true
       s.markers=markers.current
       try{s.viewer.draw(s)}catch(error){fail(error,true);return}
+      log?.frame('full',canvas.current)
       persist('featuredVehicle',car.id)
       // Let the first interactive frame present before sharpening a still.
       // Input cancels this delay, including a drag during model handoff.
@@ -536,8 +577,16 @@ export function useStudio(car, film, lang, track, labels, directEngine=false, mo
       setLoading(false)
     }).catch(e=>{
       if(!signal.aborted&&!retryModuleLoad(e))fail(e)
+    }).finally(()=>{
+      // Drop references to the original compressed/decoded payloads even
+      // while the viewer keeps an assembled car available for reuse.
+      options.finishBody?.()
     })
-    return ()=>{load.abort();s.ready=false;s.sound?.stop();audio.current?.pause()}
+    return ()=>{
+      if(log&&log.row.stages.full===undefined)log.row.cancelled=true
+      stopPreview()
+      load.abort();s.ready=false;s.sound?.stop();audio.current?.pause()
+    }
   },[car,restore])
   // Source changes and retries restore the default. Captions, chapters
   // and the scene still follow currentTime in the original media timeline.
@@ -658,7 +707,7 @@ export function useStudio(car, film, lang, track, labels, directEngine=false, mo
     paint()
   }
   return {partPin,partFocused,focusPart,heading,compass,views,steer,canvas,audioProps,operation,operate,pauseOperation,repaint,muted,toggleMute,effects,changeEffects,
-    captureSound:stream=>s.sound?.capture(stream),captureFrame,markers,glow,loading:!!loading,switching:loading==='switch',progress,status,transfer,error,mode,spin,selected,amount,time,playing,audioError,
+    captureSound:stream=>s.sound?.capture(stream),captureFrame,markers,glow,preview:preview&&!!loading&&!error,loading:!!loading,switching:loading==='switch',progress,status,transfer,error,mode,spin,selected,amount,time,playing,audioError,
     inspectionMode:s.inspection?.mode,follow,inspecting,transparency,setTransparency,automatic:override===undefined,
     seated,sit,panels,doorTargets,moveDoor,headlights,switchLights,xray,wholeCarXray,toggleXray,select,rotate,system,spread:adjustSpread,toggle,seek,startFilm,play,zoom:factor=>s.controls.zoom(factor),
     reset:()=>{leavePart(false);if(!s.look){closeDoors();setHeadlights('off')}s.controls.reset()}}

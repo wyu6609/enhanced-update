@@ -7,6 +7,7 @@ const turntable=home('all')
 
 export function createControls(canvas, state, paint, select) {
   const touches=new Map()
+  let orbitOnly=false
   let drag=false, distance=0, lastVelocity=0, lastMove=0, pinched=false
   const span=()=>{
     const [a,b]=[...touches.values()]
@@ -25,6 +26,7 @@ export function createControls(canvas, state, paint, select) {
       return paint()
     }
     state.orbit.yaw -= dx * .34
+    if(state.loadTrace&&!state.loadTrace.row.dragged){state.loadTrace.row.dragged=true;state.loadTrace.mark("firstDrag")}
     state.orbit.pitch=clamp(state.orbit.pitch+dy*.26,-76,78)
     paint()
   }
@@ -40,11 +42,12 @@ export function createControls(canvas, state, paint, select) {
       return paint()
     }
     state.orbit=home('all',state.film)
-    select(null)
+    if(state.ready)select(null)
     paint()
   }
   canvas.onpointerdown=e=>{
-    if(!state.ready || e.button!==0)return
+    if((!state.ready&&!state.previewDraw) || e.button!==0)return
+    if(!touches.size)orbitOnly=!state.ready
     canvas.dataset.orbit=''
     canvas.setPointerCapture(e.pointerId)
     touches.set(e.pointerId,e)
@@ -84,7 +87,7 @@ export function createControls(canvas, state, paint, select) {
     }else if(flick){
       state.coast={from:state.orbit.yaw,speed,start:now}
     }
-    if(up&&!drag){
+    if(up&&!drag&&!orbitOnly){
       const bounds=canvas.getBoundingClientRect()
       const x=(e.clientX-bounds.left)/bounds.width*2-1
       const y=1-(e.clientY-bounds.top)/bounds.height*2

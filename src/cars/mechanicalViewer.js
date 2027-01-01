@@ -7,6 +7,7 @@ import {installBrakeCircuit} from './brakeHydraulics.js'
 import {vehicleActivity} from '../audio/activity.js'
 import {createIdle,exhaustPorts} from '../animation/idle.js'
 import {fleetSource} from './fleetSource.js'
+import {models} from './models.js'
 import donors from './donors.json' with {type:'json'}
 import {driverSeat} from '../driverSeats.js'
 import {detailSurface,selectionFinishes} from '../model/surfaceDetail.js'
@@ -52,7 +53,7 @@ function visibleIn(part,mode) {
 
 // A single hierarchy drives picking, component separation and the film camera.
 // Keep original finishes by reference so a cutaway never changes stored colors.
-export async function mechanicalViewer({renderer,profile,scene,camera,shadow,grid,progress,glassFade,frameCamera,handoff,signal},
+export async function mechanicalViewer({renderer,profile,scene,camera,shadow,grid,progress,glassFade,frameCamera,handoff,signal,preview,loadLog,takeBody},
     {id,motor:createEngine,chassis,cabin,exterior,loadBody,chapters,flow,tourTime,panels:buildPanels=createPanelMotion,tourSpans={},rearSuspensionView=false}) {
   const parts=[], materials=new Set(), geometry=new Set(), hits=[], sealedCells=[]
   const skin=glassMaterial(.84,1,glassFade)
@@ -78,24 +79,62 @@ export async function mechanicalViewer({renderer,profile,scene,camera,shadow,gri
     progress(fraction,status)
     await new Promise(requestAnimationFrame)
     signal?.throwIfAborted()
-    return create({part,profile,id})
+    const result=create({part,profile,id})
+    if(loadLog){await result;loadLog.mark(status+' complete')}
+    return result
   }
-  const body=(loadBody?loadBody({signal,profile}):Object.hasOwn(donors,fleetSource(id))?import('./fleetBody.js').then(m=>m.loadFleet(id,{signal,profile})):null)?.catch(error=>{
-    if(signal?.aborted||error?.name==='AbortError'||typeof document==='undefined')throw error
+  const body=(takeBody?takeBody():loadBody?loadBody({signal,profile}):Object.hasOwn(donors,fleetSource(id))?import('./fleetBody.js').then(m=>m.loadFleet(id,{signal,profile})):null)?.catch(error=>{
+    if(signal?.aborted||error?.name==='AbortError'||typeof document==='undefined'||!exterior)throw error
     console.warn('Using fallback body for '+id,error)
   })
   // Observe early aborts while the engine and chassis are being built.
   // The original promise still propagates its error to each awaiting stage.
   body?.catch(()=>{})
-  const motor=await stage(.12,'Building the powertrain',createEngine)
-  let ports=[]
-  const runningGear=await stage(.33,'Assembling the chassis',ctx=>chassis({...ctx,bodyReady:body,
+  const box=new T.Box3(),center=new T.Vector3(),point=new T.Vector3(),out=new T.Vector3()
+  const right=new T.Vector3(),up=new T.Vector3(),delta=new T.Vector3(),ray=new T.Raycaster()
+  const visible=[]
+  function prepareFinish(p,base){
+    for(const m of [base].flat()){
+      if(materials.has(m))continue
+      materials.add(m)
+      const kind=/pearl/i.test(m.name)?'pearl':
+        /leather|fabric|bolster/i.test(m.name)||(p.system==='cab'&&m.vertexColors&&m.roughness>.59)?'hide':
+        p.system==='wheels'&&m.roughness>.8?'rubber':null
+      if(kind)detailSurface(m,kind,profile)
+    }
+  }
+  const early=!!preview
+  // Battery floors and glass engine covers expose the powertrain immediately.
+  // Only defer the inspection setup on those cars.
+  const deferMotor=early&&!models[id]?.electric&&!['chiron','divo','zr1','sto','gt3rs','grgt'].includes(id)
+  if(early&&body&&renderer?.initTexture)body.then(adapted=>{
+    if(!signal?.aborted)adapted?.primeTextures?.(renderer)
+  }).catch(()=>{}) // The full draw can retry and report any upload failure.
+  if(body&&loadLog)body.then(()=>loadLog.mark('bodyReady'),()=>{})
+  let motor,ports=[]
+  if(!deferMotor)motor=await stage(.12,'Building the powertrain',createEngine)
+  const runningGear=await stage(deferMotor ? .12 : .33,'Assembling the chassis',ctx=>chassis({...ctx,bodyReady:body,
     collectExhaust:running=>{ports=exhaustPorts(id,running)}}))
   const idle=createIdle(ports)
-  installBrakeCircuit(id,part,parts)
-  if(cabin)await stage(.60,'Fitting the cab and cooling pack',cabin)
+  const chassisCount=parts.length
+  async function completeHardware(fraction){
+    const exteriorEnd=parts.length
+    motor=await stage(fraction,'Building the powertrain',createEngine)
+    const engineParts=parts.splice(exteriorEnd)
+    const exteriorParts=parts.splice(chassisCount)
+    parts.unshift(...engineParts)
+    installBrakeCircuit(id,part,parts)
+    parts.push(...exteriorParts)
+    // Picking, panels and tours must see the original registry order.
+    parts.forEach((p,index)=>{p.key=index})
+    // Restore scene order too, including translucent and overlapping trim.
+    const order=new Map(parts.map(p=>[p.group,p.key]))
+    scene.children.sort((a,b)=>(order.get(a)??Infinity)-(order.get(b)??Infinity))
+  }
+  if(!deferMotor)installBrakeCircuit(id,part,parts)
+  if(cabin)await stage(deferMotor ? .28 : .60,'Fitting the cab and cooling pack',cabin)
   const adapted=await body
-  const releaseExterior=await stage(.71,'Fitting the body and glass',async ctx=>{
+  const releaseExterior=await stage(deferMotor ? .42 : .71,'Fitting the body and glass',async ctx=>{
     if(!adapted)return exterior(ctx)
     // Existing exterior builders also make seats, door cards and charge flaps.
     // Keep those interactive parts while excluding the old shell from the scene.
@@ -105,11 +144,38 @@ export async function mechanicalViewer({renderer,profile,scene,camera,shadow,gri
     }})
     adapted.install(part,parts)
   })
+  if(early){
+    // A failed download uses the standard fully assembled fallback.
+    if(adapted||!body){
+      const bounds=new T.Box3()
+      box.makeEmpty()
+      for(const p of parts){
+        p.bounds=new T.Box3().setFromObject(p.group)
+        if(p.bounds.isEmpty())continue
+        if(p.system==='body'||p.system==='wheels')bounds.union(p.bounds)
+        box.union(p.bounds)
+        visible.push(p)
+        p.group.traverse(node=>{
+          if(node.userData.sealedCells)node.visible=false
+          if(node.isMesh)prepareFinish(p,node.material)
+        })
+      }
+      box.getCenter(center)
+      try{
+        const shown=preview({showroomBounds:bounds,draw(state,orbit){
+          const radius=pose(orbit.yaw,orbit.pitch,orbit.zoom,camera.aspect,state.mobile ? .98 : .90)
+          frameCamera?.(camera,radius)
+        }})
+        if(shown)await new Promise(requestAnimationFrame)
+      }catch(error){console.warn(id+' preview unavailable',error)}
+    }
+    if(deferMotor)await completeHardware(.73)
+  }
   progress(.9,'Preparing the X-ray view')
   // Measure the installed shell once, before doors or exploded offsets move it.
   const showroomBounds=new T.Box3()
   for(const p of parts) {
-    p.bounds=new T.Box3().setFromObject(p.group)
+    p.bounds??=new T.Box3().setFromObject(p.group)
     if(p.system==='body'||p.system==='wheels')showroomBounds.union(p.bounds)
     p.group.traverse(mesh=>{
       if(!mesh.isMesh)return
@@ -117,21 +183,11 @@ export async function mechanicalViewer({renderer,profile,scene,camera,shadow,gri
       if(mesh.userData.sealedCells)sealedCells.push(mesh)
       geometry.add(mesh.geometry)
       const base=mesh.material
-      for(const m of [base].flat()){
-        if(materials.has(m))continue
-        materials.add(m)
-        const kind=/pearl/i.test(m.name)?'pearl':
-          /leather|fabric|bolster/i.test(m.name)||(p.system==='cab'&&m.vertexColors&&m.roughness>.59)?'hide':
-          p.system==='wheels'&&m.roughness>.8?'rubber':null
-        if(kind)detailSurface(m,kind,profile)
-      }
+      prepareFinish(p,base)
       p.meshes.push({mesh,base})
     })
   }
 
-  const box=new T.Box3(),center=new T.Vector3(),point=new T.Vector3(),out=new T.Vector3()
-  const right=new T.Vector3(),up=new T.Vector3(),delta=new T.Vector3(),ray=new T.Raycaster()
-  const visible=[]
   const current=flow?.(scene)
   const turboLesson=id==='divo'?createDivoBoost(scene,parts):null
   const positionLayers=prepareExterior(parts,id==='modelx'||id==='models')

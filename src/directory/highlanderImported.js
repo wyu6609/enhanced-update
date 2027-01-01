@@ -1,3 +1,4 @@
+import {readHighlander} from '../cars/bodyArchives.js'
 import {Vector3} from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {builder,material} from '../cars/bodyKit.js'
@@ -125,13 +126,9 @@ function finishInterior(part){
   box(trim,2.384,.679,0,.21,.069,1.281,.031)
   finish()
 }
-export async function loadHighlander({signal}={}){
+export async function loadHighlander({signal,archive}={}){
   const local=typeof document==='undefined'
-  const response=local
-    ? new Response(process.getBuiltinModule('fs').readFileSync(new URL('../../public/highlander/body.bin',import.meta.url)))
-    : await fetch((import.meta.env?.BASE_URL??'/')+'highlander/body.bin',{signal})
-  if(!response.ok)throw Error('Highlander body '+response.status)
-  const bytes=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+  const bytes=await (archive??readHighlander(signal))
   signal?.throwIfAborted()
   const loader=new GLTFLoader()
   // Headless fit checks do not have an image decoder.

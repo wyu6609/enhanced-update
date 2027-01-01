@@ -2,6 +2,8 @@ import {mechanicalViewer} from './cars/mechanicalViewer.js'
 import {loadTaycanCT} from './cars/taycanctImported.js'
 import {motor,chassis} from './cars/taycanctDrive.js'
 
+export const prepareBody=loadTaycanCT
+
 export function loadCar(studio){
   return mechanicalViewer(studio,{
     id:'taycanct',loadBody:loadTaycanCT,motor,chassis,

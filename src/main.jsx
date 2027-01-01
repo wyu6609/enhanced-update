@@ -29,6 +29,7 @@ import {Brand,Icon,Sheet,Welcome,Settings,About,LanguageSheet} from './controls.
 import {MakeFilter,MakeLogo} from './MakeFilter.jsx'
 import {registerCache,primeCache} from './registerCache.js'
 import {useStudio} from './useStudio.js'
+import {assembledTest,progressiveFor} from './loadTiming.js'
 import {LanguageContext,useText,uiLocale} from './uiText.js'
 import {viewerText} from './viewerText.js'
 import './app.css'
@@ -456,7 +457,9 @@ function App(){
   useLayoutEffect(()=>{setFocus(false)},[car.id,film])
   useLayoutEffect(()=>{if(sheet)setDrawer(false)},[sheet])
   const track=useSoundtrack(car.id,lang)
-  const v=useStudio(car,film,lang,track,labels,view.directEngine,mobile)
+  const previewEntry=progressiveFor(car.id)&&!film&&!view.directEngine&&
+    !/[?&](part|component|t)=/.test(location.search)
+  const v=useStudio(car,film,lang,track,labels,view.directEngine,mobile,previewEntry)
   useEffect(()=>{
     if(!mobile&&sheet==='more')open(null)
   },[mobile,sheet])
@@ -495,7 +498,7 @@ function App(){
     draftEntry.current=key
     const component=view.component
     if(component&&car.systems.some(([id])=>id===component))choosePart(component)
-    else if(!view.directEngine)v.spread(.85)
+    else if(!view.directEngine&&!assembledTest)v.spread(.85)
   },[v.loading,v.error,car.id,film,view.component])
   useLayoutEffect(()=>{
     if(!v.loading&&!v.error)registerCache()
@@ -558,7 +561,7 @@ function App(){
   const night=showDoors&&v.headlights!=='off'
   const staged=car.id==='rav4' && v.mode==='all' && !film
   const percentage=Math.round(v.amount*100)
-  const startup=v.loading&&!v.switching
+  const startup=v.loading&&!v.switching&&!v.preview
   const status=v.transfer?t(v.status)+' · '+(v.transfer.bytes/1e6).toFixed(1)+' MB':t(v.status)
   useIntro(startup,v.progress,status,v.error,t('Loading AutoSchema3D'),car)
   useEffect(()=>{
@@ -575,7 +578,7 @@ function App(){
     ? car.name.slice(car.make.length).trim() : ''
   return <LanguageContext.Provider value={lang}>
     <TourDialogs.Provider value={dialogs}>
-  <main inert={startup} aria-busy={startup} className={['draftingViewer',inside?'seated':'',closing?'savings':'',mobile?'mobileViewer':'',film?'film':'studio360',drawer?'partsOpen':'',focus?'focus':'',v.switching?'switching':'',v.error?'loadFailed':''].join(' ')}>
+  <main inert={startup} aria-busy={v.loading} className={['draftingViewer',inside?'seated':'',closing?'savings':'',mobile?'mobileViewer':'',film?'film':'studio360',drawer?'partsOpen':'',focus?'focus':'',v.switching?'switching':'',v.error?'loadFailed':''].join(' ')}>
     <header>
       <Brand/>
       <nav className="draftViewerNav" aria-label={t('View mode')}><a href="./"><small>01</small> {t('Overview')}</a><a href={'./'+routePath(car.id,false)} aria-current={!film?'page':undefined}><small>02</small> {t('Showroom')}</a>{film&&<button onClick={switchMode}>{t('Guided Tour')}</button>}</nav>
@@ -635,7 +638,7 @@ function App(){
       </div>
       <div className="viewport" aria-busy={v.loading}>
         {!film&&!inside&&<><span className="draftStageLabel">{t(v.amount?'Exploded view':'Full vehicle')}</span><span className="draftDragHint">{t('Drag to rotate')}</span></>}
-        <canvas onDoubleClick={mobile?v.reset:undefined} style={{visibility:v.loading||v.error?'hidden':'visible'}} ref={v.canvas} tabIndex={0} role="img" aria-label={inside?t('Drag or use arrows to look around'):t('{name} 3D model. Drag or use arrows to orbit, pinch or use plus and minus to zoom.',{name:car.name})}/>
+        <canvas data-phase={v.preview?"orbit":v.loading?"loading":v.error?"error":"full"} onDoubleClick={mobile&&!v.loading?v.reset:undefined} style={{visibility:(v.loading&&!v.preview)||v.error?'hidden':'visible'}} ref={v.canvas} tabIndex={0} role="img" aria-label={inside?t('Drag or use arrows to look around'):t('{name} 3D model. Drag or use arrows to orbit, pinch or use plus and minus to zoom.',{name:car.name})}/>
         {v.inspecting&&!modeDisabled&&<span className="partPin" ref={v.partPin} aria-hidden="true" hidden/>}
         <div key={car.id} ref={v.markers} className="markers" data-language={lang} hidden={v.loading||!film||!labels} aria-hidden="true">
           {[0,1,2].map(i=><div key={i} hidden><i/><span/></div>)}
@@ -663,7 +666,7 @@ function App(){
       <div className="dock" hidden={!film}>
         <Transport {...{car,v,track,lang,index,film,cc,setCC}}/>
       </div>
-      {v.switching&&<VehicleLoading car={car} progress={v.progress} status={status}/>}
+      {v.switching&&!v.preview&&<VehicleLoading car={car} progress={v.progress} status={status}/>}
     </section>
     <div className="tray" hidden={!film}>
       <Chapters key={car.id} {...{v,track,lang,index,film,cc,focus}}/>
