@@ -74,6 +74,9 @@ export function beginKnoll(active,scene,source,canvas,invalidate){
   const parts=measure(active.inventory)
   const sheet=contactSheet(scene)
   const camera=source.clone(),overhead=source.clone()
+  // OrbitControls writes an inline touch-action, including on dispose.
+  // Restore the viewer's own rule when this shared canvas returns.
+  const touchAction=canvas.style.touchAction
   const controls=new OrbitControls(overhead,canvas)
   controls.enabled=false
   controls.maxPolarAngle=Math.PI/2-.01
@@ -198,6 +201,7 @@ export function beginKnoll(active,scene,source,canvas,invalidate){
       canvas.removeEventListener('pointermove',hover)
       canvas.removeEventListener('pointerleave',clear)
       controls.dispose()
+      canvas.style.touchAction=touchAction
       tooltip.remove()
       sheet.dispose()
       for(const p of parts){
