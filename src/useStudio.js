@@ -248,8 +248,9 @@ export function useStudio(car, film, lang, track, labels, directEngine=false, mo
     select(null)
     paint()
   }
-  function stopKnoll(){
+  function stopKnoll(completed=false){
     if(!s.knoll&&!s.knollExit)return
+    if(!completed)s.sound?.cancelKnoll()
     if(s.transition?.knoll)s.transition=null
     s.viewer?.endKnoll()
     s.knoll=false
@@ -260,10 +261,12 @@ export function useStudio(car, film, lang, track, labels, directEngine=false, mo
   }
   function returnFromKnoll(){
     const to=s.savedSpread
-    stopKnoll()
-    if(to>0){
-      if(s.reducedMotion.matches)spread(to)
-      else s.transition={from:0,to,start:performance.now(),knoll:true}
+    stopKnoll(true)
+    if(to>0&&!s.reducedMotion.matches){
+      s.transition={from:0,to,start:performance.now(),knoll:true}
+    }else{
+      if(to>0)spread(to)
+      s.sound?.knollEnd()
     }
   }
   function toggleKnoll(){
@@ -383,8 +386,10 @@ export function useStudio(car, film, lang, track, labels, directEngine=false, mo
       // Only the displayed percentage needs a React render.
       setAmount(Math.round(s.amount*100)/100)
       if(k===1){
+        // The short spread leg belongs to the vortex. Lock only at the final pose.
+        if(!s.transition.knoll)s.sound?.latch(to>0)
+        else if(to>0)s.sound?.knollEnd()
         s.transition=null
-        s.sound?.latch(to>0)
       }
     }
     const inspection=!s.film&&!s.look&&!s.reducedMotion.matches

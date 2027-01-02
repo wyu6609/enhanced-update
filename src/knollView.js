@@ -106,7 +106,7 @@ export function beginKnoll(active,scene,source,canvas,invalidate){
     }
   }
   const ray=new T.Raycaster(),pickables=[...labels.keys(),...batches.keys()]
-  let pointer,raf,aspect,progress=0,last=performance.now(),placed=-1
+  let pointer,raf,aspect,entering,progress=0,last=performance.now(),placed=-1
   const tooltip=document.createElement('div')
   tooltip.className='knollTooltip'
   tooltip.hidden=true
@@ -173,8 +173,15 @@ export function beginKnoll(active,scene,source,canvas,invalidate){
       if(aspect!==w/h){aspect=w/h;fit()}
       const now=performance.now()
       const duration=(state.knoll?vortex.duration:vortex.reverseDuration)-(state.savedSpread?vortex.spreadMs:0)
+      const previous=progress
       progress=T.MathUtils.clamp(progress+(state.knoll?1:-1)*(state.reducedMotion?.matches?1:(now-last)/duration),0,1)
       last=now
+      // Only start on a direction change, never on a redraw, zoom or resize.
+      if(entering!==state.knoll){
+        entering=state.knoll
+        state.sound?.knollStart(entering,progress,duration)
+      }
+      if(entering&&previous<1&&progress===1)state.sound?.knollEnd()
       controls.enabled=progress===1
       apply(progress)
       const t=T.MathUtils.smoothstep(progress,0,.78)
