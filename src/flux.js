@@ -88,15 +88,25 @@ export function decode(data, bytes) {
   if (bytes.byteLength !== 12*vertices+4*indices) throw Error('Incomplete vehicle download')
   const channels=new Int16Array(bytes,0,6*vertices)
   const faces=new Int32Array(bytes,12*vertices,indices)
-  for(let axis=0;axis<6;axis++)
-    for(let i=axis*vertices+1;i<(axis+1)*vertices;i++) channels[i]+=channels[i-1]
-  for(let i=1;i<indices;i++) faces[i]+=faces[i-1]
+  // Carry the prefix sum in a register. Only the low 16 (or 32) bits
+  // survive each typed-array write, including at signed wrap boundaries.
+  for(let axis=0;axis<6;axis++){
+    let sum=0
+    const end=(axis+1)*vertices
+    for(let i=axis*vertices;i<end;i++)channels[i]=sum=(sum+channels[i])|0
+  }
+  let face=0
+  for(let i=0;i<indices;i++)faces[i]=face=(face+faces[i])|0
   return ({first,length,start,count}) => {
     const position=new Float32Array(length*3)
     const normal=new Int16Array(length*3)
-    for(let i=0;i<length;i++) for(let j=0;j<3;j++) {
-      position[3*i+j]=channels[j*vertices+first+i]/12000
-      normal[3*i+j]=channels[(j+3)*vertices+first+i]
+    for(let i=first,k=0;i<first+length;i++,k+=3){
+      position[k]=channels[i]/12000
+      position[k+1]=channels[i+vertices]/12000
+      position[k+2]=channels[i+2*vertices]/12000
+      normal[k]=channels[i+3*vertices]
+      normal[k+1]=channels[i+4*vertices]
+      normal[k+2]=channels[i+5*vertices]
     }
     const index=length>65535?new Uint32Array(count):new Uint16Array(count)
     for(let i=0;i<count;i++) index[i]=faces[start+i]-first

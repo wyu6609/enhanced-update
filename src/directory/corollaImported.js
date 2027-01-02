@@ -1,3 +1,4 @@
+import {panelValues} from '../model/panelValues.js'
 import {interior} from './interior.js'
 import * as T from 'three'
 import {builder,material} from '../cars/bodyKit.js'
@@ -61,7 +62,7 @@ export async function corollaExterior({part,vehicle,config,signal}){
     }
     const group=groups.get(key),g=new T.BufferGeometry()
     const xyz=new Int16Array(bytes,offset,count*3)
-    g.setAttribute('position',new T.BufferAttribute(Float32Array.from(xyz,v=>v*.0001),3))
+    g.setAttribute('position',new T.BufferAttribute(panelValues(xyz),3))
     offset+=count*6
     g.setIndex(new T.BufferAttribute(new Uint16Array(bytes,offset,length).slice(),1))
     offset+=length*2

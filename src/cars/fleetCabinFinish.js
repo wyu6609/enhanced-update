@@ -1,5 +1,6 @@
-import {Box3,DoubleSide,MeshStandardMaterial,Raycaster,Vector3} from 'three'
+import {Box3,DoubleSide,MeshStandardMaterial,Vector3} from 'three'
 import {Casting,X,Y,Z,rot} from './castings.js'
+import {projectTrim} from './trimProjection.js'
 
 const rubber=0x14191f,graphite=0x303841,trim=0x78818b,aluminum=0xb1bcc6
 const night=0x101b2b,white=0xe0ebf5,blue=0x3d95c5
@@ -34,19 +35,21 @@ function thread(id){
 function fittedSeams(c,group,id,low){
   const bounds=new Box3().setFromObject(group)
   const {min,max}=bounds,h=max.y-min.y,w=Math.min(max.z-min.z,.57)
-  const center=(min.z+max.z)/2,ray=new Raycaster(new Vector3(),new Vector3(1,0,0))
+  const center=(min.z+max.z)/2
   const rows=low?13:22
-  const hits=[],lower=[]
+  const lower=[],back=[],sheets=[]
+  group.traverse(m=>{if(m.isMesh)sheets.push(m)})
+  for(const s of sides)for(let i=0;i<=rows;i++){
+    const t=i/rows
+    const z=center+s*w*(id==='amggt3'?.306:.186+.024*Math.cos(Math.PI*2*t))
+    back.push(new Vector3(min.x-.01,min.y+h*(.335+t*.414),z))
+  }
+  const backHits=projectTrim(sheets,back,new Vector3(1,0,0))
+  let sample=0
   for(const s of sides){
     let last
     for(let i=0;i<=rows;i++){
-      const t=i/rows
-      const z=center+s*w*(id==='amggt3'?.306:.186+.024*Math.cos(Math.PI*2*t))
-      const y=min.y+h*(.335+t*.414)
-      ray.ray.origin.set(min.x-.01,y,z)
-      hits.length=0
-      ray.intersectObject(group,true,hits)
-      const v=hits[0]?.point
+      const v=backHits[sample++]?.point
       if(v){
         if(i<=2)lower.push(v.x)
         v.x-=.0011
@@ -84,16 +87,17 @@ function fittedSeams(c,group,id,low){
   const rear=lower.sort((a,b)=>a-b)[Math.floor(lower.length/2)]-.06
   const travel=Math.min(.282,rear-min.x-.052)
   if(travel<.105)return
-  ray.ray.direction.set(0,-1,0)
   const n=low?7:13
-  for(const s of sides){
+  const cushion=[]
+  for(const s of sides)for(let j=0;j<=n;j++){
+    const t=j/n
+    cushion.push(new Vector3(rear-t*travel,min.y+h*.444,center+s*w*(id==='amggt3'?.286:.19+.021*t)))
+  }
+  const cushionHits=projectTrim(sheets,cushion,new Vector3(0,-1,0))
+  for(let start=0;start<cushion.length;start+=n+1){
     let prev
     for(let j=0;j<=n;j++){
-      const t=j/n
-      ray.ray.origin.set(rear-t*travel,min.y+h*.444,center+s*w*(id==='amggt3'?.286:.19+.021*t))
-      hits.length=0
-      ray.intersectObject(group,true,hits)
-      const next=hits[0]?.point
+      const next=cushionHits[start+j]?.point
       if(next&&next.y>min.y+.087){
         next.y+=.0011
         if(prev&&Math.abs(next.y-prev.y)<.65*travel/n){

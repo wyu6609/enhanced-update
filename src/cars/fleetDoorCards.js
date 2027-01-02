@@ -1,5 +1,6 @@
-import {Raycaster} from 'three'
+import {Vector3} from 'three'
 import {builder,material,mix,perimeter,seq} from './bodyKit.js'
+import {projectTrim} from './trimProjection.js'
 
 // Only the bare imports need linings. Each profile gives the sill and the
 // window ledge, then five horizontal sections measured on both sides of
@@ -73,14 +74,9 @@ export function fitDoorCards(id,groups){
     }
     // Reach the actual inner sheet around the border without exposing a
     // flat slab above the window line or extending past the outer finish.
-    const ray=new Raycaster()
-    ray.ray.direction.set(0,0,sign)
     const sheet=groups.get(key).children.filter(m=>m.material.userData.bodyPaint)
-    const rim=edge.map(([x,y,z])=>{
-      ray.ray.origin.set(x,y,z)
-      const hit=ray.intersectObjects(sheet,false)[0]
-      return [x,y,z+sign*Math.max(0,(hit?.distance??.043)-.009)]
-    })
+    const hits=projectTrim(sheet,edge.map(p=>new Vector3(...p)),new Vector3(0,0,sign))
+    const rim=edge.map(([x,y,z],i)=>[x,y,z+sign*Math.max(0,(hits[i]?.distance??.043)-.009)])
     skin(trim,[edge,rim])
     if(id==='amggt3'){
       // The race shell has a simple pull loop in place of an armrest.

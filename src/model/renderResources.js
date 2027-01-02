@@ -75,8 +75,7 @@ export function parkedWheels(wheels) {
 
 // Material maps, shader uniforms and cloned meshes can reference the
 // same GPU resource many times.
-function resourcesIn(root) {
-  const resources = new Set()
+function resourcesIn(root, resources = new Set()) {
   function texture(value) {
     if (value?.isTexture && !value.isRenderTargetTexture) resources.add(value)
   }
@@ -102,8 +101,9 @@ function resourcesIn(root) {
 }
 
 // Detach first, then protect anything still shared with the retained scene.
-export function disposeTree(root, retainedRoot) {
-  const retained = retainedRoot && resourcesIn(retainedRoot)
+export function disposeTree(root, ...retainedRoots) {
+  const retained = retainedRoots.length ? new Set() : null
+  for (const other of retainedRoots) if (other) resourcesIn(other, retained)
   for (const resource of resourcesIn(root)) {
     if (!retained?.has(resource)) resource.dispose()
   }

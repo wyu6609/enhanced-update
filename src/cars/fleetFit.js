@@ -3,14 +3,26 @@ import {BufferGeometry,BufferAttribute,Mesh,Group,Vector3,Box3} from 'three'
 // Keep each split panel's bounds local to its own vertices. Merely changing
 // the index leaves the other panel in Three's bounding box and hinge math.
 function subset(source,indices){
-  const geometry=new BufferGeometry(),remap=new Map()
-  geometry.setIndex(indices.map(i=>{
-    if(!remap.has(i))remap.set(i,remap.size)
-    return remap.get(i)
-  }))
+  // Both source and destination vertices are dense. Record each source
+  // once in first-use order, then replay that order for every attribute.
+  const geometry=new BufferGeometry(),count=source.attributes.position.count
+  const remap=new Uint32Array(count),order=new Uint32Array(Math.min(count,indices.length))
+  let size=0
+  for(let i=0;i<indices.length;i++){
+    const src=indices[i]
+    if(!remap[src]){
+      order[size]=src
+      remap[src]=++size
+    }
+    indices[i]=remap[src]-1
+  }
+  geometry.setIndex(indices)
   for(const [key,a] of Object.entries(source.attributes)){
-    const n=a.itemSize,out=new a.array.constructor(remap.size*n)
-    for(const [src,dst] of remap)for(let k=0;k<n;k++)out[n*dst+k]=a.array[n*src+k]
+    const n=a.itemSize,out=new a.array.constructor(size*n)
+    for(let dst=0;dst<size;dst++){
+      const start=n*order[dst]
+      for(let k=0;k<n;k++)out[n*dst+k]=a.array[start+k]
+    }
     geometry.setAttribute(key,new BufferAttribute(out,n,a.normalized))
   }
   return geometry
@@ -18,13 +30,18 @@ function subset(source,indices){
 
 // Weld coincident seam vertices for classification only. Splitting a bumper
 // by a plane would tear triangles along the curved hatch or hood seam.
-function islandBounds(p,idx,{weld=true}={}){
+function classifyIslands(p,idx,select,{weld=true}={}){
   const keys=new Map(),root=new Uint32Array(p.count)
   for(let i=0;i<p.count;i++){
     if(!weld){root[i]=i;continue}
-    const key=Math.round(p.getX(i)*1e4)+','+Math.round(p.getY(i)*1e4)+','+Math.round(p.getZ(i)*1e4)
-    if(!keys.has(key))keys.set(key,i)
-    root[i]=keys.get(key)
+    // Exact integer key for three signed 17-bit coordinates at the existing
+    // 0.1 mm weld tolerance. Keep out-of-range points distinct on long bodies.
+    const x=Math.round(p.getX(i)*1e4),y=Math.round(p.getY(i)*1e4),z=Math.round(p.getZ(i)*1e4)
+    const key=Math.max(Math.abs(x),Math.abs(y),Math.abs(z))<65536
+      ?(x*131072+y)*131072+z:x+','+y+','+z
+    const first=keys.get(key)
+    if(first===undefined)keys.set(key,i)
+    root[i]=first??i
   }
   function find(i){
     while(root[i]!==i){root[i]=root[root[i]];i=root[i]}
@@ -35,13 +52,16 @@ function islandBounds(p,idx,{weld=true}={}){
     root[find(idx[i+1])]=a
     root[find(idx[i+2])]=a
   }
-  const boxes=new Map(),v=new Vector3()
+  const boxes=new Array(p.count),v=new Vector3()
   for(let i=0;i<p.count;i++){
-    const k=find(i)
-    if(!boxes.has(k))boxes.set(k,new Box3())
-    boxes.get(k).expandByPoint(v.fromBufferAttribute(p,i))
+    const k=root[i]=find(i)
+    const box=boxes[k]??=new Box3()
+    box.expandByPoint(v.fromBufferAttribute(p,i))
   }
-  return i=>boxes.get(find(i))
+  // All triangles sharing one island have exactly the same bounds.
+  const selected=new Uint8Array(p.count)
+  for(let i=0;i<boxes.length;i++)if(boxes[i]&&select(boxes[i]))selected[i]=1
+  return i=>selected[root[i]]
 }
 
 export function moveIslands(from,to,material,select,options){
@@ -52,18 +72,28 @@ export function transfer(from,to,select,material,island,options){
   for(const mesh of [...from.children]){
     if(material&&mesh.material!==material)continue
     const geo=mesh.geometry,p=geo.attributes.position,idx=geo.index.array
-    const bounds=island&&islandBounds(p,idx,options)
-    const take=[],leave=[]
+    const classified=island&&classifyIslands(p,idx,island,options)
+    const moving=new Uint8Array(idx.length/3)
+    let count=0
     for(let i=0;i<idx.length;i+=3){
       const a=idx[i],b=idx[i+1],c=idx[i+2]
-      const x=(p.getX(a)+p.getX(b)+p.getX(c))/3
-      const y=(p.getY(a)+p.getY(b)+p.getY(c))/3
-      const z=(p.getZ(a)+p.getZ(b)+p.getZ(c))/3
-      const bucket=(island?island(bounds(a)):select(x,y,z))?take:leave
-      bucket.push(a,b,c)
+      const move=classified?classified(a):select(
+        (p.getX(a)+p.getX(b)+p.getX(c))/3,
+        (p.getY(a)+p.getY(b)+p.getY(c))/3,
+        (p.getZ(a)+p.getZ(b)+p.getZ(c))/3)
+      if(move){moving[i/3]=1;count+=3}
     }
-    if(!take.length)continue
-    if(!leave.length){to.add(mesh);continue}
+    if(!count)continue
+    if(count===idx.length){to.add(mesh);continue}
+    const take=new Array(count),leave=new Array(idx.length-count)
+    let t=0,l=0
+    for(let i=0;i<idx.length;i+=3){
+      if(moving[i/3]){
+        take[t++]=idx[i];take[t++]=idx[i+1];take[t++]=idx[i+2]
+      }else{
+        leave[l++]=idx[i];leave[l++]=idx[i+1];leave[l++]=idx[i+2]
+      }
+    }
     mesh.geometry=subset(geo,leave)
     to.add(new Mesh(subset(geo,take),mesh.material))
     geo.dispose()

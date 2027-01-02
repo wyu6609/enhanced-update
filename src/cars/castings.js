@@ -26,6 +26,51 @@ export function mountingFace(radius,bore,lugs,lugRadius,depth,low){
   return new T.ExtrudeGeometry(face,{depth,curveSegments:low?5:8,bevelEnabled:false})
 }
 
+// A car uses thousands of untextured fasteners, ribs and rods. Reuse
+// Three's vertex order and normals, but do not build UVs and temporary
+// face arrays for each copy. Every piece owns its mutable attributes.
+const rods=new Map()
+let cube
+function layout(g,n){
+  const unit=new Float64Array(g.attributes.position.array)
+  if(n){
+    // Keep the unrounded circle until the actual radius is known.
+    // Both side rings and both cap rings include their closing vertex.
+    let step=0
+    for(let i=0;i<unit.length;i+=3)if(unit[i]||unit[i+2]){
+      const a=step++%(n+1)/n*tau
+      unit[i]=Math.sin(a)
+      unit[i+2]=Math.cos(a)
+    }
+  }
+  const template={unit,index:g.index.array,normal:g.attributes.normal.array}
+  g.dispose()
+  return template
+}
+function scaled({unit,index,normal},w,h,d){
+  const pos=new Float32Array(unit.length)
+  for(let i=0;i<unit.length;i+=3){
+    pos[i]=unit[i]*w
+    pos[i+1]=unit[i+1]*h
+    pos[i+2]=unit[i+2]*d
+  }
+  const g=new T.BufferGeometry()
+  g.setIndex(new T.BufferAttribute(index.slice(),1))
+  g.setAttribute('position',new T.BufferAttribute(pos,3))
+  g.setAttribute('normal',new T.BufferAttribute(normal.slice(),3))
+  return g
+}
+function cylinder(r,end,h,n){
+  if(end!==r||!(r>0&&h>0&&Number.isInteger(n)&&n>=3&&n<=64))
+    return new T.CylinderGeometry(end,r,h,n)
+  if(!rods.has(n))rods.set(n,layout(new T.CylinderGeometry(1,1,1,n),n))
+  return scaled(rods.get(n),r,h,r)
+}
+function box(w,h,d){
+  if(!(w>0&&h>0&&d>0))return new T.BoxGeometry(w,h,d)
+  return scaled(cube??=layout(new T.BoxGeometry()),w,h,d)
+}
+
 // All untextured casting pieces have the same three RGB/XYZ streams.
 // Fill the final typed buffers directly. A sequential index is implicit on
 // extrusions, so those pieces don't need their own temporary index arrays.
@@ -75,13 +120,13 @@ class Casting {
     this.parts.push(geometry)
   }
   box(c,p,whd,r=0,q) {
-    this.put(r?bevelBox(...whd,r):new T.BoxGeometry(...whd),c,p,q)
+    this.put(r?bevelBox(...whd,r):box(...whd),c,p,q)
   }
   bar(c,a,b,w,h) {
     this.box(c,lerp(a,b,.5),[w,vec(a).distanceTo(vec(b)),h],0,aim(Y,axis(a,b)))
   }
   rod(c,a,b,r,end=r,n=10) {
-    this.put(new T.CylinderGeometry(end,r,vec(b).distanceTo(vec(a)),n),c,lerp(a,b,.5),aim(Y,axis(a,b)))
+    this.put(cylinder(r,end,vec(b).distanceTo(vec(a)),n),c,lerp(a,b,.5),aim(Y,axis(a,b)))
   }
   disk(c,p,v,r,w,n=12) {
     this.rod(c,add(p,v,-w/2),add(p,v,w/2),r,r,n)

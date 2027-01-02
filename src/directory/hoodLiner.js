@@ -1,5 +1,6 @@
-import {DoubleSide,Group,Raycaster,Vector3} from 'three'
+import {DoubleSide,Group,Vector3} from 'three'
 import {builder,material,perimeter,seq} from '../cars/bodyKit.js'
+import {projectTrim} from '../cars/trimProjection.js'
 
 // Dimensions in the same chassis coordinates as the transformed donor hoods.
 const fit={
@@ -25,13 +26,13 @@ export function hoodLiner(id,output,materials){
  shell.material.side=DoubleSide
  if(pad)pad.material=felt
 
- const ray=new Raycaster(new Vector3(),new Vector3(0,1,0))
  // The first downward face is the inner pressing. Where the hood is a
  // single sheet, use the reverse of its outer normal for the clip axes.
- function surface(x,z,mesh=shell){
-  ray.ray.origin.set(x,0,z)
-  const hits=ray.intersectObject(mesh,false)
-  const hit=hits.find(h=>h.face.normal.y<-.2)??hits.find(h=>h.face.normal.y>.2)
+ function project(mesh,points){
+  const origins=points.map(([x,,z])=>new Vector3(x,0,z))
+  return projectTrim([mesh],origins,new Vector3(0,1,0),n=>n.y<-.2?2:n.y>.2?1:0)
+ }
+ function surface(x,z,hit){
   if(!hit)return
   const n=hit.face.normal.clone()
   if(n.y>0)n.negate()
@@ -50,48 +51,52 @@ export function hoodLiner(id,output,materials){
  }
  if(pad){
   // Reuse the original twelve retaining recesses.
-  for(const side of [-1,1]){
-   for(const [x,z] of [[-1.713,.141],[-1.691,.410],[-1.357,.494],[-1.072,.503],[-.986,.395],[-.982,.125]]){
-    clip(surface(x,z*side,pad))
-   }
-  }
+  const points=[-1,1].flatMap(side=>[[-1.713,.141],[-1.691,.410],[-1.357,.494],[-1.072,.503],[-.986,.395],[-.982,.125]]
+   .map(([x,z])=>[x,0,z*side]))
+  const hits=project(pad,points)
+  points.forEach(([x,,z],i)=>clip(surface(x,z,hits[i])))
  }else if(spec.nose){
   const {nose,cowl,width}=spec
   // Chamfered corners, a shallow recessed center and a turned felt edge.
   // Keep the grid in XZ to avoid folding across the hood's styling creases.
-  const rows=seq(20,t=>seq(28,s=>{
+  const grid=seq(20,t=>seq(28,s=>{
    const x=nose+t*(cowl-nose)
    const z=(1-2*s)*(width-.117*Math.max(0,1-Math.min(t,1-t)*7))
-   const at=surface(x,z)
-   if(!at)return
    const rim=Math.min(t,1-t,s,1-s)
    const depth=.023+.009*Math.min(1,rim*20)-.006*Math.min(1,Math.max(0,(rim-.12)*15))
-   return [x,at(0)[1]-depth,z]
+   return [x,depth,z]
+  }))
+  // Project the pad and all four lips together. Reuse the pad hits at the
+  // retaining clips so every fastener follows the same local surface.
+  const mid=(nose+cowl)/2,border=perimeter(grid)
+  const lips=[[1.012,.016],[1.025,.021],[1.065,.021],[1.085,.007]].map(([scale,depth])=>
+   border.map(([x,,z])=>[mid+(x-mid)*scale,depth,z*scale]))
+  const points=grid.flat(),hits=project(shell,points.concat(lips.flat()))
+  const rows=grid.map((row,i)=>row.map(([x,depth,z],j)=>{
+   const hit=hits[i*row.length+j]
+   if(hit)return [x,hit.point.y-depth,z]
   }))
   if(rows.every(row=>row.every(Boolean))){
    kit.skin(felt,rows)
    const edge=perimeter(rows)
-   const mid=(nose+cowl)/2
-   const lip=(scale,depth)=>edge.map(([x,y,z])=>{
-    const u=mid+(x-mid)*scale,v=z*scale
-    const at=surface(u,v)
-    return [u,(at?at(0)[1]:y)-depth,v]
-   })
-   const seam=lip(1.012,.016)
-   kit.skin(felt,[edge,seam])
+   const rings=lips.map((lip,i)=>lip.map(([x,depth,z],j)=>{
+    const hit=hits[points.length+i*lip.length+j]
+    return [x,(hit?.point.y??edge[j][1])-depth,z]
+   }))
+   kit.skin(felt,[edge,rings[0]])
    const paint=material('Hood inner pressing',shell.material.color,.42,.36)
    paint.userData.bodyPaint=true
-   kit.skin(paint,[seam,lip(1.025,.021),lip(1.065,.021),lip(1.085,.007)])
+   kit.skin(paint,rings)
    for(const [i,j] of [[1,4],[1,11],[6,1],[12,1],[17,2],[19,5],[19,11]]){
     for(const k of [j,28-j]){
      const [x,y,z]=rows[i][k]
-     clip(surface(x,z),y)
+     clip(surface(x,z,hits[i*rows[i].length+k]),y)
     }
    }
   }
  }
 
- const mount=surface(spec.latch,0)
+ const mount=surface(spec.latch,0,project(shell,[[spec.latch,0,0]])[0])
  if(mount){
   // The short Bronco's inner panel already includes the mounting plinth.
   const d=pad ? .001 : .014

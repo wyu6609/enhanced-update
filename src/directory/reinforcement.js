@@ -15,13 +15,24 @@ export function splitRoof(output,long){
   if(g.boundingBox.min.x>=(long?1.117:joint))continue
   output.splice(i,1)
   const entries=Object.entries(g.attributes)
-  const vertices=Array.from({length:p.count},(_,i)=>entries.flatMap(([,a])=>Array.from({length:a.itemSize},(_,k)=>a.getComponent(i,k))))
+  const vertices=new Array(p.count)
+  for(let i=0;i<p.count;i++){
+   const row=[]
+   for(const [,attr] of entries)for(let k=0;k<attr.itemSize;k++)row.push(attr.getComponent(i,k))
+   vertices[i]=row
+  }
   const offset=entries.slice(0,entries.findIndex(([key])=>key==='position')).reduce((n,[,a])=>n+a.itemSize,0)
   for(const [name,tests] of planes){
    const rows=[]
    for(let n=0;n<(idx?.count??p.count);n+=3){
-    let poly=[0,1,2].map(k=>vertices[idx?idx.getX(n+k):n+k])
+    let poly=[vertices[idx?idx.getX(n):n],vertices[idx?idx.getX(n+1):n+1],vertices[idx?idx.getX(n+2):n+2]]
     for(const [axis,edge,sign] of tests){
+     // Most triangles lie wholly to one side of the joint. Only create
+     // a clipped polygon for those that actually straddle the seam.
+     let inside=0
+     for(const point of poly)if(sign*(point[offset+axis]-edge)>=0)inside++
+     if(inside===poly.length)continue
+     if(!inside){poly.length=0;break}
      const clipped=[]
      for(let j=0;j<poly.length;j++){
       const u=poly[j],v=poly[(j+1)%poly.length]

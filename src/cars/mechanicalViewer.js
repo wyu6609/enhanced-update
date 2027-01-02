@@ -154,7 +154,7 @@ export async function mechanicalViewer({renderer,profile,scene,camera,shadow,gri
   const right=new T.Vector3(),up=new T.Vector3(),delta=new T.Vector3(),ray=new T.Raycaster()
   const top=new T.Vector3(),bottom=new T.Vector3(),leftEdge=new T.Vector3(),rightEdge=new T.Vector3()
   const filtered=[]
-  let visible=filtered
+  let visible=filtered,installed
   function prepareFinish(p,base){
     for(const m of [base].flat()){
       if(materials.has(m))continue
@@ -279,10 +279,13 @@ export async function mechanicalViewer({renderer,profile,scene,camera,shadow,gri
   const signals=operatingFlow(scene,parts)
   // The installed bounds and pick order do not change when the cameras orbit
   // or the engine turns. Keep animation visibility and the hit list live.
-  const installed=parts.filter(p=>!p.bounds.isEmpty())
+  installed=parts.filter(p=>!p.bounds.isEmpty())
   const installedBounds=new T.Box3(),installedMeshes=[],tourCasings=[],internals=[]
+  let largest,volume=-1
   for(const p of installed){
     installedBounds.union(p.bounds)
+    const {x,y,z}=p.bounds.getSize(point)
+    if(x*y*z>volume){largest=p;volume=x*y*z}
     const cutaway=xrayFinish(p,'all')
     const covered=refined&&enclosed.test(p.name)
     for(const {mesh,base} of p.meshes){
@@ -292,6 +295,9 @@ export async function mechanicalViewer({renderer,profile,scene,camera,shadow,gri
       if(id==='rs3'&&/turbocharger housings/i.test(p.name))tourCasings.push(mesh)
     }
   }
+  // Any box entirely inside the largest installed box can never project
+  // beyond it. This shortens just the camera fit, never rendering or picking.
+  const outline=installed.filter(p=>p===largest||!largest.bounds.containsBox(p.bounds))
   function installedLayout(xray){
     visible=installed
     for(const {group} of parts)group.visible=true
@@ -490,7 +496,8 @@ export async function mechanicalViewer({renderer,profile,scene,camera,shadow,gri
     bottom.copy(out).addScaledVector(up,-1/scale)
     rightEdge.copy(out).addScaledVector(right,1/(aspect*scale))
     leftEdge.copy(out).addScaledVector(right,-1/(aspect*scale))
-    for(const p of visible) {
+    const fit=!posed&&visible===installed?outline:visible
+    for(const p of fit) {
       const {min,max}=posed?p.posed:(spread&&p.spreadBounds)||p.bounds
       if(posed)delta.copy(center).negate()
       else delta.copy(p.group.position).sub(center)
@@ -507,16 +514,21 @@ export async function mechanicalViewer({renderer,profile,scene,camera,shadow,gri
     return radius
   }
   const powerMounts=parts.filter(p=>power.has(p.system)||p.system==='gearbox')
+  let heave=0
   function idlePose(seconds,activity,showExhaust){
-    const heave=idle.update(scene,seconds,activity,showExhaust)
-    // Layout resets every group to its authored position before this pass.
+    heave=idle.update(scene,seconds,activity,showExhaust)
     if(heave)for(const {group} of powerMounts)group.position.y+=heave
   }
-  function animate(t,spread,phase,combustion,parked=false,operation,age) {
+  function animate(t,spread,phase,combustion,parked=false,operation,age,previous) {
     const wheelTime=parked||operation?.stationary?0:t
-    motor(id==='ioniq5n'?wheelTime:t,spread,phase,combustion,operation,age)
-    runningGear?.(wheelTime,spread,phase,operation)
+    if(!previous||previous.time!==t||previous.combustion!==combustion)
+      motor(id==='ioniq5n'?wheelTime:t,spread,phase,combustion,operation,age)
+    if(!previous||!parked&&previous.time!==t)runningGear?.(wheelTime,spread,phase,operation)
   }
+  // The full car's pick list, finishes, hinges and fit boxes do not depend
+  // on the camera. Remember only the last uninterrupted exterior pose.
+  // Door controls edit their values in place, so snapshot each hinge.
+  let exteriorPose
   function draw(state,orbit) {
     const {mode,amount,selected,xray,highlight,context,engineTime=0,thumbnail,mobile}=state
     fadeCutaway(state)
@@ -524,7 +536,17 @@ export async function mechanicalViewer({renderer,profile,scene,camera,shadow,gri
     painted=mode==='all' && !xray && !highlight && !context && !selected
     const parked=(!xray&&!state.vision&&(painted||mode==='exhaust'))||(id==='ioniq5n'&&mode==='charging')
     const operation=thumbnail?null:state.operation
-    animate(state.activity?.drive?.time??engineTime,amount,operation?.phase,operation?.combustion??state.activity?.combustion,parked,operation)
+    const doors=panels.set && painted && !amount && !state.vision && state.doors
+    const fullCar=mode==='all'&&!highlight&&!context&&!selected&&!operation&&!state.film&&
+      !state.vision&&!state.compute&&!state.knoll&&!handoff?.active
+    const cacheable=fullCar&&!thumbnail&&!state.transition&&!state.doorMoves
+    const hideSealedCells=fullCar&&!xray&&!amount
+    const opaque=hideSealedCells&&!state.transparency&&!state.transition&&!state.doors?.hood&&!state.doors?.hatch
+    const reuse=cacheable&&exteriorPose&&exteriorPose.amount===amount&&exteriorPose.xray===xray&&
+      exteriorPose.opaque===opaque&&!!doors===!!exteriorPose.doors&&
+      (!doors||panels.keys?.every(k=>doors[k]===exteriorPose.doors[k]))
+    const t=state.activity?.drive?.time??engineTime,combustion=operation?.combustion??state.activity?.combustion
+    animate(t,amount,operation?.phase,combustion,parked,operation,undefined,reuse&&exteriorPose)
     const trace=!amount&&!thumbnail&&!highlight&&!selected
     const flowMode=operation?mode==='all'?operation.phase:null:(mode==='pack'||mode==='all'&&xray)?'pack':null
     current?.show(trace?flowMode:null,operation?.time??engineTime)
@@ -533,14 +555,22 @@ export async function mechanicalViewer({renderer,profile,scene,camera,shadow,gri
     // The AI board belongs to the survey overlay. During that cutaway
     // everything in this model, including the battery, is context.
     const spread=mode==='all'&&amount>0&&!state.film&&!state.vision&&!state.compute
-    const hideSealedCells=!state.knoll&&painted&&!amount&&!operation&&!state.film&&!state.vision&&!state.compute&&!handoff?.active
-    layout(state.compute?'computer':mode,amount,
-      {yaw:orbit.yaw,xray,selected,highlight,context,frameBody,keepFrame,spread,inCar:state.vision&&xray,operation,hideSealedCells,
-        opaque:hideSealedCells&&!xray&&!state.transparency&&!state.transition&&!state.doors?.hood&&!state.doors?.hatch})
-    signals.show(operation,mode,!trace)
+    if(!reuse){
+      layout(state.compute?'computer':mode,amount,
+        {yaw:orbit.yaw,xray,selected,highlight,context,frameBody,keepFrame,spread,inCar:state.vision&&xray,operation,hideSealedCells,opaque})
+      signals.show(operation,mode,!trace)
+      if(doors)posedBounds(doors)
+      exteriorPose=cacheable?{amount,xray,opaque,doors:doors&&{...doors}}:null
+    }else if(heave){
+      // The previous frame's engine vibration must not affect camera fit
+      // or accumulate on the next frame when layout is skipped.
+      for(const {group} of powerMounts)group.position.y=0
+    }
     if(xray||highlight||context)shadow.visible=false
-    const doors=panels.set && painted && !amount && !state.vision && state.doors
-    if(doors)posedBounds(doors)
+    if(exteriorPose){
+      exteriorPose.time=t
+      exteriorPose.combustion=combustion
+    }
     const fill=thumbnail ? .965 : frameBody || (mobile && (mode==='all'||keepFrame) && !state.vision) ? .98 : .90
     // A steeper three-quarter view gives the shaft and rear axle room on phones.
     const angle=frameBody && camera.aspect<1.5
@@ -660,6 +690,7 @@ export async function mechanicalViewer({renderer,profile,scene,camera,shadow,gri
       span:T.MathUtils.lerp(shot.span,shot.circuit.span,amount)}
   },id)
   function renderFilm(time,orbit,dt,markers,labels,follow=true,transparency,activity) {
+    exteriorPose=null
     signals.show(null)
     fadeCutaway({film:true})
     const {clientWidth:w,clientHeight:h}=renderer.domElement
@@ -748,7 +779,7 @@ export async function mechanicalViewer({renderer,profile,scene,camera,shadow,gri
     }
   }
   return {
-    showroomBounds,idle,
+    showroomBounds,idle,renderInstalled:adapted?.renderInstalled,
     panelPose:panels.at??panels.timeline,
     assemblies:parts,draw,renderFilm,chapters,inspectionTarget,driverEye:driverSeat(id,parts),visionCamera:camera,doorKeys:panels.keys,hatchLabel:panels.hatchLabel,
     pick(x,y) {

@@ -1,3 +1,4 @@
+import {panelValues} from '../model/panelValues.js'
 import {refinePaint} from '../model/panelNormals.js'
 import * as T from 'three'
 import {importedLiner} from './cockpitLiners.js'
@@ -137,7 +138,7 @@ export async function supraBody({part}){
       if(key==='door')groups[name].userData.doorHinge=new T.Vector3(-.49,0,sign*.886)
     }
     const geo=new T.BufferGeometry()
-    const positions=Float32Array.from(read(Int16Array,pos),v=>v/10000)
+    const positions=panelValues(read(Int16Array,pos))
     geo.setAttribute('position',new T.BufferAttribute(positions,3))
     geo.setAttribute('normal',new T.BufferAttribute(read(Int8Array,nor),3,true))
     if(uv)geo.setAttribute('uv',new T.BufferAttribute(read(Float32Array,uv),2))

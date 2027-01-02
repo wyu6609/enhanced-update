@@ -1,4 +1,16 @@
-// Small enough to start decompression before loading the vehicle and Three.js.
+import {fleetSource} from './fleetSource.js'
+
+// Start the selected archive alongside the vehicle module and Three.js.
+export async function readFleet(id,signal){
+  signal?.throwIfAborted()
+  const path=fleetSource(id)+'/body.bin'
+  const response=typeof document==='undefined'
+    ? new Response(process.getBuiltinModule('fs').readFileSync('public/'+path))
+    : await fetch('./'+path,{signal})
+  if(!response.ok)throw Error('Missing body '+id)
+  return response.arrayBuffer()
+}
+
 export async function readHighlander(signal){
   const local=typeof document==='undefined'
   const response=local
