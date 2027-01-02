@@ -546,6 +546,10 @@ export async function mechanicalViewer({renderer,profile,scene,camera,shadow,gri
       exteriorPose.opaque===opaque&&!!doors===!!exteriorPose.doors&&
       (!doors||panels.keys?.every(k=>doors[k]===exteriorPose.doors[k]))
     const t=state.activity?.drive?.time??engineTime,combustion=operation?.combustion??state.activity?.combustion
+    // An orbit changes only the camera when the entire installed pose is
+    // reusable and neither the engine clock nor the idle mounts have moved.
+    const stationary=!!(reuse&&hideSealedCells&&parked&&!heave&&!state.activity&&
+      exteriorPose.time===t&&exteriorPose.combustion===combustion)
     animate(t,amount,operation?.phase,combustion,parked,operation,undefined,reuse&&exteriorPose)
     const trace=!amount&&!thumbnail&&!highlight&&!selected
     const flowMode=operation?mode==='all'?operation.phase:null:(mode==='pack'||mode==='all'&&xray)?'pack':null
@@ -579,6 +583,7 @@ export async function mechanicalViewer({renderer,profile,scene,camera,shadow,gri
     frameCamera?.(camera,radius)
     const live=(xray||parked)&&!amount&&!state.transition&&!thumbnail&&!state.reducedMotion?.matches
     idlePose(engineTime,live?state.activity:null,mode==='all'||mode==='exhaust')
+    return stationary&&!heave
   }
   const size=resolution(profile)
   const annotate=createMechanicalAnnotations(parts,rearSuspensionView,id)

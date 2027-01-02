@@ -1,3 +1,4 @@
+import {renderStationary} from './model/renderStationary.js'
 import {beginKnoll} from './knollView.js'
 import {markComponent} from './componentFocus.js'
 import {fitStage} from './showroomFit.js'
@@ -316,7 +317,7 @@ export function createViewer(canvas,quality,invalidate) {
         }
         return handoff.active
       }
-      if(!flat)car.draw(state,orbit)
+      const stationary=!flat&&car.draw(state,orbit)===true
       grid.material.uniforms.pixelRatio.value=ratio
       const mode=drivingMode(state)
       if(!flat)showroom.update({...state,active:!film,lights:mode!=='off',handoff,fit:active.stageFit})
@@ -342,6 +343,7 @@ export function createViewer(canvas,quality,invalidate) {
       }
       const render=()=>{
         if(cachedMist)stillFilter.capture(scene,camera,cachedMist)
+        else if(stationary&&mode==='off'&&active.presented)renderStationary(renderer,scene,camera,active.group)
         else renderer.render(scene,camera)
       }
       if(mode==='off'){

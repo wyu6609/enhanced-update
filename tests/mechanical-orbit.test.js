@@ -24,13 +24,23 @@ for(const id of ['rs5','modelx'])test(id+' camera changes keep the previous layo
   const position=shell.group.position,set=position.set
   let resets=0
   position.set=function(...args){resets++;return set.apply(this,args)}
-  car.draw(state,orbit)
+  assert.equal(car.draw(state,orbit),false,'newly installed parts require a full matrix pass')
+  scene.updateMatrixWorld(true)
   const framed=camera.position.clone(),initial=resets
   orbit.yaw+=90
-  car.draw(state,orbit)
+  assert.equal(car.draw(state,orbit),true,'only the camera changed')
   assert.ok(initial>0&&camera.position.distanceTo(framed)>1)
   assert.equal(resets,initial,'camera motion alone does not reset body transforms')
   delete position.set
+  for(const change of [
+    {engineTime:.6},{activity:vehicleActivity(id,state)},{doorMoves:{}},{doors:{front:.7}},
+    {xray:true},{amount:1},{transition:{}},{knoll:true},{mode:'cab'}
+  ]){
+    assert.equal(car.draw({...state,...change},orbit),false,'recompute transforms for '+Object.keys(change)[0])
+    scene.updateMatrixWorld(true)
+    car.draw(state,orbit)
+    scene.updateMatrixWorld(true)
+  }
 
   function snapshot(){
     scene.updateMatrixWorld(true)
