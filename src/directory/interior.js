@@ -1,6 +1,6 @@
 import {material,seq,mix} from '../cars/bodyKit.js'
 
-export function interior({begin,controls,seat,benches,skin,panel,box,rod,bead,black,seal,trim,ground,base,axis,deck,belt,rail,v,suv,coupe,W,H}){
+export function interior({begin,controls,seat,benches,captainChairs,skin,panel,box,rod,bead,black,seal,trim,ground,base,axis,deck,belt,rail,v,suv,coupe,W,H}){
   const fabric=material('Woven fabric',0x30353e,.055,.77)
   const leather=material('Seat leather',v.make==='Lexus'?0x9a2029:0x22242a,.05,.64)
   const lcd=material('Instrument glass',0x142735,.15,.134,0x081321)
@@ -13,7 +13,7 @@ export function interior({begin,controls,seat,benches,skin,panel,box,rod,bead,bl
   box(seal,(base+deck)*.5,floor+.01,0,deck-base,.04,W*1.24,.012)
   if(!suv)box(fabric,last+.214,belt(last)-.086,0,Math.max(.33,deck-last-.13),.054,W*1.36,.023)
   for(let j=0;j<rows;j++){
-    const n=j===0||v.seats===6?2:j===rows-1&&[4,7].includes(v.seats)?2:coupe?2:3
+    const n=captainChairs?(j===2?3:2):j===0||v.seats===6?2:j===rows-1&&[4,7].includes(v.seats)?2:coupe?2:3
     const x=mix(start,last,j/(rows-1)),y=floor+(suv?.261:.194)+(j?.018:0)
     const bench=benches?.[j]
     let cursor=bench?-bench.span/2:0

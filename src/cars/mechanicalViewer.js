@@ -1,3 +1,4 @@
+import {packCasting} from './packCasting.js'
 import {createDivoBoost,secondPairAt} from './divoBoost.js'
 import {explodedPitch} from '../explodedPitch.js'
 import {prepareExterior,placeExterior} from './exteriorSpread.js'
@@ -61,6 +62,22 @@ function visibleIn(part,mode) {
   if(mode==='frame')return ['frame','suspension','drive','gearbox','brakes','hybrid','battery','cables'].includes(part.system)
   return part.system===mode
 }
+
+// Fetch only the selected family's fittings, in parallel with the body archive.
+function fittings(id){
+  if(['gr86','gt86','grgt','gryaris','grcorolla','supra'].includes(id))
+    return import('./toyotaSportDetail.js').then(m=>m.toyotaSportDetail)
+  if(['camry','camry2020','camryhybrid','corolla','corollahatch'].includes(id))
+    return import('./toyotaSedanDetail.js').then(m=>m.toyotaSedanDetail)
+  if(['sienna','highlander','grandhighlander','4runner','bz4x'].includes(id))
+    return import('./toyotaUtilityDetail.js').then(m=>m.toyotaUtilityDetail)
+  if(['model3','modelx','models','cybertruck'].includes(id))
+    return import('./teslaDetail.js').then(m=>m.teslaDetail)
+}
+
+// Only enclosed internals in a fully opaque car. Keep all pivots and
+// transforms live for an immediate switch to the inspection modes.
+const enclosed=/forged crankshaft$|^Cylinder [0-9]+ (piston and rings|connecting rod)$| (valve train, cylinder [0-9]+|camshaft and phaser)$|^K[12] .*wet clutch and piston$|^MG[12] .*(rotor and magnets|stator and windings)$|^(Front|Rear) (stator windings|traction motor rotor - |motor rotor - |eAxle (laminated stator|rotor pinion|countershaft))/
 
 // A single hierarchy drives picking, component separation and the film camera.
 // Keep original finishes by reference so a cutaway never changes stored colors.
@@ -145,6 +162,9 @@ export async function mechanicalViewer({renderer,profile,scene,camera,shadow,gri
       if(kind)detailSurface(m,kind,profile)
     }
   }
+  const detail=fittings(id)
+  detail?.catch(()=>{}) // Awaited below after all of its host assemblies exist.
+  const refined=!!detail||id==='gt3rs'
   const early=!!preview
   // Battery floors and glass engine covers expose the powertrain immediately.
   // Only defer the inspection setup on those cars.
@@ -219,16 +239,23 @@ export async function mechanicalViewer({renderer,profile,scene,camera,shadow,gri
   }
   // Both Raptor cooling packs are built with their cabins. Wait for those anchors.
   installPerformanceService(id,part,parts)
+  if(detail){
+    const install=await detail
+    signal?.throwIfAborted()
+    install({id,parts,part,profile})
+  }
   progress(.9,'Preparing the X-ray view')
   // Measure the installed shell once, before doors or exploded offsets move it.
   const showroomBounds=new T.Box3()
   for(const p of parts) {
-    p.bounds??=new T.Box3().setFromObject(p.group)
+    if(detail&&p.bounds)p.bounds.setFromObject(p.group)
+    else p.bounds??=new T.Box3().setFromObject(p.group)
     if(p.system==='body'||p.system==='wheels')showroomBounds.union(p.bounds)
     p.group.traverse(mesh=>{
       if(!mesh.isMesh)return
       mesh.userData.part=p.key
       if(mesh.userData.sealedCells)sealedCells.push(mesh)
+      if(refined&&!geometry.has(mesh.geometry))packCasting(mesh.geometry,early)
       geometry.add(mesh.geometry)
       if(!shell.has(p.system))mesh.material=serviceFinish(p,mesh.material)
       const base=mesh.material
@@ -244,11 +271,13 @@ export async function mechanicalViewer({renderer,profile,scene,camera,shadow,gri
   // The installed bounds and pick order do not change when the cameras orbit
   // or the engine turns. Keep animation visibility and the hit list live.
   const installed=parts.filter(p=>!p.bounds.isEmpty())
-  const installedBounds=new T.Box3(),installedMeshes=[],tourCasings=[]
+  const installedBounds=new T.Box3(),installedMeshes=[],tourCasings=[],internals=[]
   for(const p of installed){
     installedBounds.union(p.bounds)
+    const covered=refined&&enclosed.test(p.name)
     for(const {mesh,base} of p.meshes){
       if(mesh.name.endsWith(' charge')||mesh.name==='Energy pulse')continue
+      if(covered&&mesh.visible&&!mesh.userData.sealedCells)internals.push(mesh)
       installedMeshes.push({mesh,base,body:p.system==='body'})
       if(id==='rs3'&&/turbocharger housings/i.test(p.name))tourCasings.push(mesh)
     }
@@ -311,7 +340,7 @@ export async function mechanicalViewer({renderer,profile,scene,camera,shadow,gri
   // hit testing and context still depend on the current frame.
   const membership=new Uint8Array(parts.length)
   let lastMode=null
-  function layout(mode,amount,{yaw=0,xray=false,selected,highlight=false,inCar=false,context=false,frameBody=false,keepFrame=false,focusBrake=false,spread=false,operation,hideSealedCells=false}) {
+  function layout(mode,amount,{yaw=0,xray=false,selected,highlight=false,inCar=false,context=false,frameBody=false,keepFrame=false,focusBrake=false,spread=false,operation,hideSealedCells=false,opaque=false}) {
     panels.restore()
     positionLayers(spread?amount:0)
     visible=filtered
@@ -319,6 +348,9 @@ export async function mechanicalViewer({renderer,profile,scene,camera,shadow,gri
     // Keep the module groups in the camera fit and reset on every layout,
     // including a direct switch from the exterior to a tour or cutaway.
     for(const mesh of sealedCells)mesh.visible=!hideSealedCells
+    // Keep the part groups registered for selection and the system list.
+    // Restore mesh visibility even when switching directly to a film shot.
+    for(const mesh of internals)mesh.visible=!opaque
     box.makeEmpty()
     const mix=painted && glassTour && handoff?.active && (inCar||handoff.filmWeight>0) ? handoff.filmWeight : null
     if(mode==='all'&&!amount&&!inCar&&!context&&!highlight&&!selected&&!operation&&mix===null){
@@ -505,7 +537,8 @@ export async function mechanicalViewer({renderer,profile,scene,camera,shadow,gri
     const spread=mode==='all'&&amount>0&&!state.film&&!state.vision&&!state.compute
     const hideSealedCells=!state.knoll&&painted&&!amount&&!operation&&!state.film&&!state.vision&&!state.compute&&!handoff?.active
     layout(state.compute?'computer':mode,amount,
-      {yaw:orbit.yaw,xray,selected,highlight,context,frameBody,keepFrame,spread,inCar:state.vision&&xray,operation,hideSealedCells})
+      {yaw:orbit.yaw,xray,selected,highlight,context,frameBody,keepFrame,spread,inCar:state.vision&&xray,operation,hideSealedCells,
+        opaque:hideSealedCells&&!xray&&!state.transparency&&!state.transition&&!state.doors?.hood&&!state.doors?.hatch})
     signals.show(operation,mode,!trace)
     if(xray||highlight||context)shadow.visible=false
     const doors=panels.set && painted && !amount && !state.vision && state.doors

@@ -1,3 +1,4 @@
+import { addRav4Detail } from './model/rav4Detail.js'
 import { explodedPitch } from './explodedPitch.js'
 import { loadHybridBody, retainHybridPart, seatHybridHardware } from './model/rav4HybridBody.js'
 import { assemblePearl } from './model/body.js'
@@ -57,6 +58,7 @@ export async function loadCar(studio) {
   if(engine)engine.visible=true
   progress(.61,'Building wheels and brakes')
   const wheels=makeWheels()
+  addRav4Detail(body,wheels,profile,exterior && interior.updateDashboard)
   const carParts=body.children.slice()
   progress(.67,'Connecting drivetrain')
   const rad=Math.PI/180

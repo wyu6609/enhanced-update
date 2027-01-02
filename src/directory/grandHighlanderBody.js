@@ -358,7 +358,7 @@ export function grandHighlanderBody({part,config,vehicle,profile}){
   upperBody(c)
   grandHighlanderFront(c)
   grandHighlanderRear(c)
-  interior({...c,v:vehicle,axis:config.axis,base:-.916,deck:rx,belt,rail:eave,
+  interior({...c,v:vehicle,captainChairs:vehicle.seats===7,axis:config.axis,base:-.916,deck:rx,belt,rail:eave,
     ground:config.clearance,W:config.width/2,H:config.height,suv:true,coupe:false,
     trim:c.silver})
   kit.finish()
