@@ -9,7 +9,7 @@ for(const mode of ['animation/en','exploded']){
  page.on('pageerror',e=>console.log('pageerror',e.message))
  page.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,200))})
  try{
- await page.goto('http://127.0.0.1:4173/toyota/rav4/'+mode+'/',{waitUntil:'domcontentloaded'})
+ await page.goto('http://127.0.0.1:4173/rav4/'+mode+'/',{waitUntil:'domcontentloaded'})
  const full=page.locator('canvas[data-phase=full]')
  await full.waitFor({timeout:90000})
  await page.locator('.vehicleName h1 button').click({timeout:12000})
