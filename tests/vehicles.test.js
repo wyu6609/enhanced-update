@@ -1,3 +1,4 @@
+import {assertPowertrainXray} from './powertrainXray.js'
 import test from 'node:test'
 import {createHash} from 'node:crypto'
 import assert from 'node:assert/strict'
@@ -442,7 +443,10 @@ for(const [id,model] of Object.entries(models)) {
       car.renderFilm(time,filmOrbit,0,null,null,true,1)
       assert.ok([...materials.keys()].some(n=>n.material.uniforms?.fade===glassFade),id+' '+time)
     }
+    draw('all',true,.3)
+    assertPowertrainXray(car,id)
     draw('all',true)
+    assertPowertrainXray(car,id)
     assert.ok([...materials].some(([n,m])=>n.material!==m&&n.material.transparent))
     for(const [mode] of [['all'],...model.systems,...inspections,['frame'],['suspension'],['brakes'],['wheels'],['cooling'],...(model.electric?[]:[['exhaust']]),['cab'],['body'],['headlights'],['taillights']]){
       draw(mode,false,1)

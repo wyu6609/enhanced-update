@@ -1,3 +1,5 @@
+import {assertExplodedTravel} from './explodedTravel.js'
+import {assertPowertrainXray} from './powertrainXray.js'
 import assert from 'node:assert/strict'
 import * as T from 'three'
 globalThis.self=globalThis
@@ -74,17 +76,9 @@ for(const id of ['bronco2','broncosport','edge','mazda3hatch']){
   const b=new T.Box3().setFromObject(g)
   assert.ok([...b.min,...b.max].every(Number.isFinite),id+' '+g.name)
  }
- for(const t of [.5,1,.5,0]){
-  draw(t)
-  for(const g of groups)assert.ok(g.position.distanceTo(g.userData.explodeOffset.clone().multiplyScalar(t))<1e-5,id+' '+g.name)
- }
+ assertExplodedTravel(car,draw,id)
  draw(0,true)
- for(const g of groups)g.traverse(m=>{
-  if(!m.isMesh||!m.visible)return
-  const mat=m.material
-  if(g.name==='Body shell')assert.ok(mat.transparent&&mat.opacity===.15&&!mat.depthWrite)
-  if(/crankshaft|gear|engine|axle|fuel|pump|radiator|clutch/i.test(g.name))assert.ok(!mat.transparent&&mat.opacity===1,g.name)
- })
+ assertPowertrainXray(car,id)
  for(const mode of ['engine','drive','gearbox','cooling','exhaust','brakes','frame','suspension','cab','headlights','taillights','cockpit','seats','wheels','valves','intake']){
   draw(0,false,mode)
   assert.ok(groups.some(g=>g.visible),id+' '+mode)

@@ -1,3 +1,4 @@
+import {assertPowertrainXray} from './powertrainXray.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync,existsSync} from 'node:fs'
@@ -42,6 +43,10 @@ test('Ford X-ray reveals moving parts and restores finishes, framing and selecti
     car.draw(state,orbit)
     camera.updateMatrixWorld()
     scene.updateMatrixWorld(true)
+  }
+  for(const amount of [.3,0]){
+    car.draw({...state,mode:'all',amount,transparency:75},orbit)
+    assertPowertrainXray(car,'f150')
   }
   draw()
   assert.equal(roof.visible,false)
