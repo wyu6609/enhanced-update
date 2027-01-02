@@ -275,29 +275,44 @@ export function u9Body({part,profile}){
 export function u9Panels(parts){
   const imported=parts.some(p=>p.name==='Hood')
   const doors=parts.filter(p=>/^(Driver|Passenger) (front door|mirror)/.test(p.name))
-    .map(p=>({node:p.group,s:p.name.startsWith('Driver')?1:-1}))
+    .map(p=>{
+      const s=p.name.startsWith('Driver')?1:-1
+      return {node:p.group,s,axis:new Vector3(.13*s,-.32*s,.94).normalize()}
+    })
   const pivot=new Vector3(),rotation=new Euler(0,0,0,'ZYX')
   const pose=t=>{
-    for(const {node,s} of doors){
-      pivot.set(imported?-1.073:cowl,.692,s*.88)
-      node.quaternion.setFromEuler(rotation.set(s*.28*t,-s*.61*t,1.057*t))
+    for(const {node,s,axis} of doors){
+      // The full-depth U9 skin wraps behind the fender. Let the linkage
+      // swing it out of its jamb before the main lifting arc takes over.
+      if(imported){
+        pivot.set(-.95,.62,s*.873-.003)
+        node.quaternion.setFromAxisAngle(axis,1.2*t*(.5+.5*t))
+      }else{
+        pivot.set(cowl,.692,s*.88)
+        node.quaternion.setFromEuler(rotation.set(s*.28*t,-s*.61*t,1.057*t))
+      }
       node.position.copy(pivot).applyQuaternion(node.quaternion).negate().add(pivot)
+      if(imported)node.position.z+=s*.244*(1-(1-t)**3)
       node.updateMatrix()
+      node.userData.poseSupports?.(node.matrix)
     }
   }
   const amount=t=>curve(.42,2.35,t)-curve(5.34,7.59,t)
   const shells=parts.filter(p=>/^(Hood|Front clamshell|Rear clamshell|Carbon rear wing)/.test(p.name))
+  const lid=shells.find(p=>p.name==='Rear clamshell')?.group
   function set(values){
     pose(values?.front??0)
     for(const {name,group} of shells){
       const ahead=name==='Front clamshell'||name==='Hood'
-      const x=ahead?front:rear
-      if(imported)pivot.set(ahead?-2.35:2.337,ahead ? .574 : .895,0)
+      // The wing rises with the luggage lid, hinged directly behind the roof.
+      const x=ahead?front:deck
+      if(imported)pivot.set(ahead?-2.35:.765,ahead ? .574 : 1.215,0)
       else pivot.set(x,shoulder(x),0)
-      group.rotation.z=ahead?(values?.hood??0)*1.04:-(values?.hatch??0)*.96
+      group.rotation.z=ahead?(values?.hood??0)*1.04:(values?.hatch??0)*.96
       group.position.copy(pivot).applyQuaternion(group.quaternion).negate().add(pivot)
       group.updateMatrix()
     }
+    lid?.userData.poseSupports?.(lid.matrix)
   }
   return {keys:['front','hood','hatch'],restore:()=>set(),set,
     timeline:t=>({front:amount(t)}),apply:t=>pose(amount(t)),framing:t=>1-.29*amount(t)}

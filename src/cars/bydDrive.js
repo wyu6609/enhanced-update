@@ -7,7 +7,12 @@ const copper=0xd57233,brass=0xe1b35e,orange=0xff6812,blue=0x297d9b,pcb=0x215e55
 
 function bladePack(item,e4){
   const L=e4?2.127:2.29,W=e4?1.39:1.47,y=e4?.105:.145,h=e4?.135:.121
-  const pack=(name,spread,housing=false)=>item(name,'battery',spread,{housing})
+  const layers=[]
+  const pack=(name,spread,housing=false)=>{
+    const g=item(name,'battery',spread,{housing})
+    if(e4)layers.push(g)
+    return g
+  }
   const tray=pack('Blade battery structural tray and sill mounts',[.03,-.473,0],true)
   tray.box(iron,[0,y+.005,0],[L,.01,W])
   const lid=pack((e4?'80':'82.5')+' kWh battery cover and insulation',[.146,.89,-.38],true)
@@ -113,10 +118,18 @@ function bladePack(item,e4){
     board.box(black,[x,y+.079,.309+i*.048],[.049,.012,.031])
     for(const s of sides)board.box(steel,[x+s*.059,y+.081,.309+i*.048],[.028,.021,.029])
   }
+  if(e4){
+    // The U9 tub and seat rails start at 220 mm. Fit both cooling sheets,
+    // cells and terminal bosses together below that plane, while preserving
+    // the clearance to the front splitter at 88 mm. Keep spread offsets intact.
+    const scale=.86,shift=.092-y*scale
+    for(const layer of layers)for(const g of layer.parts)g.scale(1,scale,1).translate(0,shift,0)
+    return {length:L,y:cellY*scale+shift}
+  }
   return {length:L,y:cellY}
 }
 
-function drive(item,pack,{x,y,z,k,s,e4,label}){
+function drive(item,pack,{x,y,z,k,s,e4,label,e4Detail}){
   const induction=!e4&&k<0,inspection=k<0?'frontUnit':'rearUnit'
   const motor=(name,delta,options)=>item(label+' '+name,'hybrid',delta,{inspection,...options})
   const gears=(name,delta,options)=>item(label+' '+name,'gearbox',delta,{inspection,...options})
@@ -142,7 +155,9 @@ function drive(item,pack,{x,y,z,k,s,e4,label}){
   const stator=motor('motor stator and copper windings',[k*.29,.095,e4?s*.312:-.37])
   const rotor=motor('motor rotor',[k*.076,.08,e4?s*.621:-.781],spin(mx,my,ratio))
   const R=radius-.049
-  stator.lathe(steel,[mx,my,z],Z,[[R+.023,-d+.017],[radius,-d+.017],[radius,d-.017],[R+.023,d-.017],[R+.023,-d+.017]],36)
+  // The U9 detail pass fits the outer lamination stack into this recess.
+  const core=e4&&e4Detail?radius-.002:radius
+  stator.lathe(steel,[mx,my,z],Z,[[R+.023,-d+.017],[core,-d+.017],[core,d-.017],[R+.023,d-.017],[R+.023,-d+.017]],36)
   circle(32,a=>{
     const cx=mx+(R+.017)*Math.cos(a),cy=my+(R+.017)*Math.sin(a)
     stator.disk(copper,[cx,cy,z],Z,.009,d*2-.013,7)
@@ -200,6 +215,8 @@ function drive(item,pack,{x,y,z,k,s,e4,label}){
     if(j>0)cable.userData.powerPath=path
     cable.box(orange,[mx-.127*k,iy,w],[.042,.039,.038],.006)
   }
+  // Keep U9-specific fittings on their original rigid or rotating casts.
+  if(e4)e4Detail?.({x,y,z,k,s,mx,my,bx,by,d,out,iy,radius,cover,rotor,stator,output,casting,inv,control,cable})
   if(k>0&&!e4){
     // Mains input terminates at the charger in the rear 8-in-1 unit.
     // Its DC output returns over the pack feed shared with the inverter.
@@ -216,13 +233,13 @@ function drive(item,pack,{x,y,z,k,s,e4,label}){
   }
 }
 
-export function bydMotors({part,id,dimensions}){
+export function bydMotors({part,id,dimensions,e4Detail}){
   const {item,finish,spin}=castingKit(part)
   const e4=id==='u9',pack=bladePack(item,e4)
   for(const k of sides)for(const s of e4?sides:[1]){
     const label=e4?(k<0?(s>0?'Front':'Passenger front'):(s>0?'Driver rear':'Passenger rear')):(k<0?'Front':'Rear')
     const x=k*(e4?1.45:dimensions.wheelbase*.5),y=e4?.364:dimensions.tire[k>0?1:0]
-    drive(item,pack,{x,y,z:e4?s*.212:-.074,k,s,e4,label})
+    drive(item,pack,{x,y,z:e4?s*.212:-.074,k,s,e4,label,e4Detail})
   }
   finish()
   return (t,spread,phase)=>spin(wheelAngle(t,phase))

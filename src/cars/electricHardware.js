@@ -264,7 +264,7 @@ function e4Control(item){
  // Each wheel drive has its own resolver and two low-voltage branches.
  for(const s of sides){
   const g=item((s>0?'Driver':'Passenger')+' e4 motor command and feedback harness','hybrid',[.075,.44,s*.62])
-  const connector=[0,.24,s*.689]
+  const connector=[0,.181,s*.689]
   g.box(poly,connector,[.121,.045,.046],.006)
   g.box(green,add(connector,Y,.022),[.092,.005,.031])
   g.box(dark,add(connector,Y,.028),[.041,.011,.019])
@@ -274,13 +274,14 @@ function e4Control(item){
    g.box(poly,branch,[.036,.034,.047],.005)
    g.box(brass,add(branch,Y,.018),[.02,.004,.026])
    g.path(dark,[branch,[q*1.721,.566,s*.396],[q*1.279,.478,s*.442],[q*1.051,.295,s*.547],
-    [q*.911,.237,s*.684],connector],.007,33)
+    [q*.911,.185,s*.684],connector],.007,33)
    g.disk(steel,add(connector,X,q*.051),Y,.005,.049,6)
   }
  }
  const valves=item('Upper and lower Blade plate expansion valves','cooling',[-.322,-.218,.301])
  for(const s of sides){
-  const p=[-1.067,s>0?.225:.122,s*.422]
+  // Match both direct-cooling plates of the low U9 battery stack.
+  const p=[-1.081,s>0?.194:.1075,s*.31]
   valves.box(alloy,p,[.051,.026,.068],.004)
   valves.disk(poly,p,X,.014,.064,14)
   line(valves,[p,[-1.157,.193,s*.421],[-1.432,.273,s*.376],[-1.677,.306,s*.243],[-1.864,.335,s*.128]],.006,steel)
