@@ -129,7 +129,7 @@ function bladePack(item,e4){
   return {length:L,y:cellY}
 }
 
-function drive(item,pack,{x,y,z,k,s,e4,label,e4Detail}){
+function drive(item,pack,{x,y,z,k,s,e4,label,e4Detail,sealDetail}){
   const induction=!e4&&k<0,inspection=k<0?'frontUnit':'rearUnit'
   const motor=(name,delta,options)=>item(label+' '+name,'hybrid',delta,{inspection,...options})
   const gears=(name,delta,options)=>item(label+' '+name,'gearbox',delta,{inspection,...options})
@@ -155,8 +155,8 @@ function drive(item,pack,{x,y,z,k,s,e4,label,e4Detail}){
   const stator=motor('motor stator and copper windings',[k*.29,.095,e4?s*.312:-.37])
   const rotor=motor('motor rotor',[k*.076,.08,e4?s*.621:-.781],spin(mx,my,ratio))
   const R=radius-.049
-  // The U9 detail pass fits the outer lamination stack into this recess.
-  const core=e4&&e4Detail?radius-.002:radius
+  // Leave room for the model's laminated outer stack inside the jacket.
+  const core=(e4?e4Detail:sealDetail)?radius-.002:radius
   stator.lathe(steel,[mx,my,z],Z,[[R+.023,-d+.017],[core,-d+.017],[core,d-.017],[R+.023,d-.017],[R+.023,-d+.017]],36)
   circle(32,a=>{
     const cx=mx+(R+.017)*Math.cos(a),cy=my+(R+.017)*Math.sin(a)
@@ -188,13 +188,23 @@ function drive(item,pack,{x,y,z,k,s,e4,label,e4Detail}){
   }
   const casting=gears('reduction drive housing',[k*.28,-.24,s*.794],{housing:true})
   const races=gears('shaft bearings and output seal',[k*.12,.056,s*.684])
+  const seal=!e4&&!!sealDetail
   for(const [a,b,radius] of [[mx,my,.065],[bx,by,u*q+.019],[x,y,t*v+.016]]){
-    casting.disk(aluminium,[a,b,out+s*.035],Z,radius,.016,28)
-    casting.disk(iron,[a,b,out+s*.045],Z,.04,.008,24)
+    const differential=seal&&a===x,bore=differential ? .0235 : .018
+    if(seal){
+      // Annular recesses for the two shaft pilots and differential seal.
+      const lip=bore+.003
+      casting.lathe(aluminium,[a,b,out],Z,[[lip,.027],[radius,.027],[radius,.043],[lip,.043],[lip,.027]],28)
+      if(a!==x)casting.disk(iron,[a,b,out+.045],Z,.04,.008,24)
+    }else{
+      casting.disk(aluminium,[a,b,out+s*.035],Z,radius,.016,28)
+      casting.disk(iron,[a,b,out+s*.045],Z,.04,.008,24)
+    }
     circle(7,q=>casting.disk(steel,[a+(radius-.01)*Math.cos(q),b+(radius-.01)*Math.sin(q),out+s*.044],Z,.006,.013,6))
     const c=[a,b,out+s*.022]
-    races.lathe(steel,c,Z,[[.018,-.006],[.034,-.006],[.034,.006],[.018,.006],[.018,-.006]],20)
-    circle(10,q=>races.disk(iron,[a+.026*Math.cos(q),b+.026*Math.sin(q),c[2]],Z,.004,.014,8))
+    races.lathe(steel,c,Z,[[bore,-.006],[.034,-.006],[.034,.006],[bore,.006],[bore,-.006]],20)
+    const path=differential ? .028 : .026
+    circle(10,q=>races.disk(iron,[a+path*Math.cos(q),b+path*Math.sin(q),c[2]],Z,differential ? .0035 : .004,.014,8))
   }
   const iy=my+radius+.064
   const inv=motor('traction inverter',[k*.256,.524,s*.156],{housing:true})
@@ -217,6 +227,7 @@ function drive(item,pack,{x,y,z,k,s,e4,label,e4Detail}){
   }
   // Keep U9-specific fittings on their original rigid or rotating casts.
   if(e4)e4Detail?.({x,y,z,k,s,mx,my,bx,by,d,out,iy,radius,cover,rotor,stator,output,casting,inv,control,cable})
+  let rearStack
   if(k>0&&!e4){
     // Mains input terminates at the charger in the rear 8-in-1 unit.
     // Its DC output returns over the pack feed shared with the inverter.
@@ -230,16 +241,18 @@ function drive(item,pack,{x,y,z,k,s,e4,label,e4Detail}){
     const pdu=item('Power distribution unit and AC input','charging',[.259,.291,-.292],{inspection})
     pdu.box(black,[mx,iy+.085,z-.178],[.224,.093,.096],.009)
     for(const j of sides)pdu.disk(orange,[mx+j*.047,iy+.091,z-.228],Z,.022,.028,14)
+    rearStack={board,charger,pdu}
   }
+  if(!e4)sealDetail?.({x,y,z,k,mx,my,bx,by,radius,d,out,iy,rotor,stator,output,casting,cover,inv,control,cable,rearStack})
 }
 
-export function bydMotors({part,id,dimensions,e4Detail}){
+export function bydMotors({part,id,dimensions,e4Detail,sealDetail}){
   const {item,finish,spin}=castingKit(part)
   const e4=id==='u9',pack=bladePack(item,e4)
   for(const k of sides)for(const s of e4?sides:[1]){
     const label=e4?(k<0?(s>0?'Front':'Passenger front'):(s>0?'Driver rear':'Passenger rear')):(k<0?'Front':'Rear')
     const x=k*(e4?1.45:dimensions.wheelbase*.5),y=e4?.364:dimensions.tire[k>0?1:0]
-    drive(item,pack,{x,y,z:e4?s*.212:-.074,k,s,e4,label,e4Detail})
+    drive(item,pack,{x,y,z:e4?s*.212:-.074,k,s,e4,label,e4Detail,sealDetail})
   }
   finish()
   return (t,spread,phase)=>spin(wheelAngle(t,phase))
