@@ -81,7 +81,17 @@ npm run build
 npm run preview
 ```
 
-Pushes to `main` trigger the GitHub Actions test, build, and Pages deployment workflow.
+### Required CI checks and release workflow
+
+The `main` branch is protected. Every change must be merged through a pull request with the required **CI - test and build** check passing against the current `main`. This includes maintainers and automated agents. No separate approving reviewer is required for solo development.
+
+1. Create a feature branch from current `main` (use an isolated worktree for parallel changes).
+2. Run `npm ci`, `npm test`, and `npm run build` locally before pushing.
+3. Push the feature branch and open a pull request targeting `main`. GitHub Actions installs locked dependencies, runs the complete regression suite, and builds the proposed merge on Ubuntu with Node.js 24. Pull requests cannot publish to Pages.
+4. Resolve all CI failures without removing coverage or bypassing protection. If `main` changes, update the branch and let its checks run again.
+5. Merge only when the required check passes. The resulting `main` commit reruns the same checks before the Pages deployment; confirm the workflow succeeds and the live `revision.txt` matches the merged commit.
+
+[View CI and deployment runs](https://github.com/wyu6609/enhanced-update/actions/workflows/pages.yml).
 
 ## Documentation
 
