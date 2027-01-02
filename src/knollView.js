@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
+import {contactSheet} from './knollShadows.js'
 import {profile,pack,pose,vortex} from './knollLayout.js'
 
 const matrix=()=>new T.Matrix4()
@@ -65,33 +66,13 @@ function measure(items){
   return parts
 }
 
-function contactSheet(parts,scene){
-  const plane=new T.PlaneGeometry(1,1).rotateX(-Math.PI/2)
-  const mat=new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{opacity:{value:0}},
-    vertexShader:'varying vec2 st;void main(){st=uv;gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);}',
-    fragmentShader:'varying vec2 st;uniform float opacity;void main(){vec2 d=abs(st-.5)*2.; gl_FragColor=vec4(.04,.07,.11,opacity*(1.-smoothstep(.25,1.,length(d))));}'})
-  const sheet=new T.InstancedMesh(plane,mat,parts.length)
-  scene.add(sheet)
-  return {
-    fit(){
-      parts.forEach((p,i)=>sheet.setMatrixAt(i,matrix().makeScale(p.width*1.26,1,p.depth*1.26)
-        .premultiply(matrix().makeRotationFromQuaternion(p.rotation.clone().multiply(p.q.clone().invert())))
-        .setPosition(p.target.x,-.003,p.target.z)))
-      sheet.instanceMatrix.needsUpdate=true
-      sheet.computeBoundingSphere()
-    },
-    fade(t){mat.uniforms.opacity.value=.105*t**5},
-    dispose(){sheet.removeFromParent();sheet.dispose();plane.dispose();mat.dispose()}
-  }
-}
-
 export function beginKnoll(active,scene,source,canvas,invalidate){
   // Refresh the load snapshot after the normal renderer has closed hinges
   // and restored installed geometry. Never decompose or round its matrices.
   active.group.updateWorldMatrix(true,true)
   active.inventory??=inventory(active.car,active.group)
   const parts=measure(active.inventory)
-  const sheet=contactSheet(parts,scene)
+  const sheet=contactSheet(scene)
   const camera=source.clone(),overhead=source.clone()
   const controls=new OrbitControls(overhead,canvas)
   controls.enabled=false
@@ -148,7 +129,7 @@ export function beginKnoll(active,scene,source,canvas,invalidate){
     controls.update()
     controls.saveState()
     home.copy(overhead)
-    sheet.fit()
+    sheet.fit(width,depth,height)
     placed=-1
   }
   function apply(t){
@@ -164,7 +145,6 @@ export function beginKnoll(active,scene,source,canvas,invalidate){
       for(const {mesh,instance,inverse,world} of p.instances)if(inverse)
         mesh.setMatrixAt(instance,matrix().multiplyMatrices(inverse,delta).multiply(world))
     }
-    sheet.fade(T.MathUtils.smoothstep(t,.72,1))
   }
   return {
     zoom(factor){if(controls.enabled){overhead.position.sub(controls.target).divideScalar(factor).add(controls.target);controls.update()}},
@@ -184,6 +164,7 @@ export function beginKnoll(active,scene,source,canvas,invalidate){
       if(entering&&previous<1&&progress===1)state.sound?.knollEnd()
       controls.enabled=progress===1
       apply(progress)
+      sheet.update(renderer,progress)
       const t=T.MathUtils.smoothstep(progress,0,.78)
       const pullback=.12*Math.sin(Math.PI*T.MathUtils.clamp(progress/.78,0,1))**2
       // Interpolate the focal point and viewing distance separately so the
