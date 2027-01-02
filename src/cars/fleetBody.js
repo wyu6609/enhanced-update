@@ -255,6 +255,13 @@ export async function loadFleet(id,{signal,profile}={}){
       }
     }
     if(source==='is350'){
+      // The donor bundled two instrument lenses with the windshield.
+      // The replacement dashboard already supplies its own clock and TFT.
+      const lenses=new T.Group()
+      moveIslands(groups.get('windshield'),lenses,null,({min,max})=>
+        min.x>-.56&&max.x<-.42&&min.y>.83&&max.y<.99&&min.z>-.54&&max.z<.04)
+      for(const mesh of lenses.children)mesh.geometry.dispose()
+
       // The donor's rocker strips and jambs span more than one door.
       for(const side of ['L','R'])for(const row of ['front','rear']){
         for(const k of [3,58])move(row+side,'shell',k,b=>b.min.y<.25)

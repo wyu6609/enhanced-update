@@ -1,11 +1,15 @@
 # Lexus IS engineering study
 
-Scope: 2025 IS 500 F SPORT Performance Ultimate Edition (RWD) and 2026 IS 350 F SPORT (RWD). Both are educational procedural 3D models and AI-generated showroom illustrations, not licensed CAD or measured part surfaces.
+Scope: 2025 IS 500 F SPORT Performance Ultimate Edition (RWD) and 2025 IS 350 F SPORT (RWD) with retained 2026 exterior references. Both are educational procedural 3D models and AI-generated showroom illustrations, not licensed CAD or measured part surfaces.
 
 - 2025 Ultimate Edition: 4758 mm length, 2800 mm wheelbase, 923 mm front overhang; 4969 cc longitudinal 2UR-GSE V8, 472 hp, 395 lb-ft. 380 mm front ventilated discs with six-piston Brembo calipers, staggered 19-inch wheel fitment and stacked four exhaust outlets.
 - 2026 F SPORT: 4720 mm length, 2800 mm wheelbase, 885 mm front overhang; 3456 cc longitudinal V6, 311 hp, 280 lb-ft. Refreshed low intake and painted upper spindle-body fascia. Both have eight forward speeds and rear-wheel drive, front double-wishbone and rear multi-link suspension.
 - Dimensions, powertrain, bore/stroke and transmission reference data follow published Lexus specifications; trim-level wheel and brake shapes, engine brackets, upholstery, lamp meshes and body curvature are illustrative. The 2026 rear track follows the published non-Design data. The 2025 V8 firing order follows the later 2UR-GSE family repair reference, not a verified 2025 calibration map.
 - Showroom colors: Wind metallic for the Ultimate Edition; deep red for the IS 350. Generated artwork is an explanatory visualization and does not determine the model's mechanical hard points.
+
+## Cabin references
+
+The [2025 US IS brochure](https://cdn.dealereprocess.org/cdn/brochures/lexus/2025-is.pdf) on pages 12-13 and 21-24 shows the navigation option, freestanding 10.3-inch screen, clock, outboard vents and physical controls. The IS 350 uses the navigation option. The [Ultimate Edition release](https://pressroom.lexus.com/2025-lexus-is-500-ultimate-edition-the-culmination-of-greatness/) describes the red etched dial, two-tone seats, LFA-inspired wheel and 8-inch TFT. Both scenes use the F SPORT cluster behind the wheel. No projected windshield display is shown in these references. The IS 350 uses the same estimated cluster housing. Screen aspect ratios, graphics, wheel diameter and clearances are visual estimates. The exterior and running gear retain their existing references.
 
 ## Exterior review
 
