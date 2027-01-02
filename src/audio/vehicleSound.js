@@ -1,6 +1,7 @@
 import {mixVehicle,engineSample} from './mix.js'
 import {tourDoors} from './tourDoors.js'
 import {doorCue,poweredDoor} from './doorSound.js'
+import {knollBuffer} from './knollSound.js'
 import {vehicleProfile} from './activity.js'
 
 // Vite fingerprints the samples. Only the selected car's layers are decoded.
@@ -247,7 +248,36 @@ export function createVehicleSound(){
     }
     direction=out
   }
+  const sweeps=new Map()
+  let knoll
+  function cancelKnoll(){
+    if(knoll?.voice&&shots.has(knoll.voice))fade(knoll.voice)
+    knoll=null
+  }
+  function knollStart(entering,progress,duration){
+    cancelKnoll()
+    if(!bus||!level||closed||document.hidden)return
+    knoll={entering}
+    // Seek into the mirrored sweep on reversal. An instant snap only clicks.
+    const elapsed=entering?progress:1-progress
+    if((1-elapsed)*duration<60)return
+    if(!sweeps.has(entering))sweeps.set(entering,knollBuffer(ctx,entering))
+    const buffer=sweeps.get(entering)
+    const v=knoll.voice=voice(buffer,buffer.duration*1000/duration,0)
+    const now=ctx.currentTime
+    v.amp.gain.setValueAtTime(0,now)
+    v.amp.gain.linearRampToValueAtTime(entering?1:.78,now+.015)
+    shots.add(v)
+    v.source.start(now,elapsed*buffer.duration)
+  }
+  function knollEnd(){
+    if(!knoll)return
+    const {entering}=knoll
+    cancelKnoll()
+    if(!document.hidden)once('seat',entering ? .32 : .4,entering?1.19:.96)
+  }
   function stop(){
+    knoll=null
     revision++
     quiet()
     cancelDoors()
@@ -273,7 +303,8 @@ export function createVehicleSound(){
     closed=true
     stop()
     samples.clear()
+    sweeps.clear()
     ctx?.close().catch(()=>{})
   }
-  return {warm,activate,volume,update,quiet,doorMotion,cancelDoors,separate,latch,drag,stop,capture,dispose}
+  return {warm,activate,volume,update,quiet,doorMotion,cancelDoors,separate,latch,drag,knollStart,knollEnd,cancelKnoll,stop,capture,dispose}
 }

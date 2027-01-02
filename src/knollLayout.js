@@ -101,6 +101,13 @@ export function pack(parts,aspect,gap=.14){
 const smooth=x=>x*x*(3-2*x)
 const clamp=x=>Math.min(1,Math.max(0,x))
 
+// The sound and the parts follow the same angular acceleration and braking.
+export function vortexTravel(u){
+  const align=clamp((u-.35)/.4)
+  const travel=u<.35 ? .35*(u/.35)**2 : .35+.4*align*(2-align)
+  return travel/.75
+}
+
 // Matrices are rigid deltas around each measured center. Multiplying the
 // original world matrix preserves scale, including mirrored glass and trim.
 export function pose(p,progress){
@@ -111,10 +118,7 @@ export function pose(p,progress){
   const align=clamp((u-.35)/.4)
   const blend=smooth(align)
   const settle=clamp((u-.75)/.25)
-  // Integrate a smooth acceleration followed by a smooth deceleration.
-  // Both sides have the same angular velocity at the phase boundary.
-  const travel=u<.35 ? .35*(u/.35)**2 : .35+.4*align*(2-align)
-  const theta=angle-sweep*(1-travel/.75)
+  const theta=angle-sweep*(1-vortexTravel(u))
   const center=p.center.clone()
   const rotation=new Quaternion().slerp(p.bank,lift).slerp(p.rotation,blend)
   if(u>=.75){
