@@ -99,19 +99,6 @@ export async function mechanicalViewer({renderer,profile,scene,camera,shadow,gri
     }
     return finishesByMaterial.get(key)
   }
-  const xrayPaint=new Map(),xrayBody=new Map()
-  function xrayMaterial(base,body){
-    if(Array.isArray(base))return base.map(m=>xrayMaterial(m,body))
-    if(!body&&!base.transparent&&base.opacity===1)return base
-    const cache=body?xrayBody:xrayPaint
-    let copy=cache.get(base)
-    if(!copy){
-      copy=base.clone()
-      Object.assign(copy,{transparent:body,opacity:body?.15:1,depthWrite:!body,forceSinglePass:true})
-      cache.set(base,copy)
-    }
-    return copy
-  }
   const parts=[], materials=new Set(), geometry=new Set(), hits=[], sealedCells=[]
   const skin=glassMaterial(.84,1,glassFade)
   const tires=glassMaterial(1.03,.58,glassFade)
@@ -124,6 +111,18 @@ export async function mechanicalViewer({renderer,profile,scene,camera,shadow,gri
   const lifting=glass(0x768ca2,1)
   const veil=glass(0x7994ae,.074), cast=glass(0x456b90,.028), ghost=glass(0x617994,.041)
   const fadeCutaway=wholeCarFade(veil,cast,ghost)
+  // Share the powertrain cutaway between the installed and moving layouts.
+  // A translucent part also lets picks pass through to the mechanism.
+  function xrayFinish({system,group,name},mode,operation){
+    if(mode==='all'&&operation?.key==='brake')return system==='brakes'?null:ghost
+    if(shell.has(system))return system==='body'?veil:ghost
+    if(group.userData.housing)return cast
+    if(mode==='all'&&['cooling','wheels','frame','suspension','brakes'].includes(system))return ghost
+    if(system==='engine'&&/manifold|alternator|timing chains/i.test(name))return cast
+    if(system==='intake'&&mode==='engine')return cast
+    if(system==='blower'&&/cooler|intake runners|throttle body/i.test(name))return cast
+    return null
+  }
   function part(name,system,offset,description) {
     const group=new T.Group()
     group.name=name
@@ -274,11 +273,12 @@ export async function mechanicalViewer({renderer,profile,scene,camera,shadow,gri
   const installedBounds=new T.Box3(),installedMeshes=[],tourCasings=[],internals=[]
   for(const p of installed){
     installedBounds.union(p.bounds)
+    const cutaway=xrayFinish(p,'all')
     const covered=refined&&enclosed.test(p.name)
     for(const {mesh,base} of p.meshes){
       if(mesh.name.endsWith(' charge')||mesh.name==='Energy pulse')continue
       if(covered&&mesh.visible&&!mesh.userData.sealedCells)internals.push(mesh)
-      installedMeshes.push({mesh,base,body:p.system==='body'})
+      installedMeshes.push({mesh,base,cutaway})
       if(id==='rs3'&&/turbocharger housings/i.test(p.name))tourCasings.push(mesh)
     }
   }
@@ -287,9 +287,9 @@ export async function mechanicalViewer({renderer,profile,scene,camera,shadow,gri
     for(const {group} of parts)group.visible=true
     for(const {group} of installed)group.position.set(0,0,0)
     for(const mesh of tourCasings)mesh.renderOrder=0
-    for(const {mesh,base,body} of installedMeshes){
-      mesh.material=xray?xrayMaterial(base,body):base
-      if(mesh.visible&&!(xray&&body))hits.push(mesh)
+    for(const {mesh,base,cutaway} of installedMeshes){
+      mesh.material=xray&&cutaway?cutaway:base
+      if(mesh.visible&&!(xray&&cutaway))hits.push(mesh)
     }
     box.copy(installedBounds).getCenter(center)
   }
@@ -390,16 +390,7 @@ export async function mechanicalViewer({renderer,profile,scene,camera,shadow,gri
         lifting.opacity=.044+.956*(1-T.MathUtils.smoothstep(amount,0,.46))
         override=lifting
       } else if(p.key===selected?.key)override=focus
-      else if(xray) {
-        if(mode==='all'&&operation?.key==='brake'&&system!=='brakes')override=ghost
-        else if(mode==='all'&&operation?.key==='brake'&&system==='brakes')override=null
-        else if(shell.has(system))override=system==='body'?veil:ghost
-        else if(group.userData.housing)override=cast
-        else if(mode==='all'&&['cooling','wheels','frame','suspension','brakes'].includes(system))override=ghost
-        else if(system==='engine'&&/manifold|alternator|timing chains/i.test(p.name))override=cast
-        else if(system==='intake' && mode==='engine')override=cast
-        else if(system==='blower'&&/cooler|intake runners|throttle body/i.test(p.name))override=cast
-      }
+      else if(xray)override=xrayFinish(p,mode,operation)
       // Decide what can be picked before applying the surrounding finish.
       // Glass must never change which parts the X-ray lets us reach.
       // Keep installed internals accessible through the cover. Bring
@@ -412,9 +403,7 @@ export async function mechanicalViewer({renderer,profile,scene,camera,shadow,gri
       const cover=group.userData.cabinCover
       const trimAlpha=cover&&mode==='cab'&&!override?cabinOpacity(cover,yaw,amount):1
       if(trimAlpha<1&&!cabinFinishes.has(cover))cabinFinishes.set(cover,new Map())
-      const serviceXray=xray&&mode==='all'&&!inCar&&!highlight&&!surrounding&&!operation&&selected==null
-      if(serviceXray)override=null
-      const pickable=(!serviceXray||system!=='body')&&trimAlpha>.35 && (!inspect||amount>.18) && !inCar && match && (highlight || !override || override===focus)
+      const pickable=trimAlpha>.35 && (!inspect||amount>.18) && !inCar && match && (highlight || !override || override===focus)
       if(surrounding)override=surroundingGlass(p)
       if(inCar && (override===cast || override===ghost))override=structure
       const fade=mix!==null && (shell.has(system)||landmarks.has(system)) && (!inCar || override?.isShaderMaterial)
@@ -438,7 +427,6 @@ export async function mechanicalViewer({renderer,profile,scene,camera,shadow,gri
           mesh.material=boostFinish(base,.045+(lid?.28:.77)*T.MathUtils.smoothstep(amount,.04,.82),inspectionFinishes)
         }
         if(trimAlpha<1)mesh.material=boostFinish(base,trimAlpha,cabinFinishes.get(cover))
-        if(serviceXray)mesh.material=xrayMaterial(base,system==='body')
         if(operation&&mesh.material===base)mesh.material=signals.accent(base,operation,p)
         if(pickable && mesh.visible)hits.push(mesh)
       }
@@ -761,8 +749,6 @@ export async function mechanicalViewer({renderer,profile,scene,camera,shadow,gri
       return {key,name,description,system:parts[key].system}
     },
     dispose(){
-      for(const mat of xrayPaint.values())mat.dispose()
-      for(const mat of xrayBody.values())mat.dispose()
       idle.dispose()
       adapted?.dispose()
       if(typeof releaseExterior==='function')releaseExterior()
