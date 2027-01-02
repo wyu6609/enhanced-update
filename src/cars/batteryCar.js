@@ -134,9 +134,9 @@ const charging=({port:[x,y,z],portSlope,suv},id)=>item=>{
   ac.userData.chargePath=path
 }
 
-export function batteryCar(studio,id,dimensions,ends,buildMotor){
+export function batteryCar(studio,id,dimensions,ends,buildMotor,fitBody){
   return mechanicalViewer(studio,{
-    id,chapters:['all','battery','hybrid','gearbox','drive','suspension','brakes','charging','all'],
+    id,fitBody,chapters:['all','battery','hybrid','gearbox','drive','suspension','brakes','charging','all'],
     motor:p=>buildMotor({...p,dimensions}),
     chassis:p=>teslaChassis({...p,dimensions,wheelBuilder:wheelBuilder(id),brakeBuilder:brakes,chargeBuilder:charging(dimensions,id)}),
     exterior:p=>electricShell(p,dimensions,ends),
