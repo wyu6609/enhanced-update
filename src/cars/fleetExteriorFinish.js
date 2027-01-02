@@ -195,6 +195,8 @@ export function finishFleetExterior({parts,id}){
   if(id==='u9'||id==='seal')return
   const hood=parts.find(p=>p.system==='body'&&/\b(?:hood|bonnet)\b/i.test(p.name)&&
     !/latch|emblem|vent|scoop|extractor|roundel|liner|insulation|hinge|stay|strut/i.test(p.name))?.group
+  // A fitted inner panel replaces the universal pressing, not paint smoothing.
+  if(hood?.userData.fittedBonnet){finishPaint(parts);return}
   if(!hood||hood.getObjectByName('Bonnet inner pressing and retainers'))return
   const contour=hoodContour(hood)
   if(!contour)return

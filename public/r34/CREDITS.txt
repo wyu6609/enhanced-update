@@ -1,0 +1,8 @@
+Nissan GTR R34 Skyline | GT-R Skyline by Pooya_dh (https://sketchfab.com/Pooya_dh)
+https://sketchfab.com/3d-models/nissan-gtr-r34-skyline-gt-r-skyline-5eed440cfd094c5a8fdc9929eb43ab02
+CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+https://creativecommons.org/licenses/by/4.0/
+
+AutoSchema3D adaptations include scaling, optimizing the mesh, adjusting
+materials, separating body panels, fitting the interior and integrating
+illustrative mechanical assemblies. Adapted surfaces retain CC BY 4.0.

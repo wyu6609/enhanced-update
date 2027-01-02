@@ -81,7 +81,7 @@ test('desktop alignment overrides never affect mobile or whole-pair original fal
 test('all desktop pairs exist and mobile retains original URLs and alignment',async()=>{
  const {desktopArtworkManifest:m}=await import('../src/desktopArtworkManifest.js');const fs=await import('node:fs');assert.deepEqual([...m.ids].sort(),[...ids].sort());
  for(const id of m.ids){for(const view of ['hero','exterior','strip']){const mobile=artworkPaths(id,originalArtworkFamily)[view];assert.equal(mobile,showroomArtworkFile('./showroom/'+view+'/'+id+'.webp'));assert.ok(fs.existsSync('public/'+mobile.slice(2).split('?')[0]));assert.ok(fs.existsSync('public/showroom/desktop-high-res/'+view+'/'+id+'.webp'));const desktop=revealPaths(id,desktopArtworkFamily)[view];assert.ok(fs.existsSync('public/'+desktop.slice(2).split('?')[0]),desktop)}
- assert.equal(hasDetailOverlay(id,originalArtworkFamily),false);assert.deepEqual(revealPaths(id,originalArtworkFamily),artworkPaths(id,originalArtworkFamily));assert.deepEqual(artworkAlignment(id,originalArtworkFamily,{[id]:[101,112,0,-5]}),['taycanct','bronco2'].includes(id)?[100,100,0,0]:[101,112,0,-5])}
+ assert.equal(hasDetailOverlay(id,originalArtworkFamily),false);assert.deepEqual(revealPaths(id,originalArtworkFamily),artworkPaths(id,originalArtworkFamily));assert.deepEqual(artworkAlignment(id,originalArtworkFamily,{[id]:[101,112,0,-5]}),['taycanct','bronco2','r34','r35'].includes(id)?[100,100,0,0]:[101,112,0,-5])}
 })
 
 test('Taycan mobile and desktop use the matching native pair with a shared fresh cache identity',()=>{
@@ -97,4 +97,14 @@ test('Taycan mobile and desktop use the matching native pair with a shared fresh
   }
   assert.equal(hasRegisteredArtwork('taycanct'),true)
   assert.equal(showroomArtworkFile('./showroom/strip/rav4.webp'),'./showroom/strip/rav4.webp')
+})
+
+test('GT-R artwork keeps both layers on one native canvas in each family',()=>{
+  for(const id of ['r34','r35'])for(const family of [originalArtworkFamily,desktopArtworkFamily]){
+    const paths=revealPaths(id,family)
+    assert.equal(hasRegisteredArtwork(id),true)
+    assert.deepEqual(revealAlignment(id,family,{[id]:[101,112,0,-5]}),[100,100,0,0])
+    const revision=id==='r34'?'bayside-v1':'lbworks-v1'
+    for(const view of ['hero','exterior','strip'])assert.ok(paths[view].endsWith('/'+id+'.webp?v='+revision))
+  }
 })

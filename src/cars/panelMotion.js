@@ -47,7 +47,7 @@ export function createPanelMotion(parts,id,chapters=[]) {
       /(?:hood|bonnet) (?:emblem|vent|scoop|heat extractor|roundel)$/i.test(name))
     // The C7 pivots at the leading lip above the nose, opposite a cowl hinge.
     if(id==='zr1')hinge('hood',assembly,Z,new Vector3(hood.bounds.min.x,.652,0),1.22)
-    else hinge('hood',assembly,Z,new Vector3(max.x,max.y,0),hood.group.userData.doorAngle??-.83)
+    else hinge('hood',assembly,Z,hood.group.userData.doorHinge??new Vector3(max.x,max.y,0),hood.group.userData.doorAngle??-.83)
   }
 
   for(const p of parts){
@@ -82,7 +82,7 @@ export function createPanelMotion(parts,id,chapters=[]) {
     }
     const {min,max}=p.bounds
     const pivot=p.group.userData.doorHinge??new Vector3(min.x+.012,0,(sign>0?max.z:min.z)-sign*.046)
-    hinge(key,nodes,Y,pivot,-sign*(rear ? .65 : .78))
+    hinge(key,nodes,Y,pivot,-sign*(p.group.userData.doorAngle??(rear ? .65 : .78)))
   }
 
   function attachHatch(assembly){
@@ -176,6 +176,8 @@ export function createPanelMotion(parts,id,chapters=[]) {
       pose.active=true
       for(const {node,p,q:rest} of pose.records){
         node.position.copy(p).applyQuaternion(q).add(delta)
+        // Frameless windows index below the upper seal, then reseat on close.
+        if(node.userData.glassDrop)node.position.y-=node.userData.glassDrop*ease(amount,0,.12)
         node.quaternion.copy(q).multiply(rest)
         node.updateMatrix()
       }

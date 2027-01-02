@@ -1,4 +1,4 @@
-// Selected original equipment for each catalog entry. Sources, photos and
+// Selected wheel packages for each catalog entry. Sources, photos and
 // option choices live in docs/factory-wheels.md. All dimensions in metres
 // except rim and rimWidth (nominal diameter and bead-seat width in inches).
 function axle(size,rimWidth) {
@@ -18,6 +18,8 @@ function fit(size,width,lugs,pattern,count,finish,tread='touring',back,backWidth
 export const factoryFitments={
   rav4:fit('225/60R18',7,5,'split',5,'black'),
   juniper:fit('255/45R19',9.5,5,'aero',5,'graphite'),
+  r34:fit('245/40R18',9,5,'split',10,'gold','performance'),
+  r35:fit('255/40R20',9.5,5,'split',10,'diamondBlack','performance','285/35R20',10.5),
   elantran:fit('245/35R19',8,5,'y',5,'black','performance'),
   fk8:fit('245/30R20',8.5,5,'split',5,'black','performance'),
   captiva:fit('215/55R18',7,5,'blade',5,'machined'),

@@ -1,3 +1,4 @@
+import {gtrSpecs} from './gtr.js'
 import {vehicles} from '../directory/vehicles.js'
 import {collectionSpecs} from './collection.js'
 import {core} from './core.js'
@@ -6,7 +7,7 @@ import {international} from './international.js'
 import {asia} from './asia.js'
 
 const directory=Object.fromEntries(Object.entries(vehicles).map(([id,v])=>[id,{...v,body:v.kind,fuel:v.hybrid?'hybrid':'gas'}]))
-export const specs = {...core, ...europe, ...asia, ...international, ...collectionSpecs, ...directory}
+export const specs = {...gtrSpecs, ...core, ...europe, ...asia, ...international, ...collectionSpecs, ...directory}
 
 const bodies = {
   minivan:'Minivan',coupe:'Coupe', wagon:'Wagon', suv:'SUV', coupeSuv:'Coupe SUV', sedan:'Sedan', fastback:'Sportback',
@@ -50,6 +51,10 @@ export function specDetails(id) {
     ['Drivetrain',drive],
     ['Transmission',directory[id]?transmission:(speeds ? speeds+'-speed ' : '')+transmissions[transmission]],
   ]
+  if(gtrSpecs[id])rows.push(
+    ['Engine code',car.engineCode],['Gearbox',car.transmissionCode],
+    ['AWD',car.awdSystem],['Front brakes',car.frontBrakes],['Rear brakes',car.rearBrakes],
+  )
   if(id==='x6')rows.push(['Engine code','S63B44T4'],['Gearbox','M8HP76'],['Final drive','3.15:1'])
   if(id==='taycanct')rows.push(['Launch Control','560 kW'],['Battery system','800 V'],['Peak DC charging','270 kW'])
   if(car.hybrid)rows.push(

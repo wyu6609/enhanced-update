@@ -2,6 +2,8 @@ import donors from './cars/donors.json' with {type:'json'}
 import {models} from './cars/models.js'
 
 const exteriorCredits = {
+  r34:["Nissan GTR R34 Skyline - GT-R Skyline","Pooya_dh","nissan-gtr-r34-skyline-gt-r-skyline-5eed440cfd094c5a8fdc9929eb43ab02",null,"BY"],
+  r35:["Nissan GTR R35 Liberty Walk","Jan Esch","nissan-gtr-r35-liberty-walk-6c207e792ecf48039d1ebbb4fb8e51bb",null,"BY"],
   edge:["2019 Ford Edge","Nieve5677","2019-ford-edge-6812586921b3418b816b4e7906a24b0c",null,"BY"],
   mazda3hatch:["2020 Mazda 3 Hatchback","Ddiaz Design","2020-mazda-3-hatchback-a72de3f3c1604409a7e6fc6be9854c9d",null,"BY-NC-SA"],
   bronco2:["2021 Ford Bronco 2-door","Ddiaz Design","2021-ford-bronco-2-door-98b8590146a8447da52a1fefce064f0b",null,"BY-NC-SA"],

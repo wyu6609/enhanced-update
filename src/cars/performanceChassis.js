@@ -46,7 +46,9 @@ function roadWheel({id,running:r,low,design,fit},{front,radius:R,rim:B,width:W,r
   const root=new T.Group(), wheel=new Casting()
   root.add(factoryTire({R,B,W,lip,size,low,tread:fit.tread}))
   if(design?.alloy){
-    root.add(design.alloy.clone())
+    root.add(typeof design.alloy==='function'
+      ? design.alloy({B,lip,low,fit,running:r,front})
+      : design.alloy.clone())
     return root
   }
   const bmw=r.style==='951M'||r.style==='818M'

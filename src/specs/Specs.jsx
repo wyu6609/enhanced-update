@@ -3,9 +3,13 @@ import {ArrowUpRight} from 'lucide-react'
 import {useText} from '../uiText.js'
 import {detailText} from '../detailText.js'
 import {specDetails} from './index.js'
+import {GtrSchematic} from './GtrSchematic.jsx'
+import {gtrSpecs} from './gtr.js'
 import {Schematic} from '../directory/Schematic.jsx'
 
 const publishers = {
+  'uk.nissannews.com':'Nissan UK','usa.nissannews.com':'Nissan USA','nissanusa.com':'Nissan GT-R',
+  'toyota.jp':'Toyota Japan','libertywalk.co.jp':'Liberty Walk',
   'yangwangauto.com':'Yangwang', 'byd.com':'BYD', 'press.bydauto.be':'BYD Europe',
   'pressroom.lexus.com.au':'Lexus Australia', 'lexus.com.au':'Lexus Australia',
   'abt-sportsline.com':'ABT Sportsline', 'auto-brochures.com':'Chevrolet brochure', 'press.bmwgroup.com':'BMW',
@@ -44,7 +48,7 @@ export function Specs({car,image}) {
         <dt>{t(label)}</dt><dd>{value} <span>{t(unit)}</span></dd>
       </div>)}
     </dl>
-    <Schematic id={car.id}/>
+    {gtrSpecs[car.id]?<GtrSchematic spec={gtrSpecs[car.id]}/>:<Schematic id={car.id}/>}
     <dl className="specRows">
       {rows.map(([label,value])=><div key={label}><dt>{t(label)}</dt><dd>{localValue(t,value)}</dd></div>)}
     </dl>

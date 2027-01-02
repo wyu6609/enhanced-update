@@ -11,6 +11,8 @@ const finishes={
   silver:[0x868c93,0xc5c9cc,0xe3e6e9],
   machined:[0x1c2026,0xc8cdd2,0xe4e8ea],
   darkMachined:[0x1a1c20,0x90959c,0xc8cdd3],
+  gold:[0x81572d,0xd9ab5e,0xffda8d],
+  diamondBlack:[0x272831,0x555760,0x888e9b],
   bronze:[0x4e3d32,0x937253,0xb59872],
 }
 
@@ -28,7 +30,7 @@ function cap(wheel,id,depth){
   wheel.put(new T.ShapeGeometry(shapes),0xdadfe2,[0,0,depth])
 }
 
-function spoke(wheel,angle,rows,finish){
+export function spoke(wheel,angle,rows,finish){
   // Each station is [radius, swept angle, half-width, axial depth].
   const [wall,paint,edge]=finish
   const layers=[[],[],[]]

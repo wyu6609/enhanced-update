@@ -3,6 +3,7 @@ import {seatedEye} from './model/sightlines.js'
 // Metres in the assembled car frame. Drivers face -X. Right-hand drive uses -Z.
 // Use the same lateral alignment as the steering stations in teslaVision.
 const fixed = {
+  r34:[.063,1.04,-.345],r35:[.052,1.022,.392],
   amggt3:[.505,.932,.406],
   sentra:[0,1.15,.398],
   juniper:[-.005,1.30,.393],

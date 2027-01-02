@@ -115,6 +115,8 @@ These Sketchfab models were adapted for AutoSchema3D. Changes include scaling, s
 | [Hyundai Sonata 2024 (SEL and Hybrid Blue)](https://sketchfab.com/3d-models/hyundai-sonata-2024-3fa9a81188344d53b7e2bb893082a3d7) | Nieve5677 | [CC BY 4.0](public/sonata/CREDITS.txt) |
 | [Toyota Highlander 2020](https://sketchfab.com/3d-models/toyota-highlander-2020-ff144d062f244a3ebfae71bc2a41564b) | ItsDiyor | [CC BY 4.0](public/highlander/CREDITS.txt) |
 | [Toyota Corolla 2020](https://sketchfab.com/3d-models/toyota-corolla-2020-6d7d34ee42734d1ab28a6b1f1c5fc4fc) | ItsDiyor | [CC BY 4.0](public/corolla/CREDITS.txt) |
+| [Nissan GTR R34 Skyline - GT-R Skyline](https://sketchfab.com/3d-models/nissan-gtr-r34-skyline-gt-r-skyline-5eed440cfd094c5a8fdc9929eb43ab02) | Pooya_dh | [CC BY 4.0](public/r34/CREDITS.txt) |
+| [Nissan GTR R35 Liberty Walk](https://sketchfab.com/3d-models/nissan-gtr-r35-liberty-walk-6c207e792ecf48039d1ebbb4fb8e51bb) | Jan Esch | [CC BY 4.0](public/r35/CREDITS.txt) |
 | [2019 Ford Edge](https://sketchfab.com/3d-models/2019-ford-edge-6812586921b3418b816b4e7906a24b0c) | Nieve5677 | [CC BY 4.0](public/refined/CREDITS.txt) |
 | [2020 Mazda 3 Hatchback](https://sketchfab.com/3d-models/2020-mazda-3-hatchback-a72de3f3c1604409a7e6fc6be9854c9d) | Ddiaz Design | [CC BY-NC-SA 4.0](public/refined/CREDITS.txt) |
 | [2021 Ford Bronco 2-door](https://sketchfab.com/3d-models/2021-ford-bronco-2-door-98b8590146a8447da52a1fefce064f0b) | Ddiaz Design | [CC BY-NC-SA 4.0](public/refined/CREDITS.txt) |
