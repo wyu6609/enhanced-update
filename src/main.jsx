@@ -693,6 +693,8 @@ function App(){
       <div className="dock" hidden={!film}>
         <Transport {...{car,v,track,lang,index,film,cc,setCC}}/>
       </div>
+      {v.preview&&<progress className="loadMeter previewProgress" aria-label={t('Loading vehicle')}
+        value={v.progress} max={100}/>}
       {v.switching&&!v.preview&&<VehicleLoading car={car} progress={v.progress} status={status}/>}
     </section>
     <div className="tray" hidden={!film}>
