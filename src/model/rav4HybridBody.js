@@ -1,3 +1,4 @@
+import {panelValues} from './panelValues.js'
 import {unpackPanels} from '../panelDownload.js'
 import {at} from './parts.js'
 import {cargoTrim} from './rav4Cargo.js'
@@ -142,7 +143,7 @@ export async function loadHybridBody(report,signal) {
     const key = awd ? 'awd' : kind[0] === 'gateStopLamp' ? 'stop/'+m : [5,15,16].includes(m) ? m+'/'+id : m
     if (!materials.has(key)) materials.set(key,awd ? chrome : finish(id,m,maps.get(images[m]?.[0]) ?? null,kind[0]))
     const g = new T.BufferGeometry()
-    const decode = (offset,scale)=>new T.BufferAttribute(Float32Array.from(new Int16Array(buf,head+offset,n*3),a=>a/scale),3)
+    const decode = (offset,scale)=>new T.BufferAttribute(panelValues(new Int16Array(buf,head+offset,n*3),scale),3)
     g.setAttribute('position',decode(p,10000))
     g.setAttribute('normal',decode(v,32767))
     if (uv != null) g.setAttribute('uv',new T.BufferAttribute(new Float32Array(buf,head+uv,n*2),2))

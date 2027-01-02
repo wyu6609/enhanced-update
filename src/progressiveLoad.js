@@ -1,9 +1,10 @@
 import {loaders} from './vehicleLoaders.js'
-import {readHighlander,readCRV,readM3} from './cars/bodyArchives.js'
+import {readFleet,readHighlander,readCRV,readM3} from './cars/bodyArchives.js'
 import donors from './cars/donors.json' with {type:'json'}
 import {fleetSource} from './cars/fleetSource.js'
 
 const readers={highlander:readHighlander,crv:readCRV,m3:readM3}
+const stock=new Set(['chiron','divo','durango','ioniq5n','velostern','sto','gt63','grgt','gt86','g700','santafe','wrx'])
 
 // Each selection has one abort signal, one archive owner and one renderer.
 // Never start a second car, prefetch the catalog or change the quality profile.
@@ -43,8 +44,12 @@ export function prepareVehicle(id,profile,signal,options){
       signal.throwIfAborted()
       return decode({...request,archive})
     }))
-  }else if(Object.hasOwn(donors,fleetSource(id))){
-    provide(import('./cars/fleetBody.js').then(m=>m.loadFleet(id,request)))
+  }else if(stock.has(id)||Object.hasOwn(donors,fleetSource(id))){
+    const decoder=stock.has(id)
+      ? import('./cars/stockExterior.js').then(m=>m.loadStock)
+      : import('./cars/fleetBody.js').then(m=>m.loadFleet)
+    provide(Promise.all([decoder,readFleet(id,signal)])
+      .then(([decode,archive])=>decode(id,{...request,archive})))
   }
   options.module=module.then(mod=>{
     signal.throwIfAborted()

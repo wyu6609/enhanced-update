@@ -562,21 +562,33 @@ export async function loadCar({renderer,scene,camera,profile,shadow,environment,
   const out=new T.Vector3(), right=new T.Vector3(), up=new T.Vector3(), point=new T.Vector3()
   const box=new T.Box3(), sectionBox=new T.Box3(), center=new T.Vector3(), delta=new T.Vector3()
   const rad=Math.PI/180
+  const slope=.91*Math.tan(9*rad)
+  const fitCorners=new Uint8Array(4)
+  // Each signed screen edge reaches its maximum at a single box corner.
+  // Retain the original dot products and division order at those corners.
+  function supportCorner(axis,k){
+    return (out.x+axis.x*k<0?1:0)|(out.y+axis.y*k<0?2:0)|(out.z+axis.z*k<0?4:0)
+  }
   // Use the same per-part camera fit for the installed preview and full car.
   function fitOrbit(yaw,pitch,fixed,trace=false){
     box.getCenter(center)
     out.set(-Math.cos(yaw)*Math.cos(pitch),Math.sin(pitch),Math.sin(yaw)*Math.cos(pitch))
     right.crossVectors(camera.up,out).normalize()
     up.crossVectors(out,right)
+    fitCorners[0]=supportCorner(up,1/slope)
+    fitCorners[1]=supportCorner(up,-1/slope)
+    fitCorners[2]=supportCorner(right,1/(slope*camera.aspect))
+    fitCorners[3]=supportCorner(right,-1/(slope*camera.aspect))
     let radius=.12
     for(const p of visible) {
       const {min,max}=trace ? box : p.framing
       if(trace||fixed) delta.copy(center).negate()
       else delta.copy(p.node.position).sub(p.center).sub(center)
-      for(let i=0;i<8;i++) {
+      for(let j=0;j<4;j++) {
+        const i=fitCorners[j]
         point.set(i&1?min.x:max.x,i&2?min.y:max.y,i&4?min.z:max.z).add(delta)
         const edge=Math.max(Math.abs(point.dot(up)),Math.abs(point.dot(right))/camera.aspect)
-        radius=Math.max(radius,point.dot(out)+edge/(.91*Math.tan(9*rad)))
+        radius=Math.max(radius,point.dot(out)+edge/slope)
       }
       if(trace) break
     }

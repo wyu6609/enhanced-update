@@ -4,6 +4,7 @@ import {fitDoorCards} from './fleetDoorCards.js'
 import {fitFleetCabin} from './fleetCabin.js'
 import {refinePaint} from '../model/panelNormals.js'
 import {fleetSource} from './fleetSource.js'
+import {readFleet} from './bodyArchives.js'
 import * as T from 'three'
 import {sealRoof} from './sealRoof.js'
 import {wheelhouses} from './fleetWells.js'
@@ -74,12 +75,10 @@ function finish(d,textures,id){
 
 // The section directory is followed by meshopt streams and embedded WebP maps.
 // Load the complete set before attaching any objects to the live scene.
-export async function loadFleet(id,{signal,profile}={}){
+export async function loadFleet(id,{signal,profile,archive}={}){
   signal?.throwIfAborted()
-  const local=typeof document==='undefined',source=fleetSource(id),path=source+'/body.bin'
-  const response=local?new Response(process.getBuiltinModule('fs').readFileSync('public/'+path)):await fetch('./'+path,{signal})
-  if(!response.ok)throw Error('Missing body '+id)
-  const bytes=await response.arrayBuffer(),size=new DataView(bytes).getUint32(0,true)
+  const local=typeof document==='undefined',source=fleetSource(id)
+  const bytes=archive??await readFleet(id,signal),size=new DataView(bytes).getUint32(0,true)
   signal?.throwIfAborted()
   const header=JSON.parse(new TextDecoder().decode(new Uint8Array(bytes,4,size)))
   if(header.id!==source)throw Error('Unexpected body '+header.id)
@@ -109,7 +108,7 @@ export async function loadFleet(id,{signal,profile}={}){
     const groups=await decodeBody(bytes,k=>{
       if(!materials.has(k))materials.set(k,finish(finishes[k],textures,id))
       return materials.get(k)
-    },10000)
+    },10000,sections)
     // Work on the indexed donor before cutting seams or subdividing
     // the IS 500 hood. Both variants then inherit the same clean skin.
     for(const [key,group] of groups){

@@ -1,4 +1,4 @@
-import {inventory,beginKnoll} from './knollView.js'
+import {beginKnoll} from './knollView.js'
 import {markComponent} from './componentFocus.js'
 import {fitStage} from './showroomFit.js'
 import {createShowroomStage} from './showroomStage.js'
@@ -90,7 +90,8 @@ export function createViewer(canvas,quality,invalidate) {
     job.parkedCabin?.dispose()
     job.lights?.dispose()
     if(job.car)job.car.dispose()
-    else disposeTree(job.group,scene)
+    // A failed build can share textures with a detached, cached vehicle.
+    else disposeTree(job.group,scene,...Array.from(slots.values(),slot=>slot.group))
     renderer.renderLists.dispose()
   }
 
@@ -197,8 +198,11 @@ export function createViewer(canvas,quality,invalidate) {
       signal?.throwIfAborted()
       endKnoll()
       handoff.reset()
-      if(active && active!==slots.get(vehicle))active.group.visible=false
+      // Three updates world matrices even on invisible subtrees. Keep the
+      // warm GPU resources in their slot, outside the active render tree.
+      if(active && active!==slots.get(vehicle))active.group.removeFromParent()
       active=await acquire(vehicle,report,prepared,signal,options)
+      if(active.group.parent!==scene)scene.add(active.group)
       active.group.visible=true
       if(!active.presented)await tick()
       signal?.throwIfAborted()
@@ -316,7 +320,6 @@ export function createViewer(canvas,quality,invalidate) {
       grid.material.uniforms.pixelRatio.value=ratio
       const mode=drivingMode(state)
       if(!flat)showroom.update({...state,active:!film,lights:mode!=='off',handoff,fit:active.stageFit})
-      if(!active.inventory&&car.assemblies&&!film)active.inventory=inventory(car,active.group)
       if((state.knoll&&!state.transition)||flat){
         if(!flat)flat=beginKnoll(active,scene,camera.clone(),canvas,invalidate)
         showroom.update({active:false})
@@ -341,7 +344,12 @@ export function createViewer(canvas,quality,invalidate) {
         if(cachedMist)stillFilter.capture(scene,camera,cachedMist)
         else renderer.render(scene,camera)
       }
-      if(mode==='off')render()
+      if(mode==='off'){
+        if(car.renderInstalled&&state.mode==='all'&&!amount&&!state.xray&&!state.context&&
+           !state.operation&&!state.highlight&&!state.selected&&!state.transition&&!handoff.active){
+          car.renderInstalled(render)
+        }else render()
+      }
       else{
         active.lights??=createVehicleLights(active.group,active.id)
         active.lights.apply(mode,orbit.pitch)

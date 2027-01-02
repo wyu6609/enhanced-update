@@ -1,3 +1,4 @@
+import {panelValues} from '../model/panelValues.js'
 import {unpackPanels} from '../panelDownload.js'
 import {refinePaint} from '../model/panelNormals.js'
 import * as T from 'three'
@@ -17,7 +18,7 @@ export async function importedPanels(path,parts,materials,decorate,report,signal
     let offset=4+size
     for(const [key,finish,count,length,uvScale,mount] of table){
       if(!parts[key]||!materials[finish])throw new Error('Unknown panel or finish '+key+'/'+finish)
-      const points=Float32Array.from(new Int16Array(bytes,offset,count*3),a=>a/10000)
+      const points=panelValues(new Int16Array(bytes,offset,count*3))
       offset+=count*6
       const normals=new Int8Array(bytes,offset,count*3)
       offset+=count*3+(count%2)
@@ -28,7 +29,7 @@ export async function importedPanels(path,parts,materials,decorate,report,signal
       geometry.setAttribute('normal',new T.BufferAttribute(normals,3,true))
       geometry.setIndex(new T.BufferAttribute(indices,1))
       if(uvScale){
-        const uv=Float32Array.from(new Int16Array(bytes,offset,count*2),a=>a/uvScale)
+        const uv=panelValues(new Int16Array(bytes,offset,count*2),uvScale)
         offset+=count*4
         geometry.setAttribute('uv',new T.BufferAttribute(uv,2))
       }

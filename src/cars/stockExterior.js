@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {instrumentFinish} from './collectionDisplays.js'
 import {decodeBody,loadBody} from './importedBody.js'
+import {readFleet} from './bodyArchives.js'
 import {moveIslands} from './fleetFit.js'
 import {showroomColors} from '../paint.js'
 
@@ -183,16 +184,12 @@ function labels(id){
   return map
 }
 
-async function panels(id){
-  const path=id+'/body.bin'
+async function panels(id,archive){
   if(id==='g700'){
     const maps=Object.fromEntries(g63Maps.map(key=>[key,key+'.webp']))
-    return loadBody(path,maps,textures=>materials(id,textures))
+    return loadBody(id+'/body.bin',maps,textures=>materials(id,textures),archive)
   }
-  const response=typeof document==='undefined'?
-    new Response(process.getBuiltinModule('fs').readFileSync('public/'+path)):await fetch('./'+path)
-  if(!response.ok)throw Error('Missing panel set for '+id+' ('+response.status+')')
-  return {groups:await decodeBody(await response.arrayBuffer(),materials(id))}
+  return {groups:await decodeBody(archive??await readFleet(id),materials(id))}
 }
 
 // The STO's one-piece bonnet and fenders carry the whole nose. The archive
@@ -269,8 +266,21 @@ function bugattiNose(id,groups,lookup){
   }
 }
 
+// Decode in parallel with the chassis, but attach panels in their original
+// stage so hinges, part numbering and picking order stay unchanged.
+export async function loadStock(id,{archive,signal}={}){
+  signal?.throwIfAborted()
+  const {groups,dispose=()=>{}}=await panels(id,archive)
+  return {includesCabin:true,dispose,install:part=>install(id,part,groups)}
+}
+
 export async function stockExterior({part,id}){
   const {groups,dispose}=await panels(id)
+  install(id,part,groups)
+  return dispose
+}
+
+function install(id,part,groups){
   const lookup=labels(id)
   if(id==='chiron'||id==='divo')bugattiNose(id,groups,lookup)
   if(id==='sto')stoNose(part,groups.get('hood'),groups.get('nose'),lookup.hood[1])
@@ -302,5 +312,4 @@ export async function stockExterior({part,id}){
     }
     root.add(...g.children.slice())
   }
-  return dispose
 }

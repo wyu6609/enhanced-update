@@ -1,3 +1,4 @@
+import {panelValues} from '../model/panelValues.js'
 // 2021 Model S Plaid by geyges, adapted for the interactive chassis.
 // Source and license in public/models/CREDITS.txt. See tools/import-models.mjs.
 import * as T from 'three'
@@ -90,13 +91,13 @@ export async function loadModelSBody(){
   }
   const decoded=sections.map(([index,side,id,count,length,scale,map])=>{
     const geometry=new T.BufferGeometry()
-    const p=Float32Array.from(read(Int16Array,count*3),x=>x/10000)
+    const p=panelValues(read(Int16Array,count*3))
     geometry.setAttribute('position',new T.BufferAttribute(p,3))
     const normal=fitV1Normals(p,read(Int8Array,count*3))
     geometry.setAttribute('normal',new T.BufferAttribute(normal,3,true))
     offset+=count%2
     geometry.setIndex(new T.BufferAttribute(read(Uint16Array,length),1))
-    if(scale)geometry.setAttribute('uv',new T.BufferAttribute(Float32Array.from(read(Int16Array,count*2),v=>v/scale),2))
+    if(scale)geometry.setAttribute('uv',new T.BufferAttribute(panelValues(read(Int16Array,count*2),scale),2))
     return {geometry,index,side,id,map}
   })
   if(offset+Object.values(images).reduce((sum,[n])=>sum+n,0)!==bytes.byteLength)throw Error('Incomplete Model S panels')

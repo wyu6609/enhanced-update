@@ -180,6 +180,73 @@ function role(id,i,x,y,z,lo,hi){
  if(i>=30&&i<=64)return x<-.37?'dash':w<.69&&y>.52?'seat':'cab'
  return y>1.72?'roof':x< -2&&y<.87?'nose':x>2&&y<.65?'rear':'shell'
 }
+// Compact in first-use order. Share one pair of typed lookups across all
+// pieces of a primitive, including the mirrored lamp assemblies.
+function partition(g,groups,emit){
+ const length=g.attributes.position.count
+ const remap=new Int32Array(length).fill(-1),source=new Uint32Array(length)
+ for(const [key,indices] of groups){
+  const sub=new BufferGeometry()
+  let count=0,identity=groups.size===1
+  for(let n=0;n<indices.length;n++){
+   const old=indices[n]
+   if(remap[old]===-1){
+    if(old!==count)identity=false
+    source[count]=old
+    remap[old]=count++
+   }
+   indices[n]=remap[old]
+  }
+  for(const [name,attr] of Object.entries(g.attributes)){
+   const size=attr.itemSize
+   const plain=!attr.isInterleavedBufferAttribute&&!attr.normalized&&attr.array instanceof Float32Array
+   if(plain&&identity&&count===attr.count){
+    sub.setAttribute(name,attr)
+    continue
+   }
+   const values=new Float32Array(size*count)
+   for(let next=0;next<count;next++){
+    const old=source[next]
+    for(let j=0;j<size;j++)values[next*size+j]=plain?attr.array[old*size+j]:attr.getComponent(old,j)
+   }
+   sub.setAttribute(name,new BufferAttribute(values,size))
+  }
+  if(groups.size>1)for(let i=0;i<count;i++)remap[source[i]]=-1
+  sub.setIndex(indices)
+  emit(key,sub)
+ }
+}
+
+// The loader already resolves texture, UV and shader variants to different
+// material objects. Reuse only untouched opaque copies of the same source.
+// Keep each original material as well. Its ID controls opaque draw order
+// for overlapping edges when the camera pulls back to the knolling sheet.
+function shareTrim(output,sources,materials){
+ const first=new Map(),copies=[]
+ for(const [key,mesh] of output){
+  const mat=mesh.material,source=sources.get(mat)
+  if(source&&!key.startsWith('lamps')&&!key.startsWith('tails')&&
+     !mat.transparent&&!mat.transmission&&!mat.vertexColors&&!mat.userData.bodyPaint&&
+     !mat.emissive?.getHex()&&mat.color.equals(source.color)&&mat.map===source.map&&
+     mat.side===source.side&&mat.roughness===source.roughness&&mat.metalness===source.metalness){
+   if(!first.has(source))first.set(source,mat)
+   const shared=first.get(source)
+   if(shared!==mat)copies.push({mesh,original:mat,shared})
+  }
+  materials.add(mat)
+ }
+ // Only substitute for the draw call. Selection, films, lighting, and
+ // component inspection always see the exact imported material objects.
+ return function renderInstalled(draw){
+  try{
+   for(const {mesh,original,shared} of copies)if(mesh.material===original)mesh.material=shared
+   draw()
+  }finally{
+   for(const {mesh,original,shared} of copies)if(mesh.material===shared)mesh.material=original
+  }
+ }
+}
+
 export async function prepare(id,{signal}={}){
  const local=typeof document==='undefined'
  const file='refined/'+id+'.glb'
@@ -194,16 +261,14 @@ export async function prepare(id,{signal}={}){
  transform.premultiply(new Matrix4().makeScale(scale*ratio,scale,scale))
  transform.setPosition(Math.sign(unit)*center*ratio,radius-hub,0)
  scene.updateMatrixWorld(true)
- const output=[],textures=new Set(),materials=new Set()
+ const output=[],textures=new Set(),materials=new Set(),sources=new Map()
  let index=0
  scene.traverse(mesh=>{
   if(!mesh.isMesh)return
   const i=index++,mat=mesh.material.clone()
   if(id.startsWith('bronco'))mat.userData.donorIndex=i
-  materials.add(mat)
+  sources.set(mat,mesh.material)
   for(const t of Object.values(mat))if(t?.isTexture)textures.add(t)
-  const g=mesh.geometry.clone().applyMatrix4(new Matrix4().multiplyMatrices(transform,mesh.matrixWorld))
-  cleanFordDonor(id,i,g)
   const glass=id==='edge'?/windowglass|darkglass/i.test(mat.name):id==='mazda3hatch'?[6,8,36,37,42,43,49,50,58,59,93,94].includes(i):id==='bronco2'?[142,143,150,151].includes(i):i>=167&&i<=182
   if(id==='edge'&&[142,149,77,136].includes(i)&&/clearglass/i.test(mat.name)){
    mat.color.set(0xe4edf4)
@@ -225,17 +290,20 @@ export async function prepare(id,{signal}={}){
    mat.color.set(0x7995a5)
   }
   if(/carpaint\.002|1218030001|Pintura/.test(mat.name)||id==='bronco2'&&[25,27,32,45].includes(i))mat.userData.bodyPaint=true
-  const cabin=id!=='broncosport'&&['cab','seat','dash'].includes(role(id,i))
+  const whole=id!=='broncosport'&&role(id,i)
+  const cabin=['cab','seat','dash'].includes(whole)
   if(id==='edge'&&[61,227,230].includes(i)){
    mat.color.set(i===227?0x2687cd:0x15191d)
    Object.assign(mat,{map:null,roughness:.68,metalness:0,side:DoubleSide})
   }
   const lampSplit=id==='edge'&&(i===80||i===139||i>=142&&i<=155)
   const split=lampSplit||cabin||id==='mazda3hatch'&&i===7||id==='broncosport'||id==='bronco2'&&(i===16||i>=22&&i<=25||i===86||i===93||i===150||i===151)
+  // Skip discarded donor meshes before copying or transforming their buffers.
+  if(!split&&!whole)return
+  const g=mesh.geometry.clone().applyMatrix4(new Matrix4().multiplyMatrices(transform,mesh.matrixWorld))
+  cleanFordDonor(id,i,g)
   if(!split){
-   const key=role(id,i)
-   if(key)output.push([key,new Mesh(g,mat)])
-   else g.dispose()
+   output.push([whole,new Mesh(g,mat)])
    return
   }
   const p=g.attributes.position,idx=g.index,groups=new Map()
@@ -255,43 +323,13 @@ export async function prepare(id,{signal}={}){
    groups.get(key).push(a,b,c)
   }
   if(!groups.size){g.dispose();return}
-  // Reuse both directions of the lookup across the primitive's groups.
-  // Assign compact indices in first-use order, just as the GLB split does.
-  const remap=new Int32Array(p.count).fill(-1),source=new Uint32Array(p.count)
-  for(const [key,indices] of groups){
-   const sub=new BufferGeometry()
-   let count=0,identity=groups.size===1
-   for(let n=0;n<indices.length;n++){
-    const old=indices[n]
-    if(remap[old]===-1){
-     if(old!==count)identity=false
-     source[count]=old
-     remap[old]=count++
-    }
-    indices[n]=remap[old]
-   }
-   for(const [name,attr] of Object.entries(g.attributes)){
-    const size=attr.itemSize
-    const plain=!attr.isInterleavedBufferAttribute&&!attr.normalized&&attr.array instanceof Float32Array
-    if(plain&&identity&&count===attr.count){
-     sub.setAttribute(name,attr)
-     continue
-    }
-    const values=new Float32Array(size*count)
-    for(let next=0;next<count;next++){
-     const old=source[next]
-     for(let j=0;j<size;j++)values[next*size+j]=plain?attr.array[old*size+j]:attr.getComponent(old,j)
-    }
-    sub.setAttribute(name,new BufferAttribute(values,size))
-   }
-   if(groups.size>1)for(let i=0;i<count;i++)remap[source[i]]=-1
-   sub.setIndex(indices)
+  partition(g,groups,(key,sub)=>{
    if(key==='lampCase'){
     const casing=new MeshStandardMaterial({color:0x191c1f,roughness:.69,side:DoubleSide})
     materials.add(casing)
     output.push(['lamps',new Mesh(sub,casing)])
    }else output.push([key,new Mesh(sub,mat)])
-  }
+  })
  })
  if(id==='edge'||id.startsWith('bronco'))fordDetails(id,output,materials)
  // Close the bulkhead below the cowl and seal the footwells.
@@ -392,40 +430,31 @@ export async function prepare(id,{signal}={}){
   const g=mesh.geometry,p=g.attributes.position,idx=g.index
   const sides=[[],[]]
   for(let k=0;k<(idx?.count??p.count);k+=3){
-   const ns=Array.from({length:3},(_,j)=>idx?idx.getX(k+j):k+j)
-   sides[ns.reduce((sum,n)=>sum+p.getZ(n),0)>=0?0:1].push(...ns)
+   const a=idx?idx.getX(k):k,b=idx?idx.getX(k+1):k+1,c=idx?idx.getX(k+2):k+2
+   sides[p.getZ(a)+p.getZ(b)+p.getZ(c)>=0?0:1].push(a,b,c)
   }
   if(!sides[0].length||!sides[1].length){
    output[i][0]=key+(sides[0].length?'L':'R')
    continue
   }
-  const split=sides.map((indices,side)=>{
-   const remap=new Map(),vertices=[]
-   const mapped=indices.map(n=>{
-    if(!remap.has(n)){remap.set(n,vertices.length);vertices.push(n)}
-    return remap.get(n)
-   })
-   const copy=new BufferGeometry()
-   for(const [name,attr] of Object.entries(g.attributes)){
-    const data=new Float32Array(vertices.length*attr.itemSize)
-    vertices.forEach((n,j)=>{for(let a=0;a<attr.itemSize;a++)data[j*attr.itemSize+a]=attr.getComponent(n,a)})
-    copy.setAttribute(name,new BufferAttribute(data,attr.itemSize))
-   }
-   copy.setIndex(mapped)
+  const split=[]
+  partition(g,new Map(sides.entries()),(side,copy)=>{
    const part=mesh.clone()
    part.geometry=copy
-   return [key+(side?'R':'L'),part]
+   split.push([key+(side?'R':'L'),part])
   })
   output.splice(i,1,...split)
   g.dispose()
  }
+ const renderInstalled=shareTrim(output,sources,materials)
+ sources.clear()
  function dispose(){
   for(const t of textures){t.source?.data?.close?.();t.dispose()}
   for(const m of materials)m.dispose()
   for(const [,mesh] of output)mesh.geometry.dispose()
  }
  if(signal?.aborted){dispose();signal.throwIfAborted()}
- return {includesCabin:true,dispose,install(part){
+ return {includesCabin:true,renderInstalled,dispose,install(part){
   const groups=new Map()
   for(const [key,mesh] of output){
    if(!groups.has(key)){

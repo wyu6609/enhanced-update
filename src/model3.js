@@ -1,3 +1,4 @@
+import {panelValues} from './model/panelValues.js'
 import {importedLiner} from './cars/cockpitLiners.js'
 import {refinePaint} from './model/panelNormals.js'
 export {createTeslaVision,createParkedCabin} from './animation/teslaVision.js'
@@ -115,7 +116,7 @@ export async function highlandBody({part,profile,rotating=[]}){
       parts.set(key,part(prefix+label,system,[offset[0],offset[1],offset[2]*sign]))
     }
     const geometry=new T.BufferGeometry()
-    const position=Float32Array.from(read(Int16Array,n*3,3),x=>x/12000)
+    const position=panelValues(read(Int16Array,n*3,3),12000)
     geometry.setAttribute('position',new T.BufferAttribute(position,3))
     geometry.setAttribute('normal',new T.BufferAttribute(read(Int16Array,n*3,3),3,true))
     geometry.setIndex(new T.BufferAttribute(read(Uint16Array,count,1),1))

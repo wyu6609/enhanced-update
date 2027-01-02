@@ -67,10 +67,10 @@ function measure(items){
 }
 
 export function beginKnoll(active,scene,source,canvas,invalidate){
-  // Refresh the load snapshot after the normal renderer has closed hinges
-  // and restored installed geometry. Never decompose or round its matrices.
-  active.group.updateWorldMatrix(true,true)
-  active.inventory??=inventory(active.car,active.group)
+  // Inventory only after the normal renderer has restored the installed
+  // pose. The first snapshot already updates the whole transform tree.
+  if(active.inventory)active.group.updateWorldMatrix(true,true)
+  else active.inventory=inventory(active.car,active.group)
   const parts=measure(active.inventory)
   const sheet=contactSheet(scene)
   const camera=source.clone(),overhead=source.clone()
