@@ -21,7 +21,7 @@ const setback = {
   pilot:.44,palisade:.45,passport:.41,hrv:.44,sonata:.52,sonatahybrid:.41,
   elantra:.48,elantran:.391,kona:.52,tucson:.52,venue:.52,santafe:.42,gr86:.23,
 }
-const instrumentClearance={elantran:.317,captiva:.32,'4runner':.332,sienna:.327,ls500h:.285,nx350h:.316,bz4x:.337,seal:.302,g90:.36,m3:.36,k5:.385,m2:.36}
+const instrumentClearance={edge:.36,elantran:.317,captiva:.32,'4runner':.332,sienna:.327,ls500h:.285,nx350h:.316,bz4x:.337,seal:.302,g90:.36,m3:.36,k5:.385,m2:.36}
 
 export function driverSeat(id,parts){
   if(id==='rav4')return seatedEye.toArray()

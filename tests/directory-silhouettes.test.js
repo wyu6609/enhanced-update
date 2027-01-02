@@ -120,7 +120,8 @@ test('Assembled directory skins preserve overall dimensions, door count and pain
       const openings={edge:[.446,.451],pilot:[.458,.465],elantra:[.374,.371],kona:[.402,.408],palisade:[.448,.477],santafe:[.439,.455],sonata:[.392,.398],tucson:[.426,.438],venue:[.371,.379]}
       const opening=openings[id]?.[s<0?0:1]??radius
       const x=s*(config.axis+opening)
-      const hit=fender.children.some(({geometry})=>{
+      const candidates=id==='broncosport'&&s>0?[fender,...parts.filter(p=>p.name==='Left rear door')]:[fender]
+      const hit=candidates.flatMap(g=>g.children).some(({geometry})=>{
         const pos=geometry.attributes.position
         for(let i=0;i<pos.count;i++){
           if(Math.hypot(pos.getX(i)-x,pos.getY(i)-config.tire)<.0005)return true
@@ -132,14 +133,14 @@ test('Assembled directory skins preserve overall dimensions, door count and pain
     const seats=parts.filter(p=>/^Row \d seat/.test(p.name))
     assert.equal(seats.length,vehicle.seats,id+' seat count')
     const st=styleFor(id,vehicle),suv=['suv','wagon'].includes(vehicle.kind)
-    const {rail}=bodySurfaces({...config,id,st,suv,coupe:vehicle.kind==='coupe',
+    const {rail}=bodySurfaces({...config,id,st,suv,coupe:vehicle.kind==='coupe'||id==='bronco2',
       front:config.front+.039,rear:config.rear-.043,H:config.height,W:config.width/2})
     for(const seat of seats){
       const box=new Box3().setFromObject(seat)
       assert.ok(box.max.y<rail(box.max.x),id+' '+seat.name+' intersects roof')
     }
     const doors=parts.filter(p=>/ door$/.test(p.name))
-    assert.equal(doors.length,vehicle.kind==='coupe'?2:4,id)
+    assert.equal(doors.length,vehicle.kind==='coupe'||id==='bronco2'?2:4,id)
     assert.ok(doors.every(g=>g.children.some(m=>m.material.name==='Metallic pearl')),id+' paint')
     close(bounds.min.x,config.front,id+' front')
     close(bounds.max.x,config.rear,id+' rear')

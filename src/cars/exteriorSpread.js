@@ -85,14 +85,15 @@ function motion(part){
 // the hinges and structure follow. The main slider already eases time.
 const lead={lamp:.76,grille:.56,glass:.56,cover:.42,roof:.31,door:.04,mechanical:0,lid:.12,trim:-.14,lower:-.32,structure:-.52}
 function travel(position,path,t,sign=1){
-  if(path.linear){position.addScaledVector(path.linear,sign*t);return}
-  const release=1-Math.max(0,1-t)**2.5
+  // Reach the collision-free packed layout at three quarters of the travel.
+  // From there, every part fans radially from its packed centre. Disjoint
+  // axis-aligned envelopes stay disjoint because their centres move apart.
+  const packed=Math.min(1,t/.75)
+  const release=1-Math.max(0,1-packed)**2.5
   const progress=release+lead[path.phase]*release*(1-release)
   position.addScaledVector(path.to,sign*progress)
-  // Wide lids and cages need to lift clear before the trim beneath them.
-  // Leave the last quarter for the finer parts to fan out.
-  const early=path.to.y>2||path.phase==='lid'&&path.to.x<0
-  if(path.fan)position.addScaledVector(path.fan,sign*(early?release:t*t))
+  const f=Math.max(0,(t-.75)/.25)
+  if(path.fan)position.addScaledVector(path.fan,sign*f*f*(3-2*f))
 }
 
 export function prepareExterior(parts,plaid){

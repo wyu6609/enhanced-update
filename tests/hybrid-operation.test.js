@@ -194,10 +194,10 @@ test('CR-V lock-up selects one pack, aligns its discs and changes the wheel rati
   }
 })
 
-for(const id of ['camryhybrid','sienna','nx350h','ls500h','sonatahybrid','g90','4runner','rs7r','x6'])
+for(const id of ['camryhybrid','sienna','nx350h','ls500h','sonatahybrid','g90','4runner','rs7r'])
   test(id+' installed powertrain responds to propulsion, overrun and brake selection',async t=>{
     const {scene,draw,part,local}=await fixture(t,id)
-    const mild=id==='x6'||id==='rs7r'
+    const mild=id==='rs7r'
     const crank=local(/forged crankshaft/)
     const gas=scene.getObjectByName('Cylinder 1 charge')
     if(id==='g90'){

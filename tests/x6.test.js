@@ -35,9 +35,8 @@ function assemble(tier){
   return {scene,parts,pose}
 }
 
-// BMW's M60i table specifies the tracks. The shared X6 elevation supplies
-// the complete overhang chain. Retain the US 740M all-season fitment.
-test('M60i dimensions, US 740M tyre fit and intended driveline',()=>{
+// F96 X6 M Competition, staggered factory 818M fitment.
+test('F96 M Competition dimensions, US 818M tyre fit and intended driveline',()=>{
   const inch=.0254
   near(config.rear-config.front,4.960)
   near(-config.front-config.axis,.894)
@@ -45,16 +44,20 @@ test('M60i dimensions, US 740M tyre fit and intended driveline',()=>{
   near(config.width,2.004)
   near(config.height,1.700)
   near(config.axis*2,2.975)
-  near(config.trackFront*2,1.679)
-  near(config.trackRear*2,1.688)
-  near(config.running.width,.275)
-  assert.equal(config.running.rim,20)
-  assert.equal(config.running.style,'740M')
-  assert.equal(config.running.rimWidth,9)
-  near(config.tire,10*inch+.275*.45)
-  near(config.tireRear,config.tire)
-  assert.equal(config.running.rearSteer,true)
-  assert.equal(config.motor.electric,'48v')
+  near(config.trackFront*2,1.69926)
+  near(config.trackRear*2,1.6891)
+  near(config.running.width,.295)
+  near(config.running.widthRear,.315)
+  assert.equal(config.running.rim,21)
+  assert.equal(config.running.rimRear,22)
+  assert.equal(config.running.style,'818M')
+  assert.equal(config.running.rimWidth,10.5)
+  assert.equal(config.running.rimWidthRear,11.5)
+  near(config.tire,10.5*inch+.295*.35)
+  near(config.tireRear,11*inch+.315*.30)
+  assert.equal(config.running.rearSteer,undefined)
+  assert.equal(config.motor.electric,undefined)
+  assert.equal(config.motor.engine,'S63B44T4')
   assert.equal(config.motor.gears,8)
   near(config.motor.finalDrive,3.15)
 })
@@ -71,7 +74,7 @@ function checkEnvelope(scene,parts){
     if(box.min.y<lowest){lowest=box.min.y;part=node}
     if(system==='body'&&!node.name.endsWith(' mirror'))shell.union(box)
   }
-  assert.ok(Math.abs(lowest-.216)<.001,
+  assert.ok(Math.abs(lowest-.21336)<.001,
     part?.name+' ground clearance '+(lowest*1000).toFixed(2)+' mm')
   near(shell.max.x-shell.min.x,4.960,.001)
   near(shell.max.z-shell.min.z,2.004,.001)
@@ -140,12 +143,12 @@ for(const tier of ['Low','High'])test('X6 '+tier+' fit, lamps, cabin and motor a
   assert.equal(find(/rear lamp$/).length,2)
   assert.equal(find(/ seat$/).length,5)
   for(const label of ['M leather steering wheel and column','Accelerator pedal','Brake pedal',
-    'Curved display, instruments and navigation','Head-up display projector and speed indication']){
+    'iDrive 7 centre display and navigation','Head-up display projector and speed indication']){
     assert.equal(parts.get(label)?.userData.system,'cab',label)
   }
-  assert.ok(parts.has('Integral Active Steering rear actuator'))
-  assert.ok(find(/^M Sport differential /).length)
-  const wheels=find(/20-inch wheel and tire$/)
+  assert.ok(!parts.has('Integral Active Steering rear actuator'))
+  assert.ok(find(/^Active M Differential /).length)
+  const wheels=find(/(?:21|22)-inch wheel and tire$/)
   assert.equal(wheels.length,4)
   const stations=new Set()
   for(const wheel of wheels){
@@ -155,13 +158,13 @@ for(const tier of ['Low','High'])test('X6 '+tier+' fit, lamps, cabin and motor a
     const arch=side+(front?' front':' rear')+' wheel arch'
     stations.add(arch)
     near(Math.abs(center.x)*2,2.975)
-    near(Math.abs(center.z)*2,front?1.679:1.688)
-    near(center.y,.37775)
+    near(Math.abs(center.z)*2,front?1.69926:1.6891)
+    near(center.y,front?config.tire:config.tireRear)
     if(front)near(center.x-shell.min.x,.894,.001)
     else near(shell.max.x-center.x,1.091,.001)
     const box=bounds(tire)
     near(box.min.y,0,.001)
-    near(box.max.z-box.min.z,.275,.001)
+    near(box.max.z-box.min.z,front?.295:.315,.001)
     checkArch(parts.get(arch),center,tire)
   }
   assert.equal(stations.size,4)
@@ -174,44 +177,24 @@ for(const tier of ['Low','High'])test('X6 '+tier+' fit, lamps, cabin and motor a
       const p=obj.geometry.attributes.position
       for(let i=0;i<p.count;i++){
         vertex.fromBufferAttribute(p,i).applyMatrix4(obj.matrixWorld)
-        if(Math.abs(vertex.z)<config.trackFront-.275/2)continue
-        minimum=Math.min(minimum,Math.hypot(vertex.x-x,vertex.y-config.tire))
+        if(Math.abs(vertex.z)<(x<0?config.trackFront-.295/2:config.trackRear-.315/2))continue
+        minimum=Math.min(minimum,Math.hypot(vertex.x-x,vertex.y-(x<0?config.tire:config.tireRear)))
       }
     })
-    assert.ok(Number.isFinite(minimum)&&minimum>config.tire+.036,node.name+' '+minimum)
+    assert.ok(Number.isFinite(minimum)&&minimum>(x<0?config.tire:config.tireRear)+.036,node.name+' '+minimum)
   }
-  const pack=bounds(parts.get('48 V battery enclosure'))
-  const tray=bounds(parts.get('48 V battery tray and hold-downs'))
-  const crossmember=bounds(parts.get('Cowl crossmember and battery shelf supports'))
-  assert.ok(tray.intersectsBox(pack)&&tray.intersectsBox(crossmember))
-  for(const node of find(/windshield|windscreen|bonnet|front wheel arch|front right suspension tower|front right damper|wheel and tire|firewall/i)){
-    // The curved arch's bounding box contains empty space above the liner.
-    // Check the actual triangles against a conservative box around the pack.
-    const triangle=new Triangle()
-    node.traverse(obj=>{
-      if(!obj.isMesh||!pack.intersectsBox(bounds(obj)))return
-      const {index,attributes:{position}}=obj.geometry
-      for(let i=0;i<(index?.count??position.count);i+=3){
-        const vertex=(k,p)=>p.fromBufferAttribute(position,index?index.getX(i+k):i+k).applyMatrix4(obj.matrixWorld)
-        vertex(0,triangle.a)
-        vertex(1,triangle.b)
-        vertex(2,triangle.c)
-        assert.ok(!pack.intersectsTriangle(triangle),node.name+' intersects pack')
-      }
-    })
-  }
-  assert.ok(pack.max.x<config.base)
+  assert.ok(!parts.has('48 V battery enclosure'))
+  assert.equal(find(/starter-generator rotor|48 V battery/i).length,0)
+  assert.equal(find(/^Planetary gearset/).length,4)
+  assert.ok(parts.has('Torque converter impeller'))
   const props=find(/piston and rings$/)
   assert.equal(props.length,8)
   assert.equal(find(/Turbine, shaft and compressor$/).length,2)
-  const pulses=scene.getObjectsByProperty('name','Energy pulse')
-  assert.ok(pulses.length>0)
-  pose(.42,'hybrid')
-  const position=pulses[0].getWorldPosition(new Vector3())
-  assert.ok(pulses[0].visible)
-  pose(.42,'regen')
-  assert.ok(pulses[0].visible)
-  assert.ok(position.distanceTo(pulses[0].getWorldPosition(new Vector3()))>.01)
+  const crank=parts.get('V8 forged crankshaft').children[0]
+  const start=crank.quaternion.clone()
+  pose(.42,'engine')
+  assert.ok(crank.quaternion.angleTo(start)>.01)
+  assert.equal(scene.getObjectsByProperty('name','Energy pulse').length,0)
   pose(1.32,'all',1)
   scene.traverse(node=>{
     assert.ok(node.matrixWorld.elements.every(Number.isFinite),node.name)

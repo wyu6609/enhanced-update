@@ -70,13 +70,15 @@ for(const id of ['modelx','cybertruck'])test(id+' nominal axle spacing, body geo
     const paint=bodyFinish(root,id)
     assert.ok(paint.size>0)
     paint.apply(0x224466)
-    let tris=0,meshes=0
+    let tris=0,meshes=0,serviceTris=0,serviceMeshes=0
     root.traverse(g=>{
       if(!g.isMesh)return
       meshes++
       const a=g.geometry.attributes.position
       assert.ok(a.count && a.array.every(Number.isFinite),g.name)
-      tris+=(g.geometry.index?.count??a.count)/3
+      const count=(g.geometry.index?.count??a.count)/3
+      tris+=count
+      if(/rotor position sensor|inverter jacket|drive oil cooler|Octovalve|Coolant expansion/i.test(g.parent?.name||'')){serviceTris+=count;serviceMeshes++}
       if(g.material.userData?.bodyPaint)assert.equal(g.material.color.getHex(),0x224466)
       g.geometry.dispose()
       g.material.dispose()
@@ -85,8 +87,12 @@ for(const id of ['modelx','cybertruck'])test(id+' nominal axle spacing, body geo
     // boards, secondary shafts and separated brake hardware explicitly.
     assert.equal(groups('battery').filter(g=>/cylindrical cells/.test(g.name)).length,truck?4:5)
     assert.equal(groups('gearbox').filter(g=>/countershaft/.test(g.name)).length,truck?2:3)
-    assert.ok(meshes< (truck?215:320),meshes)
-    assert.ok(tris<(truck?210000:tier==='Low'?276000:350000),tris)
+    // Preserve the original geometry budget for all pre-existing assemblies.
+    // Separately budget the newly modeled inverter, sensors and thermal plumbing.
+    assert.equal(serviceMeshes,truck?8:11)
+    assert.ok(serviceTris<(truck?19000:26000),serviceTris)
+    assert.ok(meshes-serviceMeshes< (truck?215:320),meshes)
+    assert.ok(tris-serviceTris<(truck?210000:tier==='Low'?276000:350000),tris)
     measures.push({tier,meshes,tris})
   }
   console.log(id,measures)

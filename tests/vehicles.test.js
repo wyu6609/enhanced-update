@@ -75,7 +75,7 @@ test('every trim has sourced specs with the appropriate efficiency units',()=>{
     else assert.ok(seats>=2 && seats<=7)
     assert.ok(metrics.every(([,value])=>value>0))
     assert.ok(rows.every(([,value])=>value&&!value.includes('undefined')),id)
-    assert.ok(sources.length>=2 && sources.every(url=>new URL(url).protocol==='https:'))
+    assert.ok(sources.length>=2 && sources.every(url=>new URL(url).protocol==='https:'),id+' sources')
     for(const ratings of [mpg,mpge].filter(Boolean)){
       assert.equal(ratings.length,3)
       assert.ok(ratings.every(n=>Number.isFinite(n)&&n>0))
@@ -351,7 +351,7 @@ for(const [id,model] of Object.entries(models)) {
     const fronts=installedParts.filter(g=>/^(driver|passenger|left|right) (?:(front|frameless) )?door$/i.test(g.name))
     const rears=installedParts.filter(g=>/^(driver|passenger|left|right) (falcon wing )?rear door$/i.test(g.name))
     assert.equal(fronts.length,2,id)
-    assert.equal(rears.length,id==='velostern'?1:['chiron','divo','sto','grgt','gt86','gt3rs','u9','m2','zr1','gryaris','amggt3','rs5','supra','miata','brz','gr86','mustang'].includes(id)?0:2,id)
+    assert.equal(rears.length,id==='velostern'?1:['chiron','divo','sto','grgt','gt86','gt3rs','u9','m2','zr1','gryaris','amggt3','rs5','supra','miata','brz','gr86','mustang','bronco2'].includes(id)?0:2,id)
     const rearKey=id==='modelx'?'wings':'rear'
     assert.equal(car.doorKeys.includes(rearKey),rears.length>0,id)
     for(const key of ['front','hood'])assert.ok(car.doorKeys.includes(key),id+' '+key)

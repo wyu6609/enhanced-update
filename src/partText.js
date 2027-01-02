@@ -3,6 +3,14 @@ import {uiLocale} from './uiText.js'
 // Short film callouts and selected assemblies use the same display text.
 // Columns are Simplified Chinese, Hindi and Bengali.
 const names={
+  "front inverter jacket, ports and motor cooling lines":["前逆变器冷却套、接口和电机冷却管路","अगले इन्वर्टर का शीतलन आवरण, पोर्ट और मोटर शीतलन पाइप","সামনের ইনভার্টারের শীতলীকরণ জ্যাকেট, পোর্ট ও মোটর শীতলীকরণ নল"],
+  "rear inverter jacket, ports and motor cooling lines":["后逆变器冷却套、接口和电机冷却管路","पिछले इन्वर्टर का शीतलन आवरण, पोर्ट और मोटर शीतलन पाइप","পেছনের ইনভার্টারের শীতলীকরণ জ্যাকেট, পোর্ট ও মোটর শীতলীকরণ নল"],
+  "front drive oil cooler and circulation pump":["前驱动单元油冷却器及循环泵","अगली ड्राइव का तेल शीतक और परिसंचरण पंप","সামনের ড্রাইভের তেল শীতলকারী ও সঞ্চালন পাম্প"],
+  "rear drive oil cooler and circulation pump":["后驱动单元油冷却器及循环泵","पिछली ड्राइव का तेल शीतक और परिसंचरण पंप","পেছনের ড্রাইভের তেল শীতলকারী ও সঞ্চালন পাম্প"],
+  "octovalve, chiller manifold and coolant pumps":["八通阀、冷却器歧管和冷却液泵","आठ-पथ वाल्व, चिलर मैनिफोल्ड और शीतलक पंप","আট-পথ ভালভ, চিলার ম্যানিফোল্ড ও শীতলকারী তরলের পাম্প"],
+  "coolant expansion bottle and bleed hose":["冷却液膨胀罐和排气软管","शीतलक विस्तार टंकी और वायु निकास नली","শীতলকারী তরলের প্রসারণ ট্যাঙ্ক ও বায়ু নিষ্কাশন নল"],
+  "thermal valve block and three circulation pumps":["热管理阀组和三个循环泵","ताप प्रबंधन वाल्व ब्लॉक और तीन परिसंचरण पंप","তাপ ব্যবস্থাপনার ভালভ ব্লক ও তিনটি সঞ্চালন পাম্প"],
+  "battery chiller and hv coolant temperature sensors":["电池冷却器和高压冷却液温度传感器","बैटरी चिलर और उच्च-वोल्टेज शीतलक तापमान सेंसर","ব্যাটারি চিলার ও উচ্চ ভোল্টেজ শীতলকারী তরলের তাপমাত্রা সেন্সর"],
   "battery cooling plate and manifolds":["电池冷却板和歧管","बैटरी कूलिंग प्लेट और मैनिफोल्ड","ব্যাটারির কুলিং প্লেট ও ম্যানিফোল্ড"],
   "high-voltage cell module row #":["高压电池模组第#排","उच्च वोल्टेज सेल मॉड्यूल की पंक्ति #","উচ্চ ভোল্টেজ সেল মডিউলের সারি #"],
   "battery management and high voltage contactors":["电池管理系统和高压接触器","बैटरी प्रबंधन और उच्च वोल्टेज कॉन्टैक्टर","ব্যাটারি ব্যবস্থাপনা ও উচ্চ ভোল্টেজ কন্টাক্টর"],

@@ -86,7 +86,7 @@ test('prebuilt films link to a localized asset and retired cuts are never linked
   for(const id of ids){
     for(const lang of Object.keys(languages)){
       const url=filmDownload(id,lang)
-      if(vehicles[id]||collectionModels[id]||['taycanct','elantran','camry2020','fk8','captiva','gt3rs','civictyper','bz4x','k5','u9','seal','ls500h','nx350h','gx550','m2','rs7r','zr1','raptor','everest','sienna','4runner','g700','amggt3','gryaris','grcorolla'].includes(id)||id==='supra'||id==='camryhybrid'||id==='juniper'||models[id]?.make==='Tesla')assert.equal(url,undefined,id)
+      if(vehicles[id]||collectionModels[id]||['taycanct','elantran','camry2020','fk8','captiva','gt3rs','civictyper','bz4x','k5','u9','seal','ls500h','nx350h','gx550','m2','rs7r','zr1','raptor','everest','sienna','4runner','g700','amggt3','gryaris','grcorolla'].includes(id)||id==='supra'||id==='x6'||id==='camryhybrid'||id==='juniper'||models[id]?.make==='Tesla')assert.equal(url,undefined,id)
       else{
         const release=id==='rav4'?'films-rav4-v8':'films-tours-v10'
         assert.equal(url,'https://github.com/wyu6609/AutoSchema3D/releases/download/'+release+'/AutoSchema3D-'+id+'-'+lang+'.mp4')

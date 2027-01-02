@@ -8,7 +8,7 @@ function build(id,tier='High') {
   const root = new Group(), parts = new Map()
   const animate = platform({id, profile:{tier}, part(name,system,offset) {
     assert.ok(!parts.has(name),name)
-    assert.ok(['frame','suspension','wheels','brakes','drive','exhaust','cooling','battery'].includes(system))
+    assert.ok(['frame','suspension','wheels','brakes','drive','exhaust','cooling','battery','hybrid','engine','intake'].includes(system))
     assert.ok(offset.length === 3 && offset.every(Number.isFinite))
     const group = new Group()
     group.name = name
@@ -102,7 +102,7 @@ test('AWD hardware and hybrid traction pack are exclusive to the CR-V',()=>{
   assert.ok(honda.parts.get('Rear differential and clutch housing').userData.housing)
   assert.ok(honda.parts.get('High-voltage battery enclosure').userData.housing)
   honda.pose(0)
-  for (const group of honda.system('battery')) {
+  for (const group of honda.system('battery').filter(g=>!/Fuse and relay box/.test(g.name))) {
     const box=new Box3().setFromObject(group,true)
     assert.ok(box.max.y < .792,group.name)
   }

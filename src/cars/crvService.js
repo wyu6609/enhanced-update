@@ -86,10 +86,10 @@ export function crvService({item}){
   snorkel.path(web,[[-1.898,.821,.182],[-1.801,.822,.182],[-1.718,.848,.184],[-1.628,.889,.186]],.044,14,16)
   for(let i=0;i<7;i++)snorkel.disk(nylon,[-1.81+i*.01,.825+i*.002,.182],X,.047,.005,22)
   const cover=service('Lower engine and transaxle splash shield','frame',[-.3,-.59,.11])
-  cover.box(nylon,[-1.536,.212,0],[1.068,.016,1.154],.006)
+  cover.box(nylon,[-1.536,.22278,0],[1.068,.016,1.154],.006)
   for(const s of [-1,1]){
-    cover.box(web,[-1.529,.251,s*.568],[1.054,.067,.015],.005)
-    for(let n=0;n<5;n++)cover.disk(cast,[-1.97+n*.219,.201,s*.503],Y,.011,.007,6)
+    cover.box(web,[-1.529,.26178,s*.568],[1.054,.067,.015],.005)
+    for(let n=0;n<5;n++)cover.disk(cast,[-1.97+n*.219,.21178,s*.503],Y,.011,.007,6)
   }
   const lock=service('Upper radiator tie bar and latch','frame',[-.75,.22,-.09])
   lock.box(web,[-2.058,.797,0],[.049,.043,.712],.008)

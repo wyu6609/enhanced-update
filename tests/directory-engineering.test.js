@@ -45,8 +45,8 @@ test('CVT pulleys change ratio without changing belt length or drifting on seek'
   }
 })
 
-test('the 52 installations preserve axle, wheel, bore, and bumper measurements',()=>{
-  assert.equal(Object.keys(vehicles).length,52)
+test('the 53 installations preserve axle, wheel, bore, and bumper measurements',()=>{
+  assert.equal(Object.keys(vehicles).length,53)
   const geometry=new Map()
   for(const [id,v] of Object.entries(vehicles)){
     const c=directoryConfig(id)
@@ -101,7 +101,7 @@ test('all directory cars restore their real wheel stations, animate engine and s
     assert.equal(!!find(/Primary CVT/),c.motor.transmission==='cvt')
     assert.equal(!!find(/Rear torsion beam/),v.rearSuspension==='Torsion beam')
     assert.equal(!!find(/Front left CV half/),v.drive!=='RWD')
-    assert.equal(!!find(/Rear left CV half/),v.drive!=='FWD')
+    assert.equal(!!find(/Rear left CV half/),v.drive!=='FWD'&&v.rearSuspension!=='Solid axle',id)
     assert.equal(!!find(/Rear propeller shaft/),v.drive!=='FWD')
     assert.equal(!!find(/lower ball joint/),id==='mustang')
     assert.equal(!!find(/integral link/),v.rearSuspension==='Integral-link',id)

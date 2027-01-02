@@ -165,11 +165,11 @@ test('hybrid overviews fade to auxiliary hum with no residual engine or mechanic
   }
 })
 
-test('the 48 V starter-generator stops with the crank, leaving only auxiliaries',()=>{
-  const assist=mix('x6',{engineTime:5}).layers
-  assert.ok(assist.turboEight&&assist.rotor)
-  assert.equal(vehicleActivity('x6',{engineTime:18,mode:'all'}).motor,0)
-  assert.deepEqual(Object.keys(mix('x6',{engineTime:18}).layers),['inverter'])
-  assert.ok(mix('x6',{engineTime:21}).layers.turboEight)
-  assert.ok(mix('x6',{engineTime:18,mode:'hybrid'}).layers.turboEight)
+test('the F96 X6 retains combustion audio without electric-assist layers',()=>{
+  for(const engineTime of [5,18,21]){
+    const layers=mix('x6',{engineTime}).layers
+    assert.ok(layers.turboEight)
+    assert.ok(!layers.rotor&&!layers.inverter)
+    assert.equal(vehicleActivity('x6',{engineTime,mode:'all'}).motor,0)
+  }
 })

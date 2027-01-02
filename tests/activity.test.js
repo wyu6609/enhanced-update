@@ -17,7 +17,7 @@ test('every catalog vehicle has a usable idle profile and bounded levels',()=>{
     }
   }
   assert.equal(vehicleProfile('everest').kind,'diesel')
-  assert.equal(vehicleProfile('x6').kind,'mild')
+  assert.equal(vehicleProfile('x6').kind,'gas')
   assert.equal(vehicleProfile('g90').kind,'hybrid')
   assert.equal(vehicleProfile('rs3').cylinders,5)
   assert.equal(vehicleProfile('forester').layout,'h4')

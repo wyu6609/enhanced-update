@@ -380,7 +380,7 @@ export async function mechanicalViewer({renderer,profile,scene,camera,shadow,gri
       const cover=group.userData.cabinCover
       const trimAlpha=cover&&mode==='cab'&&!override?cabinOpacity(cover,yaw,amount):1
       if(trimAlpha<1&&!cabinFinishes.has(cover))cabinFinishes.set(cover,new Map())
-      const serviceXray=xray&&!inCar&&!highlight&&!surrounding&&!operation&&selected==null
+      const serviceXray=xray&&mode==='all'&&!inCar&&!highlight&&!surrounding&&!operation&&selected==null
       if(serviceXray)override=null
       const pickable=(!serviceXray||system!=='body')&&trimAlpha>.35 && (!inspect||amount>.18) && !inCar && match && (highlight || !override || override===focus)
       if(surrounding)override=surroundingGlass(p)
@@ -529,11 +529,7 @@ export async function mechanicalViewer({renderer,profile,scene,camera,shadow,gri
     if(path?.fan)offset.add(path.fan)
     if(id.startsWith('bronco')&&p.name==='Body shell')offset.y=Math.max(offset.y,1.6)
     p.group.userData.explodeOffset=offset
-    if(path)path.linear=offset
-    for(const layer of p.layers??[]){
-      layer.path.linear=layer.path.to.clone()
-      if(layer.path.fan)layer.path.linear.add(layer.path.fan)
-    }
+
   }
   const cutaway=createCutaways(parts)
   const electricDrive=chapters.includes('battery')

@@ -7,9 +7,10 @@ import {createPanelMotion} from '../src/cars/panelMotion.js'
 test('C7 ZR1 hood lifts forward around the fixed blower and leaves both fenders in place',async t=>{
   const body=await loadFleet('zr1'),root=new Group()
   t.after(()=>body.dispose())
-  body.install(name=>{
+  body.install((name,system)=>{
     const group=new Group()
     group.name=name
+    group.userData.system=system
     root.add(group)
     return group
   })

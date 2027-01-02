@@ -88,7 +88,7 @@ for(const id of ['seal','u9']){
   })
 }
 
-for(const id of ['g90','x6','rs7r']){
+for(const id of ['g90','rs7r']){
   test(id+' locates its electrification relative to the powertrain',async t=>{
     const {draw,get,find,checkMotion}=await fixture(t,id)
     draw('battery')
@@ -98,7 +98,7 @@ for(const id of ['g90','x6','rs7r']){
       assert.equal(find(/cell module .*double/).length,2)
       assert.equal(find(/cell module .*single/).length,1)
       assert.ok(bounds(box).max.y<.315)
-    }else assert.ok(id==='x6'?center(box).x<-.9:center(box).x>1.6)
+    }else assert.ok(center(box).x>1.6)
     draw('gearbox')
     assert.equal(find(/^Planetary gearset/).length,4)
     if(id==='g90'){
@@ -110,7 +110,6 @@ for(const id of ['g90','x6','rs7r']){
       assert.ok(get(/Ribbed starter belt/))
       assert.ok(center(get(/starter-generator rotor/i)).x<-1.8)
     }
-    if(id==='x6')assert.ok(center(get(/Starter-generator rotor/)).x>-1.3)
     checkMotion('hybrid',/motor rotor|starter-generator rotor/i)
   })
 }

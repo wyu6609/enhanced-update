@@ -10,9 +10,10 @@ import {bodyFinish,showroomColors} from '../src/paint.js'
 async function build(t,id){
   const body=await loadFleet(id),root=new Group()
   t.after(()=>body.dispose())
-  const part=name=>{
+  const part=(name,system)=>{
     const g=new Group()
     g.name=name
+    g.userData.system=system
     root.add(g)
     return g
   }

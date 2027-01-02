@@ -10,7 +10,7 @@ import {createPanelMotion} from '../src/cars/panelMotion.js'
 const limits={
   captiva:[.98,.65,.8],sienna:[.91,.58,.82],
   grcorolla:[.68,.65,.65],gryaris:[.72,.63,.71],bz4x:[.90,.65,.66],
-  civictyper:[.76,.60,.69],fk8:[.74,.65,.75],rs7r:[.68,.59,.61],
+  civictyper:[.76,.60,.69],fk8:[.72,.65,.75],rs7r:[.68,.59,.61],
   gx550:[1.09,.70,.72],is350:[.68,.64,.76],m2:[.68,.63,.65],
   zr1:[.57,.91,.78],seal:[.65,.71,.80],
   camry2020:[.74,.65,.69],elantran:[.62,.67,.79]
@@ -20,15 +20,17 @@ for(const [id,[hoodY,lidY,width]] of Object.entries(limits)){
   test(id+' opens and reseats the imported hood and rear panel without moving fixed bodywork',async t=>{
     const body=await loadFleet(id),parts=[]
     t.after(()=>body.dispose())
-    body.install(name=>{
+    body.install((name,system)=>{
       const group=new Group()
-      parts.push({name,group})
+      parts.push({name,system,group})
       return group
     })
     for(const p of parts)p.bounds=bounds(p.group)
     const find=name=>parts.find(p=>p.name===name)
     const hood=find('Hood'),lid=parts.find(p=>/^(Liftgate|Trunk lid)/.test(p.name))
     assert.ok(hood.bounds.min.y>hoodY&&hood.bounds.max.x-hood.bounds.min.x>.8)
+    // The Type R hood includes the lower front reinforcement; its outer skin stays above .74 m.
+    if(id==='fk8')assert.ok(bounds(hood.group.children[0]).min.y>.74)
     assert.ok(lid.bounds.min.y>lidY&&lid.bounds.min.z> -width&&lid.bounds.max.z<width)
     assert.ok(lid.bounds.max.z-lid.bounds.min.z>.8)
     if(id==='zr1')assert.ok(hood.bounds.min.z>-.75&&hood.bounds.max.z<.75)

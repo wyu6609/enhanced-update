@@ -113,7 +113,7 @@ export function createMechanicalAnnotations(parts,rearSuspensionView=false,id) {
     secondaryBoost:[part('Turbocharger',/secondary turbocharger shaft/i)],
     boostCircuit:[part('Turbocharger',/turbine, shaft and compressor/i),part('Intercooler',/^Front charge air cooler/i)],
     blower:[part('Rotor',/^(?:Drive four-lobe TVS rotor|Three-lobe supercharger rotor)/i)],
-    air:[part('Intercooler',/liquid charge cooler|water-to-air charge cooler|compressor inlet and charge cooler|charge air (inter)?cooler/i)],
+    air:[part('Intercooler',/liquid charge cooler|water-to-air charge cooler|compressor inlet and charge cooler|air-to-air intercooler|charge air (inter)?cooler/i)],
     intake:[part('Intake',/intake plenum|intake manifold|lower plenum and eight intake runners/i)],
     gearbox:[transmission],
     drive:[shaft,axle],

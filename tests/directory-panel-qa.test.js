@@ -38,7 +38,7 @@ for(const [id,vehicle] of Object.entries(vehicles))test(id+' keeps windows and t
   root.updateMatrixWorld(true)
   for(const p of parts)p.bounds=new Box3().setFromObject(p.group)
   const motion=createPanelMotion(parts,id)
-  const rows=vehicle.kind==='coupe'?['front']:['front','rear']
+  const rows=vehicle.kind==='coupe'||id==='bronco2'?['front']:['front','rear']
   assert.deepEqual(motion.keys,[...rows,'hatch','hood'])
 
   // Freeze the first chapter at the time the viewer sees both doors open.

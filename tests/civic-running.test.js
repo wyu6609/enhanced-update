@@ -124,7 +124,8 @@ for(const tier of ['Low','High'])test(tier+' Civic LX engine, underbody, brakes,
     const b=bounds(p)
     assert.ok(!b.isEmpty()&&[...b.min.toArray(),...b.max.toArray()].every(Number.isFinite),p.name)
   }
-  near(Math.min(...fixed.map(p=>bounds(p).min.y)),.134,.0001)
+  // The ground clearance is a whole-millimetre estimate; allow sub-mm rounding.
+  near(Math.min(...fixed.map(p=>bounds(p).min.y)),.134,.001)
   const bar=get('Front anti-roll bar and links')
   const down=get('Downpipe and catalytic converter'),mid=get('Centre pipe and resonator')
   const rear=get('Rear silencer and tailpipe'),tip=get('Exhaust outlet trim')

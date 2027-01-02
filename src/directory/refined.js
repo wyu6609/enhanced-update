@@ -50,7 +50,7 @@ const labels={
  firewall:['Firewall',[-.57,.37,0],'cab'],
  floor:['Cabin floor', [0,-.66,0],'cab'],
  cab:['Cabin lining',[0,.44,0],'cab'],glass:['Windshield and fixed glass',[0,1.1,0]],
- lamps:['Headlights',[-1,.4,0]],tails:['Taillights',[1,.4,0]]
+ lampsL:['Driver headlamp',[-1,.4,.4]],lampsR:['Passenger headlamp',[-1,.4,-.4]],tailsL:['Driver rear lamp',[1,.4,.4]],tailsR:['Passenger rear lamp',[1,.4,-.4]]
 }
 
 // Source meshes mix upholstery, dashboard trim and floor plastics. Keep each
@@ -382,6 +382,42 @@ export async function prepare(id,{signal}={}){
    }
    for(const geometry of [backing,arch,flange])output.push(['shell',new Mesh(geometry,well)])
   }
+ }
+ // Keep both lamp assemblies independently selectable and separable.
+ // The donor can store mirrored lights in one primitive. Split index
+ // streams by side while preserving every triangle, UV and normal.
+ for(let i=output.length-1;i>=0;i--){
+  const [key,mesh]=output[i]
+  if(key!=='lamps'&&key!=='tails')continue
+  const g=mesh.geometry,p=g.attributes.position,idx=g.index
+  const sides=[[],[]]
+  for(let k=0;k<(idx?.count??p.count);k+=3){
+   const ns=Array.from({length:3},(_,j)=>idx?idx.getX(k+j):k+j)
+   sides[ns.reduce((sum,n)=>sum+p.getZ(n),0)>=0?0:1].push(...ns)
+  }
+  if(!sides[0].length||!sides[1].length){
+   output[i][0]=key+(sides[0].length?'L':'R')
+   continue
+  }
+  const split=sides.map((indices,side)=>{
+   const remap=new Map(),vertices=[]
+   const mapped=indices.map(n=>{
+    if(!remap.has(n)){remap.set(n,vertices.length);vertices.push(n)}
+    return remap.get(n)
+   })
+   const copy=new BufferGeometry()
+   for(const [name,attr] of Object.entries(g.attributes)){
+    const data=new Float32Array(vertices.length*attr.itemSize)
+    vertices.forEach((n,j)=>{for(let a=0;a<attr.itemSize;a++)data[j*attr.itemSize+a]=attr.getComponent(n,a)})
+    copy.setAttribute(name,new BufferAttribute(data,attr.itemSize))
+   }
+   copy.setIndex(mapped)
+   const part=mesh.clone()
+   part.geometry=copy
+   return [key+(side?'R':'L'),part]
+  })
+  output.splice(i,1,...split)
+  g.dispose()
  }
  function dispose(){
   for(const t of textures){t.source?.data?.close?.();t.dispose()}

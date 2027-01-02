@@ -24,7 +24,7 @@ test('The operating menu and sound agree on every selectable state and every veh
       for(const name of ['idle','launch','cruise'])assert.ok(menu.includes(name),id+' '+name)
       assert.ok(!menu.includes('ev')&&!menu.includes('regen'),id)
     }
-    if(['x6','rs7r'].includes(id))assert.ok(!menu.includes('ev')&&menu.includes('regen'))
+    if(id==='rs7r')assert.ok(!menu.includes('ev')&&menu.includes('regen'))
     for(const key of menu){
       const op=startOperation(id,key)
       assert.equal(op.id,key)

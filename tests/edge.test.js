@@ -124,7 +124,7 @@ function checkWheels(parts,get,shell){
     near(box.min.y,0)
     near(box.max.z-box.min.z,.245)
     // Use the inboard bead to avoid the protruding valve stem.
-    const rim=bounds(hub.children[1])
+    const rim=new Box3(); for(const m of hub.children.slice(1))rim.union(bounds(m))
     near(sign>0?center.z-rim.min.z:rim.max.z-center.z,8*inch/2)
     checkRotor(get(label+(front?'ventilated':'solid')+' rotor'),center,front ? .1725:.158)
 

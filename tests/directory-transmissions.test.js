@@ -79,11 +79,11 @@ for(const [id,ratio] of Object.entries(ratios))test(id+' CVT media, range select
 const autos={
   sonata:3.195,tucson:3.648,palisade:3.51,sportage:3.648,sorento:3.798,telluride:3.51,
   mazda3:3.422,mazda3hatch:3.85,cx30:4.095,cx5:4.624,cx50:4.367,cx9:4.411,
-  edge:3.8,broncosport:3.8,pathfinder:4.334,
+  edge:3.8,pathfinder:4.334,
 }
 for(const [id,ratio] of Object.entries(autos))test(id+' direct gear and transfer topology',()=>{
   const {at,find,spec}=build(id,id==='edge'||id==='sonata'?'High':'Low')
-  const ford=id==='edge'||id==='broncosport'
+  const ford=id==='edge'
   assert.equal(find(/^Planetary gearset /).length,ford||id==='pathfinder'?4:3)
   near(at(/Front differential/).children[0].rotation.z,angle/ratio)
   if(ford){

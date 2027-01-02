@@ -23,7 +23,6 @@ import {explorerBody} from './explorerBody.js'
 import {grandHighlanderBody} from './grandHighlanderBody.js'
 import {corollaBody} from './corollaBody.js'
 import {edgeBody} from './edgeBody.js'
-import {broncoBody} from './broncoBody.js'
 import {continuousTrim} from './continuousTrim.js'
 import {mustangBody} from './mustangBody.js'
 import {formBody} from './envelope.js'
@@ -67,7 +66,7 @@ export function exterior({part,id,vehicle:v,config,profile}){
   if(id==='mustang')return mustangBody({part,config,vehicle:v,profile})
   if(id==='explorer')return explorerBody({part,config,vehicle:v,profile})
   if(id==='edge')return edgeBody({part,config,vehicle:v,profile})
-  if(id==='broncosport')return broncoBody({part,config,vehicle:v,profile})
+  // The old Bronco Sport skin is not a full-size Bronco fallback.
   const panels=[]
   const kit=builder((...args)=>{
     const group=part(...args)
@@ -82,7 +81,7 @@ export function exterior({part,id,vehicle:v,config,profile}){
   // Set the panel datums behind the protruding optical and grille assemblies.
   const front=config.front+.039,rear=config.rear-.043
   const H=v.height/1000,W=v.width/2000
-  const st=styleFor(id,v),suv=v.kind==='suv'||v.kind==='wagon',coupe=v.kind==='coupe'
+  const st=styleFor(id,v),suv=v.kind==='suv'||v.kind==='wagon',coupe=v.kind==='coupe'||id==='bronco2'
   const liftgate=suv||v.kind==='hatchback'
   const isLexus=id==='is500'||id==='is350'
   const ground=(v.clearance??145)/1000,low=ground+(isLexus?.015:suv?.073:.052)

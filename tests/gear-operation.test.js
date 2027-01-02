@@ -159,7 +159,7 @@ test('Launch ratio coverage tracks all gas and diesel profiles and excludes elec
   const ids=Object.keys(specs)
   const combustion=ids.filter(id=>['gas','diesel'].includes(specs[id].fuel))
   assert.deepEqual(ids.filter(hasLaunch),combustion)
-  assert.equal(combustion.length,83)
+  assert.equal(combustion.length,85)
   for(const id of combustion){
     const spec={finalDrive:4}
     const first=iceDrive(id,1,'launch',spec),direct=iceDrive(id,1,'cruise',spec)

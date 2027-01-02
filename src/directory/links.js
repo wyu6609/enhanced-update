@@ -144,9 +144,13 @@ export const links={
     "label": "Rear integral link, lateral link and coil spring insulator",
     "url": "https://ford.oempartsonline.com/v/2024/ford/edge/suspension--rear-suspension"
   },
-  "Ford Bronco Sport": {
-    "label": "Big Bend rear trailing arm bushing, knuckle and shock mounts",
-    "url": "https://ford.oempartsonline.com/v/2024/ford/bronco-sport/suspension--rear-suspension"
+  "Ford Bronco 2-Door": {
+    "label": "Bronco 2-door drivetrain and rear solid-axle specifications",
+    "url": "https://media.ford.com/content/dam/fordmedia/North%20America/US/product/2021/bronco/pdf/21_Bronco_TechSpecs.pdf"
+  },
+  "Ford Bronco 4-Door": {
+    "label": "Bronco 4-door drivetrain and rear solid-axle specifications",
+    "url": "https://media.ford.com/content/dam/fordmedia/North%20America/US/product/2022/bronco/2022-Bronco-Tech-Specs.pdf"
   },
   "Kia Sorento": {
     "label": "LX rear hub, knuckle and control arm fasteners",
