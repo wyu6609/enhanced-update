@@ -3,10 +3,11 @@ import {material,mix,seq} from '../cars/bodyKit.js'
 
 // The two trims reverse the red/black panel layout and use different belt colours.
 export function isSeat({box,rod,bead,skin,leather,trim,black,fabric,x,y,z,w,head,j,i},v8){
-  const bolster=v8?leather:black,insert=v8?fabric:leather
+  const bolster=leather,insert=v8?fabric:leather
   const height=head-y
   box(black,x,y-.065,z,.456,.153,w-.012,.055)
-  box(insert,x-.02,y+.01,z,.381,.054,w*.617,.025)
+  box(insert,x-.02,y+.006,z,.381,.046,w*.617,.021)
+  for(let k=0;k<4;k++)box(insert,x-.164+k*.092,y+.024,z,.094,.031,w*.565,.015)
   for(const s of [-1,1]){
     const at=(t,d,h)=>[x+.107+t*.073+d,y+t*height,z+s*w*h]
     // Sweep the two raised wings independently around the shoulder.
@@ -19,16 +20,16 @@ export function isSeat({box,rod,bead,skin,leather,trim,black,fabric,x,y,z,w,head
     box(bolster,x-.015,y+.009,z+s*.369*w,.408,.103,.091,.04)
     rod(trim,[x+.181,head-.158,z+s*.065],[x+.181,head,z+s*.065],.007)
   }
-  skin(insert,seq(14,t=>{
-    const h=t*.853,u=x+.082+h*.074-.018*Math.cos(t*Math.PI*2)
+  skin(insert,seq(42,t=>{
+    const h=t*.853,u=x+.082+h*.074-.018*Math.cos(t*Math.PI*2)-.009*Math.sin(6*t*Math.PI)**2
     return [[u,y+h*height,z-w*.271],[u-.013,y+h*height,z],[u,y+h*height,z+w*.271]]
   }))
   box(black,x+.193,y+.427*height,z,.09,height*.851,w*.64,.045)
   for(let k=1;k<=5;k++){
     const t=k/6,u=x+.082+t*.853*.074-.018*Math.cos(t*Math.PI*2)
-    bead(black,[-1,0,1].map(s=>[u-.015+.013*Math.abs(s),y+t*.853*height,z+w*.255*s]),.002)
+    bead(v8?black:leather,[-1,0,1].map(s=>[u-.015+.013*Math.abs(s),y+t*.853*height,z+w*.255*s]),.002)
   }
-  box(black,x+.193,head,z,.139,.151,w*.555,.051)
+  box(v8?black:leather,x+.193,head,z,.139,.151,w*.555,.051)
   box(insert,x+.133,head,z,.038,.119,w*.476,.018)
   if(!j||i!==1){
     const s=Math.sign(z)

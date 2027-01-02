@@ -48,7 +48,8 @@ export function fitDoorCards(id,groups){
   const rows=profiles[id==='is500'?'is350':id]
   if(!rows)return
   const trim=material('Moulded door lining',0x24262a,.04,.73)
-  const pad=material('Door armrest leather',0x35373c,.05,.62)
+  const isSport=id==='is350'||id==='is500'
+  const pad=material('Door armrest leather',isSport?0x9a2029:0x35373c,.05,.62)
   const handle=material('Satin door release',0x8f9399,.77,.33)
   const {begin,finish,skin,box,bead}=builder(key=>groups.get(key))
   for(const [row,[bottom,top,...sections]] of rows.entries())for(const sign of [1,-1]){
@@ -65,6 +66,11 @@ export function fitDoorCards(id,groups){
     const surface=seq(12,v=>seq(10,u=>at(u,v)))
     const edge=perimeter(surface)
     skin(trim,surface)
+    if(isSport){
+      skin(pad,seq(8,t=>seq(16,u=>at(.036+.928*u,.35+.37*t+.046*u,.005))))
+      box(trim,...at(.39,.577,.04),.184,.017,.059,.008)
+      for(let k=0;k<(row?1:4);k++)box(handle,...at(.35+k*.032,.599,.043),.019,.005,.014,.002)
+    }
     // Reach the actual inner sheet around the border without exposing a
     // flat slab above the window line or extending past the outer finish.
     const ray=new Raycaster()
@@ -90,7 +96,7 @@ export function fitDoorCards(id,groups){
         box(handle,...at(.32,.78,.025),.133,.018,.019,.008)
       }
     }
-    skin(pad,[.905,.934,.977,.993].map((v,i)=>seq(10,u=>at(.014+.972*u,v,[0,.012,.012,0][i]))))
+    skin(isSport?trim:pad,[.905,.934,.977,.993].map((v,i)=>seq(10,u=>at(.014+.972*u,v,[0,.012,.012,0][i]))))
   }
   finish()
 }

@@ -41,8 +41,13 @@ for(const id of ['is350','is500'])for(const tier of ['Low','High']){
     const eye=new Vector3(...driverSeat(id,parts))
     assert.ok(Math.abs(eye.z-.3935)<.001)
     const dash=parts.find(a=>/analogue clock/.test(a.name))
+    for(const name of ['Mode and phone switches','Navigation and cruise switches','F SPORT rim badge']){
+      assert.ok(wheel.group.children.some(m=>m.material.name===name))
+    }
+    assert.ok(dash.group.children.some(m=>m.material.name==='Dual-zone HVAC and audio'))
     for(const [name,inches] of [['IS navigation LCD',10.3],['IS instrument TFT',8]]){
       const mesh=dash.group.children.find(m=>m.material.name===name)
+      assert.equal(mesh.geometry.attributes.uv.count,4)
       const b=new Box3().setFromObject(mesh,true),span=b.getSize(new Vector3())
       assert.ok(Math.abs(Math.hypot(span.y,span.z)-inches*.0254)<.0001)
       const center=b.getCenter(new Vector3())
