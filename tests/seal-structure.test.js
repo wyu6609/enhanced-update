@@ -24,6 +24,23 @@ test('Seal keeps its pillars, quarters and luggage compartment on the shell thro
     scene.updateMatrixWorld(true)
   }
   draw(0)
+  // Probe the actual liner above the mechanical hardware. A low view through
+  // the open lid formerly exposed the charging loom and charger heat sink.
+  const tub=get(fixed[1]),point=new Vector3()
+  for(const name of ['8-in-1 onboard charger and DC-DC converter','Power distribution unit and AC input',
+    'Rear charge inlet to power distribution unit','Driver rear damper and coil spring','Passenger rear damper and coil spring']){
+    const mesh=get(name).children[0],pos=mesh.geometry.attributes.position
+    let checked=0
+    for(let i=0;i<pos.count;i++){
+      point.fromBufferAttribute(pos,i).applyMatrix4(mesh.matrixWorld)
+      if(Math.abs(point.z)>.52||point.y<.625)continue
+      const ray=new Raycaster(new Vector3(point.x,.817,point.z),new Vector3(0,-1,0))
+      const hit=ray.intersectObject(tub)[0]
+      assert.ok(hit&&hit.point.y>point.y+.005,name+' clears the luggage floor')
+      checked++
+    }
+    assert.ok(checked>0,name+' under the cargo well')
+  }
   const closed=lid.matrixWorld.clone(),bounds=m=>new Box3().setFromObject(m,true)
   assert.ok(bounds(lid).max.z<.65&&bounds(lid).min.z>-.65)
   for(const side of ['Driver','Passenger']){
@@ -43,7 +60,6 @@ test('Seal keeps its pillars, quarters and luggage compartment on the shell thro
       if(row==='front')assert.ok(get(side+' mirror').matrixWorld.equals(door.matrixWorld))
     }
     if(v!==1)continue
-    const tub=get(fixed[1])
     for(const x of [1.31,1.65,1.94,2.05,2.22])for(const z of [-.385,0,.385]){
       const ray=new Raycaster(new Vector3(x,.813,z),new Vector3(0,-1,0))
       const hit=ray.intersectObject(tub)[0]
