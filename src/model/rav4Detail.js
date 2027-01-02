@@ -1,5 +1,7 @@
 import * as T from 'three'
 import {Casting,Y,Z,rot} from '../cars/castings.js'
+import {hoodContour} from '../cars/hoodContour.js'
+import {hoodFittings} from '../cars/fleetExteriorFinish.js'
 
 // US 2022 RAV4 Hybrid SE, Toyota product brochure p.11 and owner's
 // manual p.79. Keep the existing stitched seats, ducted pack, fuses,
@@ -83,6 +85,15 @@ function cabin(put,low){
     const quarter=put('cargoQuarter',null,(s>0?'Left':'Right')+' cargo side trim')
     const p=(x,h,z)=>[x,h,z*s]
     // Recessed luggage hook and rubber surround below the cover socket.
+    // Rear load-area fittings, installed below the parcel shade.
+    quarter.box(trim,p(1540,958,649),[156,62,23],8)
+    quarter.box(coal,p(1540,958,637),[138,47,9],4)
+    if(s<0){
+      quarter.box(0xffefdc,p(1540,958,631),[108,29,6],2)
+      for(let j=-3;j<=3;j++)quarter.box(cloth,p(1540+14*j,958,627),[2,30,2])
+    }else{
+      for(let j=-4;j<=4;j++)quarter.box(cloth,p(1540+j*13,958,631),[4,35,6])
+    }
     quarter.box(trim,p(1334,1057,658),[57,67,28],9)
     quarter.box(coal,p(1334,1057,644),[41,51,7],3)
     quarter.path(steel,[p(1334,1040,643),p(1334,1040,625),p(1334,1059,625)],5,7,6)
@@ -107,6 +118,14 @@ function bay(put,low){
     intake.path(coal,[[-1710,966,z],[-1732,968,z],[-1740,948,z+18],[-1752,934,z+24]],5,9,6)
   }
   const inverter=put('inverter')
+  // A25A-FXS power control unit. Keep the split loom and crimp collars
+  // on this housing when the high-voltage cables separate.
+  for(const z of [248,323]){
+    const lead=[[-1543,1028,z],[-1512,1029,z],[-1477,1008,z+7],[-1454,983,z+9]]
+    inverter.path(coal,lead,8,10,low?6:9)
+    for(let i=0;i<4;i++)inverter.disk(trim,[-1539+7*i,1028,z],[1,0,0],10,3,8)
+    inverter.disk(steel,[-1545,1028,z],[1,0,0],13,7,8)
+  }
   for(const x of [-1577,-1540]){
     inverter.box(0xdf5115,[x,1042,294],[5,4,65],1)
     inverter.box(0xec7222,[x,1044,294],[3,2,61])
@@ -186,6 +205,17 @@ export function addRav4Detail(body,wheels,profile,updateDashboard){
   if(updateDashboard){
     updateDashboard('ev',1,false)
     cabin(put,low)
+    // The imported XA50 has an outer skin only. Match the insulator
+    // and retaining clips to its pressing. The sampled data is in metres.
+    const outer=body.children.find(m=>m.userData.panel==='hood'&&m.material.name==='pearl-paint')
+    const contour=outer&&hoodContour(outer)
+    const casting=contour&&hoodFittings(contour,'rav4')
+    if(casting?.parts.length){
+      const liner=casting.bake(body,fabric)
+      liner.name='Hood insulator and clips'
+      liner.geometry.userData.indexedParts=true
+      liner.userData={assembly:'skin',panel:'hood'}
+    }
   }
   const cabinCount=pieces.length
   bay(put,low)
