@@ -1,11 +1,28 @@
+import {cooling} from './amggt3Cooling.js'
 import {material,seq,curve} from './bodyKit.js'
 import {registerTrim} from './panelTools.js'
 import {raceCockpit} from './amggt3Interior.js'
 
+// Keep the stay mounts on the high shelf. Drop the service bay below
+// the tail lamps and taper the sill between the fixed wing supports.
+function cargoLiner({box,trim,rubber,skin},last){
+  box(trim,(last+1.67)/2,.7775,0,1.67-last,.033,1.28,.012)
+  const stations=[
+    [1.66,.794,.62,.794],[1.69,.781,.61,.79],[1.75,.61,.58,.78],
+    [1.78,.586,.56,.775],[2.07,.586,.464,.733],[2.19,.598,.39,.677],
+    [2.27,.65,.34,.66],[2.29,.657,.32,.657]
+  ]
+  skin(trim,stations.map(([x,y,w,h])=>[
+    [x,h,-w],[x,h,-w+.022],[x,y+.018,-w+.066],[x,y,-w+.09],
+    [x,y,w-.09],[x,y+.018,w-.066],[x,h,w-.022],[x,h,w]
+  ]))
+  for(const s of [-1,1])box(rubber,1.928,.588,s*.231,.294,.009,.018,.004)
+}
+
 // The GT3's wheel centres, roof and sill are independent of the street GT.
 // Unlettered silver works finish with a narrow turquoise lower pinstripe.
 export const design={
-  coupe:true,raceDoors:true,details,interior:raceCockpit,register:registerTrim,
+  cooling,cargoLiner,coupe:true,raceDoors:true,details,interior:raceCockpit,register:registerTrim,
   smoke:true,flushHandles:true,noRearWiper:true,quarterDivider:false,
   firstDoor:-.48,division:.869,roofStart:.15,roofFinish:.819,deck:1.794,
   sideEnd:1.214,quarterSweep:.236,quarterTip:.152,pillarRake:-.067,

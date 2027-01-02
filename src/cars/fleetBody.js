@@ -8,7 +8,7 @@ import {readFleet} from './bodyArchives.js'
 import * as T from 'three'
 import {sealRoof} from './sealRoof.js'
 import {wheelhouses} from './fleetWells.js'
-import {alignWinding,hatchLights,moveIslands,transfer} from './fleetFit.js'
+import {alignWinding,hatchLights,moveIslands,splitPanel,transfer} from './fleetFit.js'
 import {fitLights} from './fleetLights.js'
 import {fitLids} from './fleetLids.js'
 import {fitDoors} from './fleetDoors.js'
@@ -431,6 +431,7 @@ export async function loadFleet(id,{signal,profile,archive}={}){
       names.dash=['Cockpit dashboard and console',[-.53,.55,0],'cab']
     }
     if(id==='amggt3'){
+      const {amgPanels}=await import('./amggt3Panels.js')
       names.wing=['Rear wing and uprights',[1.1,1.37,0]]
       names.diffuser=['Rear diffuser',[1.3,-.24,0]]
       move('lid','wing',25,b=>b.min.y>1)
@@ -448,11 +449,17 @@ export async function loadFleet(id,{signal,profile,archive}={}){
         const lamp='tail'+side
         move(lamp,'diffuser',8,b=>b.max.y<.36)
         move(lamp,'wing',16,b=>b.max.y>1)
-        move(lamp,'lid',16,b=>b.min.x>1.76&&b.min.y>.68&&b.max.y>.88&&b.max.z<.56&&b.min.z>-.56)
+        // Pylon hardware was batched into the tail lamps, including
+        // the small bolts just below the top of the uprights.
+        move(lamp,'lid',16,b=>b.min.x>1.76&&b.min.y>.68&&b.max.y>.82&&b.max.z<.56&&b.min.z>-.56)
         move(lamp,'bumper',16,b=>b.min.y<.63)
         move(lamp,'shell',32,()=>true)
       }
+      // The imported pylons extend into the chassis. Separate their feet
+      // below the deck so the lid and upper wing travel together.
+      splitPanel(groups.get('wing'),groups.get('shell'),materials.get(16),(x,y)=>.795-y)
       move('shell','hood',8,b=>b.min.y>.57&&b.max.x<0)
+      amgPanels(groups,textures)
       const lens=materials.get(24).clone()
       lens.color.setHex(0x9c0510)
       lens.opacity=.69
@@ -507,12 +514,21 @@ export async function loadFleet(id,{signal,profile,archive}={}){
         if(id==='m2'&&key==='lid')target.userData.doorHinge=new T.Vector3(1.673,1.078,0)
         if(id==='rs7r'&&key==='lid')target.userData.doorHinge=new T.Vector3(1.255,1.322,0)
         if(id==='gt3rs'&&key==='lid')target.userData.doorHinge=new T.Vector3(1.569,1.004,0)
+        if(id==='amggt3'&&key==='wing')target.userData.door='hatch'
         if(id==='amggt3'&&key==='lid')target.userData.doorHinge=new T.Vector3(1.771,0.91,0)
         if(id==='seal'&&key==='lid')target.userData.doorHinge=new T.Vector3(1.941,1.106,0)
         if(key==='lid'&&group.userData.doorHinge)target.userData.doorHinge=group.userData.doorHinge
         if(/^(front|rear)[LR]$/.test(key)){
           const x=key.startsWith('rear')?division:first
           target.userData.doorHinge=new T.Vector3(x,0,(key.endsWith('L')?1:-1)*(width/2-.08))
+        }
+      }
+      if(id==='amggt3'&&parts){
+        const shell=parts.find(p=>p.name===names.shell[0]).group
+        for(const [side,sign] of [['Left',1],['Right',-1]]){
+          const pipe=parts.find(p=>p.name===side+' side silencer and tailpipe')
+          if(pipe)moveIslands(shell,pipe.group,materials.get(16),b=>
+            b.max.y<.28&&b.min.x>-.3&&b.max.x<.32&&Math.min(sign*b.min.z,sign*b.max.z)>.83)
         }
       }
       if(id==='captiva'&&parts)fitCaptivaCabin(parts)

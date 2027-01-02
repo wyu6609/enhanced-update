@@ -307,7 +307,7 @@ function oilCircuit({make,crank,radiator,find,family,rear}){
   if(!['race','predator','twin','sto','boxer'].includes(family))return
   const cooler=make((family==='predator'||family==='twin'?'10R80 transmission':'auxiliary engine oil')+' cooler and end tanks','cooling',[-.76,-.22,.53*s])
   const r=radiator.mid
-  const aux={twin:[-2345,740,711],race:[-2151,289,-687],sto:[-1829,279,575],boxer:[-1773,309,568]}
+  const aux={twin:[-2345,740,711],race:[-1935,313,-436],sto:[-1829,279,575],boxer:[-1773,309,568]}
   const side=aux[family]?mm(aux[family]):[r[0]+.048,r[1]-.08,(radiator.hi[2]+.109)*s]
   platePack(cooler,side,.158,.166)
   const gear=find(/10R80.*case|10-speed.*case|gearbox case/i)

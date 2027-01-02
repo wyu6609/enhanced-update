@@ -164,6 +164,14 @@ export function exhaust({item,motor,running}){
     const label=s>0?'Left ':'Right '
     const pipe=item(label+'centre pipe and heat shield','exhaust',[-.186,-.156,s*.524])
     const inlet=motor.exhaust.find(p=>Math.sign(p[2])===s)
+    if(running.donorExhaust){
+      // Meet the inlet of the imported side silencer behind the vented sill.
+      const end=[-.273,.143,s*.904]
+      pipe.path(aluminium,[inlet,[-.551,.176,s*.561],[-.443,.15,s*.768],end],.034)
+      const silencer=item(label+'side silencer and tailpipe','exhaust',[.269,-.154,s*.859])
+      silencer.disk(iron,end,X,.038,.024,18)
+      continue
+    }
     const mid=[-.232,y,s*.817]
     pipe.path(aluminium,[inlet,[-.551,.176,s*.561],[-.443,y,s*.768],mid],.042)
     pipe.disk(iron,mid,X,.058,.031,18)
@@ -198,7 +206,7 @@ export function auxiliaries({item,axles}){
     oil.path(iron,[[-.911,.344+s*.049,.482],[-.842,.289,.373+s*.04],[-.917,.166,.126+s*.036]],.012)
     const label=s>0?'Left ':'Right '
     const duct=item(label+'front brake cooling duct','brakes',[-.393,.076,.532*s])
-    duct.path(carbon,[[-2.072,.287,.681*s],[-1.854,.263,.689*s],
+    duct.path(carbon,[[-1.933,.287,.681*s],[-1.854,.263,.689*s],
       [-1.622,.312,.586*s],[axles[0].x-.143,.341,.714*s]],.049,21,12)
   }
 }

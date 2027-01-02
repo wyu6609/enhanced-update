@@ -33,7 +33,8 @@ export function fitDoors(id,groups,materials){
         break
       case 'amggt3':
         // Chassis-mounted side exhaust and its fairing.
-        fix(16,b=>b.max.y<.28)
+        // The front side vent extends forward of the hinge under the fender.
+        fix(16,b=>b.max.y<.28||b.min.x<-.6)
         fix(25,b=>b.min.y<.2&&b.max.y<.52,false)
         break
       case 'zr1':

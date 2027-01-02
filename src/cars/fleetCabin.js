@@ -79,7 +79,7 @@ export function fitFleetCabin(id,parts){
     grcorolla:[705,982,367,508],civictyper:[718,1008,357,495],fk8:[695,997,363,495],
     elantran:[633,1008,374,548],camry:[408,956,358,529],camry2020:[408,976,359,522],
     captiva:[417,940,444,485],bz4x:[975,1410,548,526],nx350h:[970,1256,598,524],
-    zr1:[389,1021,517,559],amggt3:[535,925,457,438],
+    zr1:[389,1021,517,559],amggt3:[764,889,457,438],
   }
   if(seatPans[id]){
     const [start,end,y,w]=seatPans[id].map(v=>v/1000)

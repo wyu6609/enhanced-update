@@ -24,7 +24,7 @@ export function operatingFlow(scene,parts){
   let beads,positions
   for(const {group,name,meshes} of parts){
     const data=group.userData,fl=frontLeft.test(name)
-    if(data.radiatorFan)fans.push(meshes[0].mesh)
+    if(data.radiatorFan)fans.push({mesh:meshes[0].mesh,axis:data.fanAxis??'x'})
     for(const field of ['brakePath','brakeFlex','powerPath','chargePath','hotPath','returnPath']){
       const line=data[field]
       if(!line)continue
@@ -41,7 +41,7 @@ export function operatingFlow(scene,parts){
     if(beads)beads.visible=false
     // The electric fan has its own shaft. Illustrate fan-on operation even
     // at a standstill without coupling it to front wheel revolutions.
-    if(op)for(const fan of fans)fan.rotation.x=op.time*9
+    if(op)for(const fan of fans)fan.mesh.rotation[fan.axis]=op.time*9
     for(const {fl,set} of actuators)set(separated?0:brakePressure(op,fl))
     if(!op||separated||!runs.length)return
     const cooling=mode==='cooling'&&op.combustion

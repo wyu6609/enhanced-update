@@ -31,6 +31,7 @@
     "finalDrive": 3.5,
     "wheelRate": 0.2637362637
   },
+  "fittedRunning": {"railFrontX":-1.93,"donorExhaust":true,"tip":[0.24,0.178,1.005]},
   "running": {
     "rim": 18,
     "rimWidth": 12,
