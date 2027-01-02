@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {Casting,Y,Z,rot} from '../cars/castings.js'
+import {Casting,X,Y,Z,rot} from '../cars/castings.js'
 import {hoodContour} from '../cars/hoodContour.js'
 import {hoodFittings} from '../cars/fleetExteriorFinish.js'
 
@@ -18,13 +18,13 @@ function cabin(put,low){
   // Keep the sightline for the monochrome camera clear.
   const rim=(a,b)=>Array.from({length:19},(_,i)=>{
     const u=i/9-1
-    return [-268+u*u*72+a,1561-27*u*u+b,528*u]
+    return [-288+34*u*u+a,1549-23*u*u+b,528*u]
   })
   // Draw the liner up to the aperture, keeping its centre open.
   const lining=new T.BufferGeometry(),vertices=[],indices=[]
   rim(0,0).forEach(([x,y,z],i)=>{
     const bow=(z/528)**2
-    vertices.push(x,y,z,x+28,y-7,z,-94,1594-23*bow,z,-49,1602-22*bow,z,-45,1621-22*bow,z)
+    vertices.push(x,y,z,x+28,y-7,z,-94,1594-23*bow,z,-49,1602-22*bow,z,-45,1619-30*bow,z)
     if(i)for(let j=0;j<4;j++){
       const a=5*i+j
       indices.push(a-5,a,a+1,a-5,a+1,a-4)
@@ -36,26 +36,32 @@ function cabin(put,low){
   roof.put(lining,trim)
   roof.path(coal,rim(0,0),7,20,6)
   roof.path(trim,rim(18,-1),13,20,7)
-  roof.box(trim,[-179,1559,0],[202,55,201],16,rot(Z,.17))
-  roof.box(coal,[-156,1533,0],[94,13,162],6,rot(Z,.17))
+  // Keep the lamp, switches and grille on the recessed console face.
+  const consoleY=1550, face=rot(Z,.17)
+  roof.box(trim,[-179,consoleY,0],[202,55,201],16,face)
+  roof.box(coal,[-156,consoleY-26,0],[94,13,162],6,face)
+  for(let j=-2;j<=2;j++)roof.box(steel,[-157+j*8,consoleY-34+j*1.35,0],[2,4,25])
   for(const s of sides){
-    roof.box(0xd6d3c9,[-168,1525,s*50],[56,9,47],4,rot(Z,.17))
-    roof.box(cloth,[-121,1532,s*42],[24,11,62],4,rot(Z,.17))
-    const w=s*337
-    const tilt=rot(Z,.20)
-    roof.box(cloth,[-171,1557,w],[173,28,361],12,tilt)
-    roof.box(trim,[-175,1543,w],[121,10,202],5,tilt)
-    roof.box(coal,[-118,1548,w],[14,7,50],3,tilt)
+    roof.box(0xd6d3c9,[-168,consoleY-34,s*50],[56,9,47],4,face)
+    roof.box(cloth,[-121,consoleY-27,s*42],[24,11,62],4,face)
+
+    // The roof drops 26 mm between the inboard and outboard pivots.
+    // Bank the whole folded visor about X to follow that slope.
+    const w=s*337, visorY=1544
+    const tilt=rot(X,s*Math.atan2(13,153)).multiply(rot(Z,.20))
+    roof.box(cloth,[-171,visorY,w],[173,28,361],12,tilt)
+    roof.box(trim,[-175,visorY-14,w],[121,10,202],5,tilt)
+    roof.box(coal,[-118,visorY-9,w],[14,7,50],3,tilt)
     for(const k of sides){
-      roof.rod(steel,[-220,1544,w+153*k],[-220,1582,w+153*k],6,6,8)
-      roof.box(trim,[-219,1561,w+153*k],[35,23,25],5)
+      const z=w+s*153*k, y=visorY+4-13*k
+      roof.rod(steel,[-220,y-16,z],[-220,y+14,z],6,6,8)
+      roof.box(trim,[-219,y,z],[35,23,25],5)
     }
     // Folded rear grab handles, short stand-offs behind each mounting pad.
     roof.path(trim,[[625,1637,535*s],[625,1597,518*s],[662,1588,513*s],
       [746,1588,513*s],[776,1597,518*s],[776,1637,535*s]],10,14,7)
     for(const x of [625,776])roof.box(cloth,[x,1629,535*s],[41,30,55],6)
   }
-  for(let j=-2;j<=2;j++)roof.box(steel,[-157+j*8,1525+j*1.35,0],[2,4,25])
   // The adapted shell retains the forward camera, but omits the prism.
   const mirror=put('windscreen')
   mirror.path(coal,[[-330,1516,0],[-323,1462,0],[-316,1430,0],[-287,1433,0]],11,9,7)
