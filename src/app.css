@@ -75,7 +75,11 @@ main.loadFailed .viewport canvas{display:none}
 main[aria-busy=true],.switching .stage>:not(.loader),.switching .components,.switching .player{visibility:hidden}
 /* A static floor keeps the studio visible while the old WebGL scene is released. */
 .switching .stage{background:var(--paper);border-color:transparent}
-.stage .loader{position:absolute;overflow:auto;align-items:safe center;background:var(--paper)}
+/* The busy main hides controls, but its loading feedback must stay visible. */
+.stage .loader{visibility:visible;position:absolute;overflow:auto;align-items:safe center;background:var(--paper)}
+.stage .loadMeter.previewProgress{
+  position:absolute;inset:0 0 auto;z-index:10;margin:0;visibility:visible;pointer-events:none;
+}
 .stage .loader::before{
   --tile:clamp(36px,5vw,68px);
   content:"";position:absolute;inset:6% -12% -6%;
