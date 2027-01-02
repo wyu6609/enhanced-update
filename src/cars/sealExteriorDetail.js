@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {Casting,Y,Z,rot,lerp} from './castings.js'
+import {skin} from './sealSurface.js'
 import {moveIslands} from './fleetFit.js'
 
 // The Seal archive stores most panels as disconnected triangles. Reconcile
@@ -35,18 +36,6 @@ function smoothPaint(parts){
 
 const sides=[-1,1]
 const charcoal=0x242932,seal=0x101419,edge=0x3d444c,metal=0x818992
-function skin(c,color,rows){
-  const g=new T.BufferGeometry(),indices=[],w=rows[0].length
-  g.setAttribute('position',new T.Float32BufferAttribute(rows.flat(2),3))
-  for(let i=0;i<rows.length-1;i++)for(let j=0;j<w-1;j++){
-    const k=i*w+j
-    indices.push(k,k+1,k+w,k+w,k+1,k+w+1)
-  }
-  g.setIndex(indices)
-  g.computeVertexNormals()
-  c.put(g,color)
-}
-
 // Stations on a tapered, rounded rectangle in the sloping service cover.
 function rim(a,b,w,y0,y1,r){
   const points=[]

@@ -126,7 +126,10 @@ export function createPanelMotion(parts,id,chapters=[]) {
           const pivot=id==='bronco2'?new Vector3(1.898,1.804,0):new Vector3(2.113,1.736,0)
           hinge('hatch',[pane.group],Z,pivot,1.52,.43)
         }
-      }else hinge('hatch',assembly,Z,lid.group.userData.doorHinge??new Vector3(min.x,max.y,0),deck?1.13:1.25)
+      }else{
+        const {doorHinge,doorAngle}=lid.group.userData
+        hinge('hatch',assembly,Z,doorHinge??new Vector3(min.x,max.y,0),doorAngle??(deck?1.13:1.25))
+      }
     }
   }
   const charging=chapters.indexOf('charging')
