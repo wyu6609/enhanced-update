@@ -82,7 +82,7 @@ const enclosed=/forged crankshaft$|^Cylinder [0-9]+ (piston and rings|connecting
 // A single hierarchy drives picking, component separation and the film camera.
 // Keep original finishes by reference so a cutaway never changes stored colors.
 export async function mechanicalViewer({renderer,profile,scene,camera,shadow,grid,progress,glassFade,frameCamera,handoff,signal,preview,loadLog,takeBody},
-    {id,motor:createEngine,chassis,cabin,exterior,loadBody,chapters,flow,tourTime,panels:buildPanels=createPanelMotion,tourSpans={},rearSuspensionView=false}) {
+    {id,motor:createEngine,chassis,cabin,exterior,loadBody,fitBody,chapters,flow,tourTime,panels:buildPanels=createPanelMotion,tourSpans={},rearSuspensionView=false}) {
   const finishesByMaterial=new Map()
   function serviceFinish(p,base){
     if(!base.isMeshStandardMaterial||!base.vertexColors)return base
@@ -208,6 +208,7 @@ export async function mechanicalViewer({renderer,profile,scene,camera,shadow,gri
       return part(name,system,offset)
     }})
     adapted.install(part,parts)
+    fitBody?.(parts,profile,part)
   })
   if(early){
     // A failed download uses the standard fully assembled fallback.
