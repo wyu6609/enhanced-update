@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {Color,Group,Mesh,MeshStandardMaterial} from 'three'
+import {Color,Group,Mesh,MeshPhysicalMaterial,MeshStandardMaterial,Texture} from 'three'
 import {stockExterior} from '../src/cars/stockExterior.js'
 import {ids} from '../src/cars/models.js'
 import {bodyFinish,colorHex,savedPaint,savePaint,showroomColors,validRgb} from '../src/paint.js'
@@ -49,6 +49,10 @@ test('only opaque body material and original batch colors change',()=>{
   root.add(batch)
   const finish=bodyFinish(root,'juniper')
   assert.equal(finish.size,2)
+  assert.equal(paint.roughness,.12)
+  assert.equal(panel.roughness,.12)
+  assert.equal(trim.roughness,1)
+  assert.equal(glass.roughness,1)
   const rgb=0x164779
   finish.apply(rgb)
   finish.apply(-1)
@@ -81,4 +85,47 @@ test('Chiron rear panels share the hood finish when repainting and resetting',as
     assert.equal(hood.color.getHex(),color)
     assert.equal(lamp.color.getHex(),red)
   }
+})
+
+test('gloss survives previews, paint changes and resets without replacing the material',()=>{
+  const root=new Group(),map=new Texture()
+  const pearl=new MeshPhysicalMaterial({name:'pearl-paint',map,metalness:.26,roughness:.25,
+    clearcoat:.58,clearcoatRoughness:.19,vertexColors:true})
+  const coat=new MeshStandardMaterial({name:'Metallic pearl',roughness:.09})
+  const mesh=new Mesh(undefined,[pearl,coat])
+  root.add(mesh)
+  const shader=pearl.onBeforeCompile=()=>{}
+  const preview=bodyFinish(root,'rav4')
+  assert.equal(pearl.clearcoat,1)
+  assert.equal(pearl.clearcoatRoughness,.065)
+  assert.equal(pearl.roughness,.16)
+  preview.apply(0x01020a)
+  const finish=bodyFinish(root,'rav4')
+  for(const color of [0x000000,0x155bab,showroomColors.rav4]){
+    finish.apply(color)
+    assert.equal(pearl.color.getHex(),color)
+    assert.equal(coat.color.getHex(),color)
+    assert.equal(coat.roughness,.09)
+    assert.equal(pearl.clearcoat,1)
+    assert.equal(pearl.clearcoatRoughness,.065)
+  }
+  assert.equal(mesh.material[0],pearl)
+  assert.equal(pearl.onBeforeCompile,shader)
+  assert.equal(pearl.map,map)
+  assert.equal(pearl.metalness,.26)
+  assert.equal(pearl.vertexColors,true)
+})
+
+test('factory-painted hardware has a gloss finish but keeps its own colors',()=>{
+  const root=new Group()
+  const parts=['Palisade SE silver painted guard','R_Front_Door_carpaint_second.007',
+    'Hybrid blue enamel','RAV4 door pressing','Unpainted trim'].map(name=>
+    new MeshStandardMaterial({name,roughness:.6,color:0x536781}))
+  parts[3].userData.fixedPaint=true
+  root.add(new Mesh(undefined,parts))
+  const finish=bodyFinish(root)
+  assert.equal(finish.size,0)
+  finish.apply(0xbc0011)
+  for(const m of parts)assert.equal(m.color.getHex(),0x536781)
+  assert.deepEqual(parts.map(m=>m.roughness),[.12,.12,.12,.12,.6])
 })

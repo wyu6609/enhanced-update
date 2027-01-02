@@ -203,7 +203,10 @@ export function* mechanicalBatches(output, paintTint, guard, animated, prepared)
   for (const [i, batch] of batches.entries()) {
     const { section, metalness, roughness, painted } = batch
     const material = new T.MeshStandardMaterial({ metalness, roughness, vertexColors: true, side: T.DoubleSide })
-    if (painted && paintTint) material.color = paintTint
+    if (painted) {
+      material.userData.fixedPaint = true
+      if (paintTint) material.color = paintTint
+    }
     // Cargo animation mutates its own bounds during a scrub.
     const pieces = batch.pieces.map(({ bounds, ...piece }) => ({
       ...piece,

@@ -46,6 +46,18 @@ export function savePaint(id,color){
   return persist('paint',prefs)
 }
 
+// Keep each original material, including its maps, batch colors and inspection
+// shaders. Standard paints get a tighter reflection from the base layer.
+// Physical paints use the Model S lacquer over the existing metallic base.
+function glossPaint(material){
+  if(!material.isMeshStandardMaterial)return
+  if(material.isMeshPhysicalMaterial){
+    material.roughness=Math.min(material.roughness,.16)
+    material.clearcoatRoughness=material.clearcoat?Math.min(material.clearcoatRoughness,.065):.065
+    material.clearcoat=1
+  }else material.roughness=Math.min(material.roughness,.12)
+}
+
 // Capture only the original opaque paint. Glass, badges, optics, tires,
 // mechanical parts and X-ray shaders can share the same visible color.
 export function bodyFinish(group,id){
@@ -55,11 +67,17 @@ export function bodyFinish(group,id){
     for(const m of [node.material].flat()){
       if(!m?.color||m.transparent)continue
       if(!/^(Pearl white|Oxford white pearl|Platinum White Pearl|Wind Chill Pearl|Metallic pearl|pearl-paint)$/i.test(m.name)
-        && !m.userData?.bodyPaint)continue
+        && !m.userData?.bodyPaint){
+        // Painted pressings, two-tone trim and enamel keep their factory colors.
+        if(m.userData?.fixedPaint||/\b(?:painted|enamel)\b|carpaint_second/i.test(m.name))glossPaint(m)
+        continue
+      }
       if(node.isBatchedMesh)batches.push([node,m])
       else finishes.add(m)
     }
   })
+  for(const m of finishes)glossPaint(m)
+  for(const [,m] of batches)glossPaint(m)
   return {
     size:finishes.size+batches.length,
     apply(rgb){
