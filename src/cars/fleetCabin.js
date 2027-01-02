@@ -138,7 +138,7 @@ export function fitFleetCabin(id,parts){
   if(id==='amggt3')for(const s of [-1,1])box(carpet,.008,.213,s*.79,.935,.159,.171,.026)
   if(id==='seal'){
     // Rear charge port and coolant channels run on the far side of trim.
-    box(carpet,1.673,.872,-.566,.232,.196,.318,.028)
+    box(carpet,1.673,.872,-.68,.232,.196,.176,.028)
     box(carpet,1.671,.89,-.801,.267,.218,.084,.019)
     for(const side of [-1,1])box(carpet,.022,.374,side*.682,2.05,.074,.103,.021)
   }

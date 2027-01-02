@@ -1,6 +1,7 @@
-import {BufferGeometry,CanvasTexture,DoubleSide,Float32BufferAttribute,Mesh,MeshBasicMaterial,
+import {CanvasTexture,DoubleSide,Mesh,MeshBasicMaterial,
   MeshStandardMaterial,PlaneGeometry,ShapeUtils,SRGBColorSpace,Vector2} from 'three'
 import {Casting,X,Y,Z,rot} from './castings.js'
+import {skin,surface} from './sealSurface.js'
 import {bydMark} from './sealEnds.js'
 
 // MY24 European Seal Excellence, Ocean interior and light upholstery. The
@@ -15,30 +16,12 @@ const sides=[-1,1]
 const seq=(n,fn)=>Array.from({length:n+1},(_,i)=>fn(i/n))
 const mix=(a,b,t)=>a+(b-a)*t
 
-// Indexed strips keep the flowing cross-sections in the same draw as
-// rigid fittings. Adjacent strips share a seam but not a crease normal.
-function skin(c,color,rows){
-  const n=rows[0].length,index=[]
-  for(let j=1;j<rows.length;j++)for(let i=1;i<n;i++){
-    const u=(j-1)*n+i-1
-    index.push(u,u+1,u+n,u+1,u+n+1,u+n)
-  }
-  surface(c,color,rows.flat(),index)
-}
-
 // Close exposed ends using their exact section outlines. The side of the
 // dash is visible with the doors open and each seat is removable on its own.
 function cap(c,color,points,a,b){
   const shape=points.map(p=>new Vector2(p[a],p[b]))
   const indices=ShapeUtils.triangulateShape(shape,[])
   surface(c,color,points,indices.flat())
-}
-function surface(c,color,points,index){
-  const g=new BufferGeometry()
-  g.setAttribute('position',new Float32BufferAttribute(points.flat(),3))
-  g.setIndex(index)
-  g.computeVertexNormals()
-  c.put(g,color)
 }
 
 function emblem(c,at,size){
@@ -166,7 +149,8 @@ function doorCard(c,s,rear,low){
   const left=rear?.257:-.915,right=rear?1.17:.196
   const p=(x,y,z)=>[x,y,z*s]
   const x=t=>mix(left,right,t),top=t=>rear?1.005+.009*t:.936+.057*t
-  const row=(t,y,z)=>p(x(t)-Math.max(0,t-.7)*(rear?1:0)*Math.max(0,.84-y)*1.48,y,z)
+  // Follow the wheelhouse curve rather than overhanging the latch face.
+  const row=(t,y,z)=>p(x(t)-(rear?t*Math.max(0,.82-y)*.79:0),y,z)
   const shell=t=>[row(t,.318,.757),row(t,.57,.744),row(t,.78,.749),
     row(t,top(t)-.038,.763),row(t,top(t),.78),row(t,top(t),.81),row(t,.318,.81)]
   skin(c,navy,seq(9,t=>[...shell(t),shell(t)[0]]))
@@ -190,12 +174,13 @@ function doorCard(c,s,rear,low){
     c.box(slate,p(a+.048,hub+h,.707),[2*Math.sqrt(.029**2-h*h),.0018,.002])
   }
   c.bar(chrome,p(a+.093,hub+.007,.709),p(a+.166,hub-.005,.718),.012,.01)
-  c.box(leather,p(x(.58),.633,.705),[.513,.067,.098],.026)
+  c.box(leather,p(x(rear?.545:.58),.633,.705),[.513,.067,.098],.026)
   c.bar(leather,p(x(.23),.772,.72),p(x(.39),.633,.692),.037,.041)
   c.box(black,p(x(.436),.667,.684),[.111,.007,.046],.003)
   for(const u of [-1,1])c.box(metal,p(x(.436)+u*.021,.672,.685),[.029,.008,.027],.003)
-  c.box(black,p(x(.49),.451,.719),[.432,.137,.059],.026)
-  c.box(slate,p(x(.49),.468,.685),[.443,.098,.018],.009)
+  const pocket=x(rear?.4:.49)
+  c.box(black,p(pocket,.451,.719),[.432,.137,.059],.026)
+  c.box(slate,p(pocket,.468,.685),[.443,.098,.018],.009)
 }
 
 function display(group,center,width,inches,cluster,low){

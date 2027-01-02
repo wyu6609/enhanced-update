@@ -3,6 +3,7 @@ import {sealMotors,fitSealHardware} from './cars/sealDriveDetail.js'
 import {fitSealCockpit} from './cars/sealCockpit.js'
 import {fitSealExterior} from './cars/sealExteriorDetail.js'
 import {fitSealStructure} from './cars/sealStructure.js'
+import {fitSealUnderfloor} from './cars/sealUnderfloor.js'
 import {sealEnds} from './cars/sealEnds.js'
 
 // European Excellence, front and rear e-axles and 235/45R19 tires.
@@ -14,5 +15,6 @@ function fitBody(parts,profile,part){
   fitSealCockpit(parts,profile,part)
   fitSealStructure(parts)
   fitSealExterior(parts,profile,part)
+  fitSealUnderfloor(parts,profile,part,dimensions)
 }
 export const loadCar=studio=>batteryCar(studio,'seal',dimensions,sealEnds,sealMotors,fitBody)
