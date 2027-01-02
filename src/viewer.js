@@ -1,3 +1,4 @@
+import {inventory,beginKnoll} from './knollView.js'
 import {markComponent} from './componentFocus.js'
 import {fitStage} from './showroomFit.js'
 import {createShowroomStage} from './showroomStage.js'
@@ -75,7 +76,13 @@ export function createViewer(canvas,quality,invalidate) {
   const inside=new T.PerspectiveCamera()
   inside.layers.enable(1)
 
+  let flat
+  function endKnoll(){
+    flat?.dispose()
+    flat=null
+  }
   function release(job) {
+    if(active===job)endKnoll()
     slots.delete(job.id)
     if(active===job)active=null
     job.group.removeFromParent()
@@ -160,7 +167,8 @@ export function createViewer(canvas,quality,invalidate) {
   }
 
   return {
-    profile,
+    profile,endKnoll,
+    knollControls:()=>flat,
     settled:()=>settled,
     animateExhaust(state){
       if(!cachedMist||!state.activity?.engineGain)return false
@@ -187,6 +195,7 @@ export function createViewer(canvas,quality,invalidate) {
     },
     async load(vehicle,report,prepared,signal,options={}) {
       signal?.throwIfAborted()
+      endKnoll()
       handoff.reset()
       if(active && active!==slots.get(vehicle))active.group.visible=false
       active=await acquire(vehicle,report,prepared,signal,options)
@@ -213,6 +222,7 @@ export function createViewer(canvas,quality,invalidate) {
       cachedMist=null
       const w=state.viewport?.width??canvas.clientWidth,h=state.viewport?.height??canvas.clientHeight
       if(!w||!h||!active)return
+      if(flat&&!state.knoll&&!state.knollExit)endKnoll()
       const next=handoff.begin(state)
       if(state.film&&!next.film&&state.markers) {
         for(const tag of state.markers.children)tag.hidden=true
@@ -302,10 +312,23 @@ export function createViewer(canvas,quality,invalidate) {
         }
         return handoff.active
       }
-      car.draw(state,orbit)
+      if(!flat)car.draw(state,orbit)
       grid.material.uniforms.pixelRatio.value=ratio
       const mode=drivingMode(state)
-      showroom.update({...state,active:!film,lights:mode!=='off',handoff,fit:active.stageFit})
+      if(!flat)showroom.update({...state,active:!film,lights:mode!=='off',handoff,fit:active.stageFit})
+      if(!active.inventory&&car.assemblies&&!film)active.inventory=inventory(car,active.group)
+      if((state.knoll&&!state.transition)||flat){
+        if(!flat)flat=beginKnoll(active,scene,camera.clone(),canvas,invalidate)
+        showroom.update({active:false})
+        shadow.visible=grid.visible=false
+        const progress=flat.draw(renderer,state,w,h)
+        if(!state.knoll&&progress===0){
+          endKnoll()
+          state.knollExit?.()
+          return true
+        }
+        return progress!==1||!state.knoll
+      }
       if(!film)markComponent(camera,car,state)
       const still=profile.stillDpr&&!moving&&!film
       if(still){

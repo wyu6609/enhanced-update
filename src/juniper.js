@@ -755,7 +755,7 @@ export async function loadCar({renderer,scene,camera,profile,shadow,environment,
     const pitch=T.MathUtils.clamp(tilt+(elevation??pose.pitch??0),-82,82)*rad
     // Restore the drive units before the camera can see under the tray,
     // and whenever an interactive view could expose or select internals.
-    const closed=low&&!film&&mode==='all'&&!amount&&!state.transition&&!xray&&!op&&
+    const closed=!state.knoll&&low&&!film&&mode==='all'&&!amount&&!state.transition&&!xray&&!op&&
       !state.vision&&!state.compute&&!state.context&&!selected&&!highlight&&!doors&&pitch>=6*rad
     if(closed!==skipEnclosed){
       skipEnclosed=closed
@@ -953,6 +953,7 @@ export async function loadCar({renderer,scene,camera,profile,shadow,environment,
   return {
     showroomBounds,
     panelPose:juniperDoorPose,doorKeys:['front','rear','hatch','hood'],
+    assemblies:[...parts.values()].map(p=>({...p,group:p.node,system:p.id})),
     draw,visionCamera:camera,
     inspectionTarget({selected,mode,amount}){
       let part=selected&&parts.get(selected.key)

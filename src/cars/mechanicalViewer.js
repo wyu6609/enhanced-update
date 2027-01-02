@@ -503,7 +503,7 @@ export async function mechanicalViewer({renderer,profile,scene,camera,shadow,gri
     // The AI board belongs to the survey overlay. During that cutaway
     // everything in this model, including the battery, is context.
     const spread=mode==='all'&&amount>0&&!state.film&&!state.vision&&!state.compute
-    const hideSealedCells=painted&&!amount&&!operation&&!state.film&&!state.vision&&!state.compute&&!handoff?.active
+    const hideSealedCells=!state.knoll&&painted&&!amount&&!operation&&!state.film&&!state.vision&&!state.compute&&!handoff?.active
     layout(state.compute?'computer':mode,amount,
       {yaw:orbit.yaw,xray,selected,highlight,context,frameBody,keepFrame,spread,inCar:state.vision&&xray,operation,hideSealedCells})
     signals.show(operation,mode,!trace)
@@ -719,7 +719,7 @@ export async function mechanicalViewer({renderer,profile,scene,camera,shadow,gri
   return {
     showroomBounds,idle,
     panelPose:panels.at??panels.timeline,
-    draw,renderFilm,chapters,inspectionTarget,driverEye:driverSeat(id,parts),visionCamera:camera,doorKeys:panels.keys,hatchLabel:panels.hatchLabel,
+    assemblies:parts,draw,renderFilm,chapters,inspectionTarget,driverEye:driverSeat(id,parts),visionCamera:camera,doorKeys:panels.keys,hatchLabel:panels.hatchLabel,
     pick(x,y) {
       ray.setFromCamera({x,y},camera)
       const hit=ray.intersectObjects(hits,false)[0]

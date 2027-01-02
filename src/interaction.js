@@ -14,6 +14,7 @@ export function createControls(canvas, state, paint, select) {
     return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)
   }
   function zoom(factor) {
+    if(state.knoll)return state.viewer.knollControls()?.zoom(factor)
     interruptOrbit(state)
     if(state.look)state.look.zoom=clamp(state.look.zoom*factor,.85,2.3)
     else state.orbit.zoom=clamp(state.orbit.zoom*factor,.45,5)
@@ -36,6 +37,7 @@ export function createControls(canvas, state, paint, select) {
     interruptOrbit(state)
   }
   function reset() {
+    if(state.knoll)return state.viewer.knollControls()?.reset()
     cancel()
     if(state.look){
       state.look=forwardLook()
@@ -46,6 +48,7 @@ export function createControls(canvas, state, paint, select) {
     paint()
   }
   canvas.onpointerdown=e=>{
+    if(state.knoll||state.knollExit)return
     if((!state.ready&&!state.previewDraw) || e.button!==0)return
     if(!touches.size)orbitOnly=!state.ready
     canvas.dataset.orbit=''
@@ -98,12 +101,14 @@ export function createControls(canvas, state, paint, select) {
   canvas.onpointerup=e=>release(e,true)
   canvas.onpointercancel=canvas.onlostpointercapture=e=>release(e,false)
   canvas.onwheel=e=>{
+    if(state.knoll||state.knollExit)return
     e.preventDefault()
     zoom(Math.exp(-.0012*e.deltaY))
   }
   // A keyboard focus ring must not follow the user into a pointer drag.
   canvas.onblur=()=>{delete canvas.dataset.orbit}
   canvas.onkeydown=e=>{
+    if(state.knoll||state.knollExit)return
     delete canvas.dataset.orbit
     const directions={ArrowLeft:[28,0],ArrowRight:[-28,0],ArrowUp:[0,30],ArrowDown:[0,-30]}
     if(directions[e.key]){
