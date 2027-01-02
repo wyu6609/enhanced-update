@@ -413,3 +413,18 @@ main.draftingViewer.studio360{height:auto;min-height:100dvh;background:var(--pap
 @media (min-width:721px) and (max-width:830px){
  .draftingViewer.studio360.mobileViewer .stage .orbit .xray{display:flex;flex-direction:column;gap:0;font-size:9px;line-height:1.1}
 }
+.draftAssembly {display:contents}
+.draftSpread .knollButton {display:flex;flex:none;align-items:center;justify-content:center;width:42px;height:42px;
+  padding:0;border:1px solid var(--line);border-radius:6px;background:white;color:var(--red)}
+.draftSpread .knollButton:hover {border-color:var(--red)}
+.draftSpread .knollButton[aria-pressed=true] {background:var(--red);color:white}
+.knollTooltip {position:fixed;z-index:1000;pointer-events:none;background:#171921ed;color:white;
+  border-radius:6px;font:500 13px/1.4 system-ui;padding:7px 11px;max-width:min(300px,85vw)}
+@media(max-width:720px){
+  .draftAssembly {grid-area:2/2;display:flex;gap:6px;align-items:center;width:100%}
+  .draftAssembly .knollButton {width:36px;height:36px}
+  .draftAssembly .primary {flex:1;min-width:0;white-space:nowrap}
+}
+@media(max-width:370px){
+  .draftAssembly:has(.knollButton) .primary svg {display:none}
+}

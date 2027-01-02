@@ -69,7 +69,7 @@ export async function loadCar(studio) {
     const tilt=mode==='all'&&amount?explodedPitch(pitch,amount):pitch
     // The imported XA50 shell encloses these assemblies at showroom angles.
     // Keep the procedural fallback, handoffs and operating demonstrations intact.
-    const lowExterior=profile?.tier==='Low'&&!!exterior&&!state.operation&&!state.transition&&
+    const lowExterior=!state.knoll&&profile?.tier==='Low'&&!!exterior&&!state.operation&&!state.transition&&
       !studio.handoff?.active&&!state.thumbnail&&!selected
     return model.frame(camera,yaw*rad,tilt*rad,zoom,{mode,amount,xray,highlight,context,mobile,
       transparency,doors,keepFrame:state.keepFrame,part:selected?.name,lowExterior})
@@ -148,6 +148,7 @@ export async function loadCar(studio) {
     roadActive=false
   }
   return {
+    assemblies:model.root.children.filter(group=>group.userData.ranges).map(group=>({group,name:group.name})),
     inspectionTarget:model.inspectionTarget,idle:tour.idle,
     renderFilm(...args){resetRoad();return tour.render(...args)},
     panelPose(t){

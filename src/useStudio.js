@@ -1,3 +1,4 @@
+import {vortex} from './knollLayout.js'
 import {prepareVehicle} from './progressiveLoad.js'
 import {beginLoad,progressiveFor} from './loadTiming.js'
 import {updateBearingDisplay} from './bearingDisplay.js'
@@ -24,7 +25,7 @@ const turntable=home('all')
 
 // The renderer owns the frame clock. A parked exhaust uses a slower cadence.
 // Narration is the master clock for both playback and frame-accurate seeks.
-export function useStudio(car, film, lang, track, labels, directEngine=false, mobile=false, previewEntry=false) {
+export function useStudio(car, film, lang, track, labels, directEngine=false, mobile=false, previewEntry=false, knollRoute=false, changeKnoll) {
   // Keep film export paths unchanged. The browser and cache worker use the
   // same URL so an older, still-active worker cannot serve a previous mix.
   const audioSource=playbackFile(track.source)
@@ -48,6 +49,7 @@ export function useStudio(car, film, lang, track, labels, directEngine=false, mo
   const [doorTargets,setDoorTargets]=useState(null)
   const [headlights,setHeadlights]=useState('off')
   const [panels,setPanels]=useState({keys:[]})
+  const [knoll,setKnoll]=useState(false)
   const [xray,setXray]=useState(false)
   const follow=false
   // Undefined follows the storyboard. Zero and 75 are valid manual choices.
@@ -90,6 +92,7 @@ export function useStudio(car, film, lang, track, labels, directEngine=false, mo
   }
   const [seated,setSeated]=useState(false)
   function sit(enter){
+    stopKnoll()
     if(enter&&(!s.ready||s.film||!panels.hasDriver||s.transition))return
     s.look=enter?forwardLook():null
     setSeated(enter)
@@ -125,6 +128,7 @@ export function useStudio(car, film, lang, track, labels, directEngine=false, mo
     paint()
   }
   function rotate(enable){
+    stopKnoll()
     leavePart()
     interruptOrbit(s)
     s.spin=enable
@@ -133,6 +137,7 @@ export function useStudio(car, film, lang, track, labels, directEngine=false, mo
     paint()
   }
   function steer(yaw){
+    stopKnoll()
     if(!s.ready||s.film||s.look)return
     leavePart()
     interruptOrbit(s)
@@ -168,6 +173,7 @@ export function useStudio(car, film, lang, track, labels, directEngine=false, mo
     if(canUseExterior())setHeadlights(current=>toggleHeadlights(current,control))
   }
   function moveDoor(key){
+    stopKnoll()
     if(!canUseExterior()||!panels.keys.length)return
     setDoorTargets(toggleDoors(s,key,performance.now(),s.reducedMotion.matches,panels.keys,s.sound?.doorMotion))
     paint()
@@ -179,6 +185,7 @@ export function useStudio(car, film, lang, track, labels, directEngine=false, mo
     select(null)
   }
   function operate(key,paused){
+    stopKnoll()
     if(key&&(!s.ready||s.film||s.look))return
     const previous=s.operation
     const op=key?startOperation(s.carId,key,paused??!!s.reducedMotion?.matches):null
@@ -205,6 +212,7 @@ export function useStudio(car, film, lang, track, labels, directEngine=false, mo
     paint()
   }
   function toggleXray(){
+    stopKnoll()
     // A zero transparency setting from a component must not mask the next cutaway.
     if(override===0)setTransparency(undefined)
     // Jump out of isolated trim or suspension views to reveal the whole system.
@@ -216,6 +224,7 @@ export function useStudio(car, film, lang, track, labels, directEngine=false, mo
     cutaway(!s.xray)
   }
   function system(name,step=false,keepCamera=true){
+    stopKnoll()
     if(!s.film)leavePart()
     // A renderer target can be shared. Keep semantic step identity on the
     // operation, and clear the route on an unrelated component selection.
@@ -239,7 +248,49 @@ export function useStudio(car, film, lang, track, labels, directEngine=false, mo
     select(null)
     paint()
   }
+  function stopKnoll(){
+    if(!s.knoll&&!s.knollExit)return
+    if(s.transition?.knoll)s.transition=null
+    s.viewer?.endKnoll()
+    s.knoll=false
+    s.knollExit=null
+    setKnoll(false)
+    s.spin=s.savedSpin
+    setSpin(s.spin)
+  }
+  function returnFromKnoll(){
+    const to=s.savedSpread
+    stopKnoll()
+    if(to>0){
+      if(s.reducedMotion.matches)spread(to)
+      else s.transition={from:0,to,start:performance.now(),knoll:true}
+    }
+  }
+  function toggleKnoll(){
+    if(!s.ready||s.film||s.look)return
+    if(s.knoll||s.knollExit){
+      s.viewer.knollControls()?.reverse()
+      s.knoll=!s.knoll
+      s.knollExit=s.knoll?null:returnFromKnoll
+      if(!s.knoll&&!s.viewer.knollControls()){stopKnoll();spread(s.savedSpread)}
+    }else{
+      const from=s.savedSpread=s.amount
+      system('all')
+      if(from>0&&!s.reducedMotion.matches){
+        s.amount=from
+        s.transition={from,to:0,start:performance.now(),knoll:true}
+      }
+      s.controls.cancel()
+      s.savedSpin=s.spin
+      s.spin=false
+      setSpin(false)
+      s.knoll=true
+    }
+    setKnoll(!!(s.knoll||s.knollExit))
+    paint()
+  }
   function adjustSpread(next){
+    stopKnoll()
     s.sound?.drag(s.amount,next)
     spread(next)
   }
@@ -251,6 +302,7 @@ export function useStudio(car, film, lang, track, labels, directEngine=false, mo
     paint()
   }
   function toggle() {
+    stopKnoll()
     closeDoors()
     // The primary action always uses the full endpoints. The RAV4 50% detent
     // remains a manual slider stop for grouped-assembly inspection.
@@ -325,7 +377,7 @@ export function useStudio(car, film, lang, track, labels, directEngine=false, mo
       // RAV4 assemblies already have staged paths. Keep the master clock
       // linear, including when reversing from a partial separation.
       const rav4=s.carId==='rav4'
-      const duration=rav4?970*Math.abs(to-from):970
+      const duration=s.transition.knoll?vortex.spreadMs:rav4?970*Math.abs(to-from):970
       const k=duration?Math.min(1,Math.max(0,(now-start)/duration)):1
       s.amount=k===1?to:from+(to-from)*(rav4?k:k*k*(3-2*k))
       // Only the displayed percentage needs a React render.
@@ -340,7 +392,7 @@ export function useStudio(car, film, lang, track, labels, directEngine=false, mo
     const op=!s.film&&!s.look&&s.operation
     const live=op?!op.paused:inspection&&s.xray&&
       (s.carId!=='rav4'||!s.selected&&!s.amount&&!s.transition)
-    const parked=!op&&inspection&&!s.xray&&!s.selected&&!s.amount&&!s.transition&&
+    const parked=!s.knoll&&!s.knollExit&&!op&&inspection&&!s.xray&&!s.selected&&!s.amount&&!s.transition&&
       (s.mode==='all'||s.mode==='exhaust')&&vehicleProfile(s.carId).kind!=='ev'
     // A complex shell on a slow GPU can miss the orbit clock's 400 ms
     // cutoff for every frame. Bound the idle step instead of freezing it.
@@ -606,6 +658,7 @@ export function useStudio(car, film, lang, track, labels, directEngine=false, mo
     const a=audio.current
     if(s.look)sit(false)
     s.sound?.stop()
+    stopKnoll()
     const sameCar=s.carId===car.id
     const priorOperation=s.operation
     if(!sameCar||film){
@@ -662,6 +715,10 @@ export function useStudio(car, film, lang, track, labels, directEngine=false, mo
     }
     if(!film)s.inspection=null
   },[car,film,directEngine])
+  // Route changes, including Back and Forward, reuse the resident model.
+  useLayoutEffect(()=>{
+    if(!loading&&!error&&s.ready&&!film&&!!s.knoll!==knollRoute)toggleKnoll()
+  },[car,film,directEngine,knollRoute,loading,error])
   useEffect(()=>{
     const a=audio.current
     const resume=!a.paused
@@ -710,7 +767,7 @@ export function useStudio(car, film, lang, track, labels, directEngine=false, mo
     s.viewer.repaint(rgb)
     paint()
   }
-  return {partPin,partFocused,focusPart,heading,compass,views,steer,canvas,audioProps,operation,operate,pauseOperation,repaint,muted,toggleMute,effects,changeEffects,
+  return {knoll,toggleKnoll:changeKnoll??toggleKnoll,partPin,partFocused,focusPart,heading,compass,views,steer,canvas,audioProps,operation,operate,pauseOperation,repaint,muted,toggleMute,effects,changeEffects,
     captureSound:stream=>s.sound?.capture(stream),captureFrame,markers,glow,preview:preview&&!!loading&&!error,loading:!!loading,switching:loading==='switch',progress,status,transfer,error,mode,spin,selected,amount,time,playing,audioError,
     inspectionMode:s.inspection?.mode,follow,inspecting,transparency,setTransparency,automatic:override===undefined,
     seated,sit,panels,doorTargets,moveDoor,headlights,switchLights,xray,wholeCarXray,toggleXray,select,rotate,system,spread:adjustSpread,toggle,seek,startFilm,play,zoom:factor=>s.controls.zoom(factor),

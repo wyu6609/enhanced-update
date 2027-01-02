@@ -89,7 +89,7 @@ export function routeDocument(template, directory, preload) {
     // Link previews request static HTML without running React.
     const vehicle = modelName(id)
     const names = {en:'English',cmn:'Mandarin',zh:'Cantonese',hi:'Hindi','bn-BD':'Bengali'}
-    const mode = route.film ? 'Animation' : '360° Showroom'
+    const mode = route.knoll ? 'Knolling View' : route.film ? 'Animation' : '360° Showroom'
     const title = [vehicle, mode, names[route.lang]].filter(Boolean).join(' · ') + ' | AutoSchema3D'
     template = template.replace('<title>AutoSchema3D</title>', '<title>' + title + '</title>')
   }

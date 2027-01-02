@@ -1,3 +1,4 @@
+import './knoll.css'
 import {DraftingDock as ShowroomDock,DraftingParts,DraftingPresets} from './DraftingControls.jsx'
 import {commonText} from './commonText.js'
 import {vehiclePreview} from './vehiclePreview.js'
@@ -19,7 +20,7 @@ import {MessageSquare, ArrowLeft, ChevronDown, ChevronLeft, ChevronRight, Layers
 import {Specs} from './specs/Specs.jsx'
 import {visionStart,savingsStart} from './animation/teslaSequence.js'
 import {defaultTransparency} from './animation/transparency.js'
-import {engineLink, parseRoute, routePath} from './routes.js'
+import {engineLink, knollPath, parseRoute, routePath} from './routes.js'
 import {cars} from './catalog.js'
 import {filterCars,searchMake} from './showroom.js'
 import {homeText} from './homeText.js'
@@ -45,10 +46,11 @@ document.querySelector('base').href=root.href
 const shareRoot=import.meta.env.DEV ? 'https://wyu6609.github.io/enhanced-update/' : root
 function readView(){
   const route=parseRoute(location.pathname,root.pathname)
+  const knoll=!!route&&!route.film&&(!!route.knoll||new URLSearchParams(location.search).get('knoll')==='1')
   const saved=read('language','en')
   return {car:cars[route?.id??'rav4'],film:!!route?.film,
-    directEngine:engineLink(route?.id,route?.film,location.search),
-    component:new URLSearchParams(location.search).get('component'),
+    knoll,directEngine:!knoll&&engineLink(route?.id,route?.film,location.search),
+    component:knoll?null:new URLSearchParams(location.search).get('component'),
     lang:route?.lang??(Object.hasOwn(languages,saved)?saved:'en')}
 }
 
@@ -459,7 +461,20 @@ function App(){
   const track=useSoundtrack(car.id,lang)
   const previewEntry=progressiveFor(car.id)&&!film&&!view.directEngine&&
     !/[?&](part|component|t)=/.test(location.search)
-  const v=useStudio(car,film,lang,track,labels,view.directEngine,mobile,previewEntry)
+  const v=useStudio(car,film,lang,track,labels,view.directEngine,mobile,previewEntry,view.knoll,changeKnoll)
+  function changeKnoll(){
+    if(view.knoll&&history.state?.fromExplorer){
+      history.back()
+      return
+    }
+    const url=new URL(view.knoll?routePath(car.id,false):knollPath(car.id),root)
+    url.search=location.search
+    for(const key of ['part','component','knoll','t'])url.searchParams.delete(key)
+    if(view.knoll)history.replaceState(null,'',url)
+    else history.pushState({fromExplorer:true},'',url)
+    setDrawer(false)
+    setView(readView())
+  }
   useEffect(()=>{
     if(!mobile&&sheet==='more')open(null)
   },[mobile,sheet])
@@ -498,7 +513,7 @@ function App(){
     draftEntry.current=key
     const component=view.component
     if(component&&car.systems.some(([id])=>id===component))choosePart(component)
-    else if(!view.directEngine&&!assembledTest)v.spread(.85)
+    else if(!view.directEngine&&!assembledTest&&!view.knoll)v.spread(.85)
   },[v.loading,v.error,car.id,film,view.component])
   useLayoutEffect(()=>{
     if(!v.loading&&!v.error)registerCache()
@@ -515,14 +530,17 @@ function App(){
   },[])
   useLayoutEffect(()=>{
     // Normalize the home page and short links without adding a Back step.
-    const path=new URL(routePath(car.id,film,lang),root).pathname
-    if(location.pathname!==path)history.replaceState(null,'',path+location.search+location.hash)
+    const path=new URL(view.knoll?knollPath(car.id):routePath(car.id,film,lang),root).pathname
+    const url=new URL(location.href)
+    url.pathname=path
+    url.searchParams.delete('knoll')
+    if(url.href!==location.href)history.replaceState(history.state,'',url)
     document.documentElement.lang=uiLocale(lang)
-    document.title=car.name+' · '+(film?t('Guided Tour')+' · '+languages[lang]:t('360° Showroom'))+' | AutoSchema3D'
-  },[car,film,lang,t])
+    document.title=car.name+' · '+(view.knoll?t('Knolling View'):film?t('Guided Tour')+' · '+languages[lang]:t('360° Showroom'))+' | AutoSchema3D'
+  },[car,film,lang,t,view.knoll])
   useEffect(()=>primeCache(lang,car.id),[lang,car.id])
   function navigate(change){
-    const next={...view,...change}
+    const next={...view,...change,knoll:false}
     if(next.car!==car)next.component=null
     if(next.car!==car || next.film!==film || (film && next.lang!==lang)){
       const url=new URL(routePath(next.car.id,next.film,next.lang),root)
@@ -548,10 +566,10 @@ function App(){
     if(inside)v.canvas.current?.focus({preventScroll:true})
   },[inside])
   useEffect(()=>{
-    const escape=e=>{if(e.key==='Escape'&&!sheet&&!e.defaultPrevented){if(drawer)setDrawer(false);else if(inside)v.sit(false);else{setFocus(false);v.select(null)}}}
+    const escape=e=>{if(e.key==='Escape'&&!sheet&&!e.defaultPrevented){if(v.knoll)v.toggleKnoll();else if(drawer)setDrawer(false);else if(inside)v.sit(false);else{setFocus(false);v.select(null)}}}
     window.addEventListener('keydown',escape)
     return ()=>window.removeEventListener('keydown',escape)
-  },[sheet,mobile,inside,drawer])
+  },[sheet,mobile,inside,drawer,v.knoll,view.knoll])
   function watchChapter(start){
     if(modeDisabled||film)return
     v.startFilm(start)
@@ -578,7 +596,7 @@ function App(){
     ? car.name.slice(car.make.length).trim() : ''
   return <LanguageContext.Provider value={lang}>
     <TourDialogs.Provider value={dialogs}>
-  <main inert={startup} aria-busy={v.loading} className={['draftingViewer',inside?'seated':'',closing?'savings':'',mobile?'mobileViewer':'',film?'film':'studio360',drawer?'partsOpen':'',focus?'focus':'',v.switching?'switching':'',v.error?'loadFailed':''].join(' ')}>
+  <main data-knoll={v.knoll||undefined} inert={startup} aria-busy={v.loading} className={['draftingViewer',inside?'seated':'',closing?'savings':'',mobile?'mobileViewer':'',film?'film':'studio360',drawer?'partsOpen':'',focus?'focus':'',v.switching?'switching':'',v.error?'loadFailed':''].join(' ')}>
     <header>
       <Brand/>
       <nav className="draftViewerNav" aria-label={t('View mode')}><a href="./"><small>01</small> {t('Overview')}</a><a href={'./'+routePath(car.id,false)} aria-current={!film?'page':undefined}><small>02</small> {t('Showroom')}</a>{film&&<button onClick={switchMode}>{t('Guided Tour')}</button>}</nav>
@@ -594,7 +612,7 @@ function App(){
     </header>
     <section className="stage" data-make={car.make} data-xray={v.wholeCarXray||undefined} data-night={night||undefined} aria-label={t('3D vehicle viewer')}>
       <div className="glow" ref={v.glow} aria-hidden="true"/>
-      {!film&&!inside&&<DraftingParts key={'parts-'+car.id} {...{car,v,choosePart,mobile}}/>}
+      {!film&&!inside&&!v.knoll&&<DraftingParts key={'parts-'+car.id} {...{car,v,choosePart,mobile}}/>}
       <div className="row identity">
         <div className="vehicleName" data-long={car.name.length>=27||undefined}>
           {mobile&&<span className="mobile360"><Rotate3D size={14}/>{t('360° Showroom')}</span>}
@@ -613,9 +631,9 @@ function App(){
           </button>}
         </div>
         {film&&!closing&&<Transparency v={v}/>}
-        {!film&&!inside&&<DraftingPresets v={v}/>}
+        {!film&&!inside&&!v.knoll&&<DraftingPresets v={v}/>}
         <div className="viewTools">
-          {!inside&&!film&&!modeDisabled&&<OperatingModes key={'modes-'+car.id} car={car} v={v}
+          {!v.knoll&&!inside&&!film&&!modeDisabled&&<OperatingModes key={'modes-'+car.id} car={car} v={v}
         choose={choosePart} onStart={()=>{
           if(v.mode!=='all')choosePart('all')
           else if(v.transparency===0)v.setTransparency(undefined)
@@ -637,7 +655,7 @@ function App(){
         </div>
       </div>
       <div className="viewport" aria-busy={v.loading}>
-        {!film&&!inside&&<><span className="draftStageLabel">{t(v.amount?'Exploded view':'Full vehicle')}</span><span className="draftDragHint">{t('Drag to rotate')}</span></>}
+        {!film&&!inside&&!v.knoll&&<><span className="draftStageLabel">{t(v.knoll?'Knolling View':v.amount?'Exploded view':'Full vehicle')}</span><span className="draftDragHint">{t('Drag to rotate')}</span></>}
         <canvas data-phase={v.preview?"orbit":v.loading?"loading":v.error?"error":"full"} onDoubleClick={mobile&&!v.loading?v.reset:undefined} style={{visibility:(v.loading&&!v.preview)||v.error?'hidden':'visible'}} ref={v.canvas} tabIndex={0} role="img" aria-label={inside?t('Drag or use arrows to look around'):t('{name} 3D model. Drag or use arrows to orbit, pinch or use plus and minus to zoom.',{name:car.name})}/>
         {v.inspecting&&!modeDisabled&&<span className="partPin" ref={v.partPin} aria-hidden="true" hidden/>}
         <div key={car.id} ref={v.markers} className="markers" data-language={lang} hidden={v.loading||!film||!labels} aria-hidden="true">
@@ -650,7 +668,16 @@ function App(){
         <span>{t('Drag or use arrows to look around')}</span>
         <Icon label={t('Look forward')} icon={RotateCcw} onClick={v.reset}/>
       </div>}
-      {!v.loading&&!v.error&&!closing&&<div className="orbit">
+      {v.knoll&&<>
+        <div className="flatTitle"><strong>{car.name}</strong><span>{t('Knolling View')}</span></div>
+        <div className="flatTools" role="group" aria-label={t('Knolling View')}>
+          <button type="button" className="flatBack" onClick={v.toggleKnoll}><ArrowLeft size={17}/>{t('Back')}</button>
+          <Icon icon={Minus} label={t('Zoom out')} onClick={()=>v.zoom(1/1.2)}/>
+          <Icon icon={Plus} label={t('Zoom in')} onClick={()=>v.zoom(1.2)}/>
+          <Icon icon={RotateCcw} label={t('Reset view')} onClick={v.reset}/>
+        </div>
+      </>}
+      {!v.knoll&&!v.loading&&!v.error&&!closing&&<div className="orbit">
         {!film&&
           <button type="button" className={'icon xray'+(v.xray?' active':'')} aria-label={t('X-ray')} title={t('X-ray')} aria-pressed={v.xray} onClick={v.toggleXray}>
             <ScanLine size={18}/>{t('X-ray')}
@@ -662,7 +689,7 @@ function App(){
         <Icon icon={RotateCcw} label={t('Reset view')} onClick={v.reset}/>
       </div>}
       {v.inspecting&&!modeDisabled&&<PartInspector {...{v,car,lang,track,watchChapter,choosePart}}/>}
-      {!film&&!inside&&<ShowroomDock {...{car,v,choosePart,staged,focus,percentage,mobile}} transparent={<Transparency v={v} inspection/>} tour={<button className="scTour" aria-label={t('Guided Tour')} title={t('Guided Tour')} disabled={modeDisabled} onClick={switchMode}><Play size={19}/><span>{t('Animation')}</span></button>}/>}
+      {!film&&!inside&&!v.knoll&&<ShowroomDock {...{car,v,choosePart,staged,focus,percentage,mobile}} transparent={<Transparency v={v} inspection/>} tour={<button className="scTour" aria-label={t('Guided Tour')} title={t('Guided Tour')} disabled={modeDisabled} onClick={switchMode}><Play size={19}/><span>{t('Animation')}</span></button>}/>}
       <div className="dock" hidden={!film}>
         <Transport {...{car,v,track,lang,index,film,cc,setCC}}/>
       </div>

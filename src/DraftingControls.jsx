@@ -1,5 +1,5 @@
 import React from 'react'
-import {Check,Layers,Combine,MoveHorizontal,ChevronDown} from 'lucide-react'
+import {LayoutGrid,Check,Layers,Combine,MoveHorizontal,ChevronDown} from 'lucide-react'
 import {useText} from './uiText.js'
 import {viewerText} from './viewerText.js'
 const presets=[[0,'Front'],[50,'3/4 view'],[90,'Side'],[180,'Rear']]
@@ -31,7 +31,13 @@ export function DraftingDock({v,staged,percentage,transparent,tour,mobile}){
   </button>
   <div className="draftBearing" aria-hidden="true"><svg><path ref={v.compass}/></svg><output ref={v.heading}/></div>
   {(!v.wholeCarXray||mobile)&&<div className="draftSpread">
+   <div className="draftAssembly">
    <button className="primary" aria-label={t(percentage?'Assemble':'Explode')} disabled={disabled||v.wholeCarXray} onClick={v.toggle}>{percentage?<Combine size={18}/>:<Layers size={18}/>}<span>{t(percentage?'Assemble':'Explode')}</span></button>
+   {!v.wholeCarXray&&<button type="button" className="knollButton" title={t('Knolling View')}
+     aria-label={t('Knolling View')} aria-pressed={v.knoll} disabled={disabled} onClick={v.toggleKnoll}>
+     <LayoutGrid size={18} aria-hidden="true"/>
+   </button>}
+   </div>
    {mobile&&v.wholeCarXray?<div className="draftInlineTransparency">{transparent}</div>:<><input type="range" min="0" max="100" value={percentage} aria-label={t('Part separation')} aria-valuetext={percentage+'%'} style={{'--progress':percentage+'%'}} disabled={disabled} onChange={e=>v.spread(e.target.valueAsNumber/100)}/><output>{percentage}%</output></>}
   </div>}
   {tour}
