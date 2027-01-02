@@ -5,6 +5,7 @@ import {viewerText} from './viewerText.js'
 
 // Top views for the side doors, profiles for the hinged lids.
 const drawings={
+  roof:'M2 16v-4l5-1 3-4m8 4h3l1 5h-2M7 16h9M3 16a2 2 0 1 0 4 0 2 2 0 1 0-4 0Zm13 0a2 2 0 1 0 4 0 2 2 0 1 0-4 0ZM10 7q5-5 10 1m-4 0h4V4',
   front:'M8 18V8l2-4h4l2 4v10l-1 2H9l-1-2ZM8 8l-6 4v3m14-7 6 4v3M9 9h6M9 16h6',
   rear:'M8 18V8l2-4h4l2 4v10l-1 2H9l-1-2ZM8 13l-6 4v2m14-6 6 4v2M9 9h6M9 16h6',
   wings:'M7 17v-4l2-4h6l2 4v4H7Zm0-4-2-7-3-2m15 9 2-7 3-2M9 17v2m6-2v2',
@@ -26,7 +27,8 @@ export function DoorControls({v}){
   const {keys,hatchLabel}=v.panels
   const labels={front:'Front doors',rear:'Rear doors',wings:'Falcon wings',hatch:hatchLabel,hood:'Hood',port:'Charge port'}
   const active=key=>!!v.doorTargets?.[key]
-  const all=keys.every(active)
+  const all=keys.every(key=>key==='roof'||active(key))
+  labels.roof=active('roof')?'Open roof':'Close roof'
   const lit=v.headlights!=='off'
   function dismiss(){
     setExpanded(false)

@@ -1,0 +1,27 @@
+[
+  {
+    "vehicle": "miata",
+    "id": "nd-grille-travel",
+    "views": [
+      "assembled",
+      "exploded",
+      "reset"
+    ],
+    "status": "verified",
+    "revision": "b1849eeb89548fbb511eb5814b489484d4174de9",
+    "check": "On the fitted shell, move explosion from 0 to 100% and back. The initial import moved the intake with the cover. The intake must separate, then return to its assembled position.",
+    "test": "tests/exploded-clearance.test.js",
+    "evidence": "Local MX-5 review, desktop and mobile exploded and reset captures. Both profiles passed the visual workflow geometry checks."
+  },
+  {
+    "vehicle": "miata",
+    "id": "nd-early-styling",
+    "views": [
+      "front",
+      "rear"
+    ],
+    "status": "watch",
+    "revision": "b1849eeb89548fbb511eb5814b489484d4174de9",
+    "check": "Compare the donated early ND fascias and lamp signatures with the 2024 US Club before claiming exact model-year fidelity."
+  }
+]

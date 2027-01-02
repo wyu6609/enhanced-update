@@ -8,7 +8,7 @@ export function toggleHeadlights(current,control){
 
 // One clock per hinge set. A second tap reverses from its current pose,
 // while any other doors already moving continue on their own clocks.
-const duration={wings:1540,front:880,rear:920,hatch:1330,hood:1030,port:550}
+const duration={wings:1540,front:880,rear:920,hatch:1330,hood:1030,port:550,roof:2400}
 export function toggleDoors(state,key,now,reduced,keys,onMotion){
   if(key==='all'&&!keys?.length)return state.doorTargets
   if(key!=='all'&&(!Object.hasOwn(duration,key)||(keys&&!keys.includes(key))))return state.doorTargets
@@ -17,6 +17,7 @@ export function toggleDoors(state,key,now,reduced,keys,onMotion){
   advanceDoors(state,now,reduced,onMotion)
   const targets={...state.doorTargets}
   if(key==='all'){
+    if(keys.includes('roof'))keys=keys.filter(k=>k!=='roof')
     const open=!keys.every(k=>targets[k])
     for(const k of keys)targets[k]=open
   }else targets[key]=!targets[key]
@@ -26,7 +27,7 @@ export function toggleDoors(state,key,now,reduced,keys,onMotion){
     if(state.doorTargets?.[k]===targets[k])continue
     const from=state.doors[k]||0,to=Number(targets[k])
     const move=moves[k]={from,to,start:now,length:duration[k]*Math.abs(to-from)}
-    onMotion?.(state,k,move,false,reduced)
+    if(k!=='roof')onMotion?.(state,k,move,false,reduced)
   }
   state.doorTargets=targets
   advanceDoors(state,now,reduced,onMotion)
@@ -41,7 +42,7 @@ export function advanceDoors(state,now,reduced,onMotion){
     state.doors[k]=from+(to-from)*t*t*(3-2*t)
     if(t===1){
       delete state.doorMoves[k]
-      onMotion?.(state,k,move,true,reduced)
+      if(k!=='roof')onMotion?.(state,k,move,true,reduced)
     }
   }
   if(!Object.keys(state.doorMoves).length){

@@ -1,0 +1,5 @@
+2015 Mazda MX-5 by Ddiaz Design (https://sketchfab.com/ddiaz-design)
+https://sketchfab.com/3d-models/2015-mazda-mx-5-d3658b24efc44a72af203ffc2a0f8791
+Source and adapted panel geometry licensed under CC BY-NC-SA 4.0
+https://creativecommons.org/licenses/by-nc-sa/4.0/
+Changes include axle alignment, panel separation, material replacement, animation of the fabric roof and glazing, replacement of static driveline and cockpit, and geometry compression.
