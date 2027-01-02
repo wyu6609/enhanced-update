@@ -145,6 +145,7 @@ export function createPanelMotion(parts,id,chapters=[]) {
   const q=new Quaternion(), delta=new Vector3(), moved=new Box3()
   const inverse=new Quaternion(),foot=new Vector3(),direction=new Vector3()
   function restore(){
+    if(roof)roof.group.userData.softTop(0)
     for(const pose of poses){
       if(!pose.active)continue
       for(const {node,p,q} of pose.records){
@@ -166,6 +167,7 @@ export function createPanelMotion(parts,id,chapters=[]) {
   }
   function posePanels(values){
     restore()
+    if(roof)roof.group.userData.softTop(values?.roof??0)
     for(const pose of poses){
       const {key,axis,pivot,angle}=pose
       const value=values?.[key]??0
@@ -192,13 +194,16 @@ export function createPanelMotion(parts,id,chapters=[]) {
     }
   }
   function expandBounds(part,box){
+    if(roof&&part===roof)for(const mesh of roof.group.children)box.union(mesh.geometry.boundingBox)
     const children=attachments.get(part)
     if(!children)return
     for(const {mesh,bounds} of children){
       if(mesh.quaternion.w!==1)box.union(moved.copy(bounds).applyMatrix4(mesh.matrix))
     }
   }
-  const keys=['front','rear','hatch','hood','port'].filter(key=>supported.has(key))
+  const roof=id==='miata'?parts.find(p=>p.group.userData.softTop):undefined
+  if(roof)supported.add('roof')
+  const keys=['front','rear','hatch','hood','port','roof'].filter(key=>supported.has(key))
   return {keys,hatchLabel,expandBounds,timeline,apply:time=>posePanels(timeline(time)),set:posePanels,
     restore,framing:time=>1-.17*opening(time,0)}
 }

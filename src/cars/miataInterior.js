@@ -56,6 +56,13 @@ function dashboard(c){
   const x=dash+.156,white=material('Instrument markings',0xe9e6db,.1,.23,0x555555)
   const face=(z,h,d=0)=>[x+d,y+h,z]
   part('Dashboard, three round vents and centre register',[-.388,.589,0])
+  if(c.design.fittedCabin){
+    // Seal the sightline between the curved windshield foot and dash pad.
+    skin(black,seq(8,t=>seq(25,q=>{
+      const u=q*2-1
+      return [mix(-.48+.155*u*u,-.246,t),mix(.858-.029*u*u,y-.003,t),.682*u]
+    })))
+  }
   box(leather,dash,y-.135,0,.332,.267,1.404,.06)
   box(trim,x-.038,y-.051,0,.128,.117,1.351,.033)
   box(leather,x-.022,y-.171,0,.123,.109,1.354,.037)
@@ -75,9 +82,12 @@ function dashboard(c){
   for(let k=-1;k<=1;k++)box(gun,...face(-.097,-.069+k*.013,.041),.007,.006,.238)
   box(accent,...face(.045,-.069,.038),.014,.035,.034,.006)
   part('Windscreen header, visors and rear-view mirror',[-.091,.858,.022])
-  const [hx,hy]=c.roofAt(c.roofStart,0)
+  const [hx,hy]=c.design.fittedCabin?[.123,1.19]:c.roofAt(c.roofStart,0)
   for(const s of sides){
-    const p=c.roofAt(hx,.55*s)
+    const p=c.design.fittedCabin?[hx,hy-.019,.329*s]:c.roofAt(hx,.55*s)
+    if(c.design.fittedCabin){
+      for(const d of [-.14,.14])rod(black,[hx+.019,p[1]-.017,p[2]+d],[hx+.009,hy-.003-.107*(p[2]+d)**2,p[2]+d],.006)
+    }
     box(trim,hx+.019,p[1]-.029,p[2],.043,.051,.346,.015)
   }
   rod(black,[hx,hy-.008,0],[hx+.046,hy-.084,0],.012)
@@ -119,6 +129,13 @@ function dashboard(c){
     strip(white,[face(z,-.153,.111),face(z,-.169,.111)],.002)
   }
   for(const s of sides){
+    if(c.design.fittedCabin){
+      part((s>0?'Driver':'Passenger')+' door trim',[-.132,.171,1.395*s])
+      box(leather,.169,.563,s*.716,.836,.325,.059,.027)
+      box(trim,.213,.53,s*.674,.433,.051,.082,.018)
+      box(satin,-.021,.662,s*.682,.121,.014,.021,.006)
+      continue
+    }
     // Body-colour door caps wrap into the cockpit, rising with the belt line.
     part((s>0?'Driver':'Passenger')+' door trim',[-.132,.171,1.395*s])
     const cap=(t,inset,depth)=>{
@@ -180,6 +197,46 @@ function controls(c){
 }
 
 export function interior(c){
+  if(c.design.fittedCabin){
+    const {part,box,black,trim,strip,skin,rubber}=c
+    const {begin,alloy}=c
+    for(const rear of [false,true]){
+      const group=begin(rear?'Rear badge and lettering':'Front wing emblem',rear?[1.3,.8,0]:[-1.3,.3,0])
+      if(rear)group.userData.door='hatch'
+      const point=(u,v)=>rear?[1.911,.804+.034*v,.043*u]:[-1.853+.04*v,.566+.031*v,.061*u]
+      strip(alloy,seq(36,t=>point(Math.cos(t*2*Math.PI),Math.sin(t*2*Math.PI))),.004)
+      strip(alloy,[point(-.96,.26),point(-.55,.11),point(0,-.43),point(.55,.11),point(.96,.26)],.004)
+    }
+    begin('Wheelhouse liners and radiator closeout',[0,-.48,0])
+    for(const s of sides){
+      for(const x of [-1.155,1.155]){
+        skin(black,seq(30,t=>{
+          const a=-.31+t*(Math.PI+.62)
+          return [.489,.824].map(z=>[x+.354*Math.cos(a),.308+.354*Math.sin(a),s*z])
+        }))
+      }
+      box(trim,-.418,.469,s*.601,.054,.487,.213,.021)
+      box(black,-.971,.362,s*.485,1.09,.385,.024,.01)
+      box(black,.116,.244,s*.676,1.12,.091,.114,.014)
+    }
+    box(black,-1.568,.442,0,.048,.235,1.064,.017)
+    begin('Carpeted trunk well',[.824,.42,0])
+    box(trim,1.534,.644,0,.577,.035,1.072,.016)
+    for(const s of sides)box(trim,1.519,.718,s*.518,.571,.162,.034,.015)
+    box(trim,1.792,.718,0,.035,.153,1.035,.012)
+    part('Roll hoops, storage well and wind blocker',[.657,1.031,0])
+    box(trim,.756,.554,0,.083,.58,1.39,.026)
+    for(let n=0;n<3;n++)skin(rubber,seq(9,t=>seq(25,q=>{
+      const x=.774+.19*(n+t),v=q*2-1
+      return [x,.831+.106*(x-.774)-.016*v*v,v*.684]
+    })))
+    for(const s of sides){
+      const arch=seq(20,t=>[.798,.849+.194*Math.sin(t*Math.PI),s*.365+.172*Math.cos(t*Math.PI)])
+      strip(black,arch,.048)
+    }
+    for(let j=-7;j<=7;j++)strip(trim,[[.792,.84,j*.02],[.827,.985,j*.02]],.006)
+    strip(black,[[.827,.985,-.17],[.827,.985,.17]],.011)
+  }
   seats(c)
   dashboard(c)
   controls(c)

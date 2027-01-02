@@ -116,6 +116,7 @@ These Sketchfab models were adapted for AutoSchema3D. Changes include scaling, s
 | [Toyota Highlander 2020](https://sketchfab.com/3d-models/toyota-highlander-2020-ff144d062f244a3ebfae71bc2a41564b) | ItsDiyor | [CC BY 4.0](public/highlander/CREDITS.txt) |
 | [Toyota Corolla 2020](https://sketchfab.com/3d-models/toyota-corolla-2020-6d7d34ee42734d1ab28a6b1f1c5fc4fc) | ItsDiyor | [CC BY 4.0](public/corolla/CREDITS.txt) |
 | [2019 Ford Edge](https://sketchfab.com/3d-models/2019-ford-edge-6812586921b3418b816b4e7906a24b0c) | Nieve5677 | [CC BY 4.0](public/refined/CREDITS.txt) |
+| [2015 Mazda MX-5](https://sketchfab.com/3d-models/2015-mazda-mx-5-d3658b24efc44a72af203ffc2a0f8791) | Ddiaz Design | [CC BY-NC-SA 4.0](public/miata/CREDITS.txt) |
 | [2020 Mazda 3 Hatchback](https://sketchfab.com/3d-models/2020-mazda-3-hatchback-a72de3f3c1604409a7e6fc6be9854c9d) | Ddiaz Design | [CC BY-NC-SA 4.0](public/refined/CREDITS.txt) |
 | [2021 Ford Bronco 2-door](https://sketchfab.com/3d-models/2021-ford-bronco-2-door-98b8590146a8447da52a1fefce064f0b) | Ddiaz Design | [CC BY-NC-SA 4.0](public/refined/CREDITS.txt) |
 | [2022 Ford Bronco](https://sketchfab.com/3d-models/2022-ford-bronco-9eda0b20a8454f7b936ac2a393d82e8f) | tonielpro520 | [CC BY 4.0](public/refined/CREDITS.txt) |

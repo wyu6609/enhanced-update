@@ -92,7 +92,7 @@ export function fuelTank({item,axis:a}){
   tank.box(black,[x,.507,0],[.24,.278,1.039],.062)
   tank.disk(iron,[x,.641,.19],Y,.078,.019,16)
   for(const s of sides)tank.box(iron,[x,.501,.34*s],[.25,.29,.034],.014)
-  tank.path(iron,[[x,.582,.45],[x+.067,.665,.58],[a,.747,.674],[a+.106,.786,.813]],.026)
+  tank.path(iron,[[x,.582,.45],[x+.067,.665,.58],[a,.747,.674],[a+.106,.746,.687],[a+.351,.734,.672]],.026)
 }
 
 // Two adjacent passenger-side finishers fed by one cross-car muffler.
@@ -101,10 +101,13 @@ export function exhaust({item,axis:a,motor,running:r}){
   const end=[-.367,.207,-.155]
   cat.path(iron,[motor.exhaust[0],[-.554,.205,-.204],end],.026)
   cat.disk(copper,[-.344,.207,-.155],X,.063,.188,20)
+  // Retaining bands at the converter and resonator shoulders.
+  for(const x of [-.423,-.265])cat.disk(iron,[x,.207,-.155],X,.066,.011,20)
   const mid=item('Centre pipe and resonator','exhaust',[.102,-.236,-.37])
   const rear=[a+.265,.265,-.24]
   mid.path(iron,[end,[.34,.186,-.118],[a-.314,.207,-.146],[a,.241,-.211],rear],.027,26)
   mid.disk(alloy,[.217,.19,-.12],X,.05,.343,18)
+  for(const x of [.058,.376])mid.disk(iron,[x,.19,-.12],X,.053,.009,18)
   const box=item('Transverse rear silencer','exhaust',[.381,-.095,-.16])
   box.box(iron,[a+.4,.269,0],[.288,.161,.894],.067)
   for(const s of sides)box.box(alloy,[a+.4,.269,.278*s],[.297,.168,.028],.012)
