@@ -8,16 +8,28 @@ const turntable=home('all')
 export function createControls(canvas, state, paint, select) {
   const touches=new Map()
   let orbitOnly=false
-  let drag=false, distance=0, lastVelocity=0, lastMove=0, pinched=false
+  let drag=false, lastVelocity=0, lastMove=0, pinched=false
+  let pinchSpan=0, pinchZoom=1
   const span=()=>{
-    const [a,b]=[...touches.values()]
+    const [a,b]=touches.values()
     return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)
+  }
+  // Anchor the gesture to its starting distance. Two fingers move in
+  // separate events, so compounding clamped deltas can drift at a limit.
+  function startPinch(){
+    pinchSpan=span()
+    pinchZoom=(state.look??state.orbit).zoom
+    pinched=drag=true
+    lastVelocity=0
+  }
+  function setZoom(value){
+    if(state.look)state.look.zoom=clamp(value,.85,2.3)
+    else state.orbit.zoom=clamp(value,.45,5)
   }
   function zoom(factor) {
     if(state.knoll)return state.viewer.knollControls()?.zoom(factor)
     interruptOrbit(state)
-    if(state.look)state.look.zoom=clamp(state.look.zoom*factor,.85,2.3)
-    else state.orbit.zoom=clamp(state.orbit.zoom*factor,.45,5)
+    setZoom((state.look??state.orbit).zoom*factor)
     returnToOrbit(state,performance.now(),turntable,1200)
     paint()
   }
@@ -49,13 +61,13 @@ export function createControls(canvas, state, paint, select) {
   }
   canvas.onpointerdown=e=>{
     if(state.knoll||state.knollExit)return
-    if((!state.ready&&!state.previewDraw) || e.button!==0)return
+    if((!state.ready&&!state.previewDraw) || (e.pointerType!=='touch'&&e.button!==0))return
     if(!touches.size)orbitOnly=!state.ready
     canvas.dataset.orbit=''
     canvas.setPointerCapture(e.pointerId)
     touches.set(e.pointerId,e)
     if(touches.size===1){drag=false;pinched=false;lastVelocity=0;lastMove=e.timeStamp}
-    if(touches.size===2){distance=span();drag=true;pinched=true}
+    if(touches.size===2)startPinch()
     state.handling=true
     interruptOrbit(state)
   }
@@ -67,9 +79,9 @@ export function createControls(canvas, state, paint, select) {
     drag=true
     touches.set(e.pointerId,e)
     if(touches.size===2){
-      const next=span()
-      if(distance&&next)zoom(next/distance)
-      distance=next
+      if(!pinchSpan)return startPinch()
+      setZoom(pinchZoom*span()/pinchSpan)
+      paint()
     }else if(touches.size===1){
       lastVelocity=.55*lastVelocity-.45*x*.34/Math.max(8,e.timeStamp-lastMove)
       lastMove=e.timeStamp
@@ -78,7 +90,7 @@ export function createControls(canvas, state, paint, select) {
   }
   function release(e,up){
     if(!touches.delete(e.pointerId))return
-    if(touches.size===2)distance=span()
+    if(touches.size===2)startPinch()
     if(touches.size)return
     state.handling=false
     if(state.look||state.film||!state.ready)return
@@ -86,7 +98,10 @@ export function createControls(canvas, state, paint, select) {
     const speed=flick?clamp(lastVelocity,-.44,.44):0
     const now=performance.now()
     if(state.spin){
-      returnToOrbit(state,now,turntable,pinched?1000:0,speed*1000)
+      // Resume auto-rotation at the user's magnification, including
+      // after the next one-finger drag. Leave the shared preset intact.
+      const home=pinched||e.pointerType==='touch'?{...turntable,zoom:state.orbit.zoom}:turntable
+      returnToOrbit(state,now,home,pinched?1000:0,speed*1000)
     }else if(flick){
       state.coast={from:state.orbit.yaw,speed,start:now}
     }
