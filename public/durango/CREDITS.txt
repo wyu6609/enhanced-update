@@ -1,0 +1,7 @@
+Dodge Durango SRT Hellcat
+Local Blender source: Dodge_Durango_Hellcat_full_model.blend
+Source SHA-256: 222cfcf8f9eb5b54620e19f7b0fd4af7ff037a976165fb86274aa5c043155f2a
+
+The supplied Blender file has no verified author or license information.
+AutoSchema3D adapted its body panels, materials and scale for the
+interactive vehicle and integrated illustrative mechanical assemblies.

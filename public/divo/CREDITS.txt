@@ -1,0 +1,7 @@
+Bugatti Divo
+Local Blender source: Bugatti_Divo_full_model.blend
+Source SHA-256: 43452285f9dcb8aab6276bee1b6f9e840a92486ed6058eeaa2f5e0159d39d562
+
+The supplied Blender file has no verified author or license information.
+AutoSchema3D adapted its body panels, materials and scale for the
+interactive vehicle and integrated illustrative mechanical assemblies.

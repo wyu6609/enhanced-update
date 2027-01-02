@@ -21,6 +21,7 @@ const assistByModel={
   gx550:'vacuum',is350:'vacuum',is500:'installed',
   f150:'integrated',raptor:'vacuum',everest:'integrated',mustang:'integrated',
   explorer:'vacuum',edge:'vacuum',bronco2:'vacuum',broncosport:'vacuum',captiva:'vacuum',zr1:'vacuum',
+  r34:'vacuum',r35:'vacuum',
   altima:'vacuum',sentra:'vacuum',murano:'vacuum',kicks:'vacuum',versa:'vacuum',pathfinder:'vacuum',rogue:'vacuum',
   miata:'vacuum',mazda3:'vacuum',mazda3hatch:'vacuum',cx30:'vacuum',cx5:'vacuum',cx50:'vacuum',cx9:'vacuum',
   outback:'electric',legacy:'electric',forester:'electric',ascent:'electric',crosstrek:'electric',
@@ -34,6 +35,7 @@ const assistByModel={
 // Centres of the existing master barrels in the model-specific *Running
 // builders. Do not stack a second reservoir on the original cowl hardware.
 const fittedMaster={
+  r34:[-1.111,.561,-.403],r35:[-1.01,.538,.429],
   // Firewall-side booster, with the master projecting into the engine bay.
   bronco2:[-.921,1.015,.381],broncosport:[-1.041,1.015,.381],edge:[-1.231,.917,.305],
   elantra:[-1.175,.691,.289],kona:[-1.14,.708,.266],venue:[-1.092,.668,.215],
@@ -107,7 +109,7 @@ export function brakeHydraulics(part,corners,id){
     return item(name,'brakes',offset,{inspection,housing})
   }
   const front=corners.find(c=>c.x<0)
-  const driver=['gryaris','nx350h','everest'].includes(id)?-1:1
+  const driver=['gryaris','nx350h','everest','r34'].includes(id)?-1:1
   const [x,y,z]=fittedMaster[id]??[front.x+.32,front.y+.248,.391*driver]
   const source=type==='integrated' ? integratedBrake(build,x,y,z,driver)
     : separateModulator(build,id,type,x,y,z,driver)
@@ -165,7 +167,7 @@ function separateModulator(build,id,type,x,y,z,driver){
     check.path(black,[[x+.078,y-.035,z-.053],[x+.029,y-.031,z-.083],[x-.058,y+.052,z-.124],[x-.17,y+.033,z-.16]],.007,14,7)
   }else conventionalSupply(build,id,type,x,y,z)
   // The Ford hydraulic block sits inboard of the shock tower, below the hardline bends.
-  const a=accumulator?x-.012:x-.183,b=y-(accumulator?.105:.086)
+  const a=id==='r34'?-1.549:accumulator?x-.012:x-.183,b=y-(accumulator?.105:.086)
   const c=id.startsWith('bronco')?.346:id==='edge'?.259:type==='installed'?z+.123:(accumulator?.433:.472)*driver
   const block=build(servo?'VSA hydraulic modulator':'ABS hydraulic control unit',[0,.27,.46],
     'The valve block controls pressure at each wheel. The pump returns brake fluid during anti-lock operation.')

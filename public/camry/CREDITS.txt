@@ -1,3 +1,8 @@
 2024 Toyota Camry TRD
 Local Blender source: Toyota_Camry_TRD_full_model.blend
 Adapted for AutoSchema3D.
+Source SHA-256: 5dec1d4cca30e08f53a1965a6438c02fc2880351b0ca54f93e1372e6baca58a7
+
+The supplied Blender file has no verified author or license information.
+AutoSchema3D adapted its body panels, materials and scale for the
+interactive vehicle and integrated illustrative mechanical assemblies.

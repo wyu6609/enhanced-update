@@ -1,0 +1,7 @@
+Mercedes-AMG GT 63 S 4-Door
+Local Blender source: Mercedes-Benz_AMG_GT_4-Door_full_model.blend
+Source SHA-256: 9ef475d37f80c0c2526b0829bfe211db0d20c02efecdd89008c5a10f64188c6a
+
+The supplied Blender file has no verified author or license information.
+AutoSchema3D adapted its body panels, materials and scale for the
+interactive vehicle and integrated illustrative mechanical assemblies.

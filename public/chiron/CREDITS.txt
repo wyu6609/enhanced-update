@@ -1,0 +1,7 @@
+Bugatti Chiron
+Local Blender source: Bugatti_Chiron_full_model.blend
+Source SHA-256: b4965bb01f315b747123f1c956a4437f0337cd551899ea4e4198f7cc447b9d0e
+
+The supplied Blender file has no verified author or license information.
+AutoSchema3D adapted its body panels, materials and scale for the
+interactive vehicle and integrated illustrative mechanical assemblies.

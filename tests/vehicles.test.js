@@ -92,6 +92,15 @@ test('every trim has sourced specs with the appropriate efficiency units',()=>{
       }[id])
       continue
     }
+    if(id==='r34'||id==='r35'){
+      // Japanese V-spec and a widebody conversion use factory dimensions instead of inferred EPA figures.
+      const power=id==='r34'?[206,'kW']:[565,'hp']
+      assert.deepEqual(metrics,[['Power',...power],['Wheelbase',id==='r34'?2665:2780,'mm'],['Seating',4,'seats']])
+      assert.equal(mpg??mpge,undefined)
+      assert.equal(Object.fromEntries(rows)['Engine code'],id==='r34'?'RB26DETT':'VR38DETT')
+      assert.equal(Object.fromEntries(rows)['Transmission'],id==='r34'?'6-speed manual':'6-speed dual-clutch')
+      continue
+    }
     if(id==='captiva'){
       assert.deepEqual(metrics,[['Power',149,'hp'],['Wheelbase',2750,'mm'],['Seating',7,'seats']])
       assert.equal(specDetails(id).market,'Ecuador')
@@ -162,7 +171,7 @@ test('every car has five independent narrated soundtracks',()=>{
       assert.ok(bytes.length>300000,id+' '+lang)
       // The RAV4 retains its original soundtrack. Model S and Type R
       // use dry speech, including the Model S camera and cost chapters.
-      const tag=['taycanct','chiron','divo','durango','ioniq5n','velostern','sto','gt63','grgt','gt86','elantran','camry2020','fk8','captiva','gt3rs','models','civictyper','bz4x','u9','seal','ls500h','nx350h','gx550','m2','rs7r','zr1','raptor','everest','sienna','4runner','g700','amggt3','gryaris'].includes(id)?'AutoSchema3D-Voice-1':'AutoSchema3D-Pearl-2'
+      const tag=['r34','r35','taycanct','chiron','divo','durango','ioniq5n','velostern','sto','gt63','grgt','gt86','elantran','camry2020','fk8','captiva','gt3rs','models','civictyper','bz4x','u9','seal','ls500h','nx350h','gx550','m2','rs7r','zr1','raptor','everest','sienna','4runner','g700','amggt3','gryaris'].includes(id)?'AutoSchema3D-Voice-1':'AutoSchema3D-Pearl-2'
       if(id!=='rav4')assert.ok(bytes.subarray(0,4096).includes(tag),
         id+' '+lang+' missing '+tag+', see tools/audio/README.md')
       const duration=id==='rav4'?169:id==='juniper'?195:['model3','models','modelx','cybertruck'].includes(id)?135:90
@@ -186,7 +195,7 @@ test('every vehicle has thumbnails for both lighting groups',()=>{
 function checkDriverEye(id,scene,eye){
   assert.ok(eye?.length===3&&eye.every(Number.isFinite),id+' driver position')
   const origin=new Vector3(...eye)
-  assert.ok(Math.abs(origin.z)>.3&&Math.abs(origin.z)<.55&&(origin.z<0)===(['gt86','nx350h','everest','gryaris'].includes(id)),id+' driver side')
+  assert.ok(Math.abs(origin.z)>.3&&Math.abs(origin.z)<.55&&(origin.z<0)===(['r34','gt86','nx350h','everest','gryaris'].includes(id)),id+' driver side')
   const sides=new Map(), meshes=[]
   scene.updateMatrixWorld(true)
   scene.traverseVisible(m=>{
@@ -352,7 +361,7 @@ for(const [id,model] of Object.entries(models)) {
     const fronts=installedParts.filter(g=>/^(driver|passenger|left|right) (?:(front|frameless) )?door$/i.test(g.name))
     const rears=installedParts.filter(g=>/^(driver|passenger|left|right) (falcon wing )?rear door$/i.test(g.name))
     assert.equal(fronts.length,2,id)
-    assert.equal(rears.length,id==='velostern'?1:['chiron','divo','sto','grgt','gt86','gt3rs','u9','m2','zr1','gryaris','amggt3','rs5','supra','miata','brz','gr86','mustang','bronco2'].includes(id)?0:2,id)
+    assert.equal(rears.length,id==='velostern'?1:['r34','r35','chiron','divo','sto','grgt','gt86','gt3rs','u9','m2','zr1','gryaris','amggt3','rs5','supra','miata','brz','gr86','mustang','bronco2'].includes(id)?0:2,id)
     const rearKey=id==='modelx'?'wings':'rear'
     assert.equal(car.doorKeys.includes(rearKey),rears.length>0,id)
     for(const key of ['front','hood'])assert.ok(car.doorKeys.includes(key),id+' '+key)

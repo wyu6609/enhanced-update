@@ -7,7 +7,7 @@ import {moveIslands} from './fleetFit.js'
 // Back of last row, load lip, floor, belt line, clear half width at the
 // wheels, outer lining, half width at sill, split fraction (0 = one board).
 const wells={
-  altima:[1320,2372,553,922,504,703,573,0],
+  altima:[1320,2290,553,929,498,645,475,0],
   brz:[1067,1956,607,858,432,627,418,0],
   m3:[1460,2280,646,992,485,663,494,0],
   is350:[1461,2293,617,909,471,664,493,0],

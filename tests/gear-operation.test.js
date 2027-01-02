@@ -159,7 +159,12 @@ test('Launch ratio coverage tracks all gas and diesel profiles and excludes elec
   const ids=Object.keys(specs)
   const combustion=ids.filter(id=>['gas','diesel'].includes(specs[id].fuel))
   assert.deepEqual(ids.filter(hasLaunch),combustion)
-  assert.equal(combustion.length,85)
+  assert.equal(combustion.length,87)
+  // Both GT-Rs add distinct first and fifth gear paths.
+  for(const [id,first,fifth,finalDrive] of [['r34',3.827,1,3.545],['r35',4.056,1.001,3.7]]){
+    near(iceDrive(id,1,'launch',{finalDrive}),tau/(first*finalDrive))
+    near(iceDrive(id,1,'cruise',{finalDrive}),tau/(fifth*finalDrive))
+  }
   for(const id of combustion){
     const spec={finalDrive:4}
     const first=iceDrive(id,1,'launch',spec),direct=iceDrive(id,1,'cruise',spec)

@@ -390,8 +390,9 @@ export function directoryConfig(id,vehicle=vehicles[id]) {
     floor:id==='bronco2'?.52:id==='broncosport'?.49:id==='venue'?.303:id==='tucson'?.364:id==='sonata'?.235:id==='santafe'?.391:id==='palisade'?.41:id==='pilot'?.445:id==='passport'?.465:floor,clearance,tire,tireRear,drive,motor,running,design,style:v.kind}
 }
 
-export function loadDirectoryCar(studio,id,buildExterior=exterior,loadBody) {
+export function loadDirectoryCar(studio,id,buildExterior=exterior,loadBody,configure) {
   const vehicle=vehicles[id],config=directoryConfig(id,vehicle)
+  configure?.(config)
   return mechanicalViewer(studio,{
     id,loadBody,chapters:config.motor.parallelHybrid?sonataHybridChapters:
       config.motor.turbos?chapters.map(mode=>mode==='intake'?'air':mode):chapters,

@@ -4,6 +4,7 @@ import {performanceMotor} from './performanceMotor.js'
 import {twinOutput} from './performanceTransaxles.js'
 import {mercedesAutomatic,zfAutomatic} from './performanceAutomatics.js'
 import {gr86Manual} from './toyotaManual.js'
+import {gt63Caliper} from './gt63Brakes.js'
 import {boxerManifolds} from '../directory/transaxle.js'
 import {hellcatIntake,hemiTiming} from './collectionHemi.js'
 import {supercarEngine,midExhaust,chironExhaust,midTank} from './collectionMidEngine.js'
@@ -53,8 +54,8 @@ const conventional={
       wetStart:true,output:[-.568,.393,0],finalDrive:3.27,accent:0x4a515d},
     running:{rim:20,rimWidth:9.5,rimWidthRear:11,width:.265,widthRear:.295,spokes:5,
       rotor:.195,rotorRear:.18,rotorThickness:.036,rotorRearThickness:.026,pistons:6,pistonsRear:1,
-      frontSuspension:'multi',rearSteer:true,rearSteerName:'AMG rear-axle steering actuator',airSpring:true,adaptive:true,drilled:true,caliper:0xcd2325,tips:4,tip:[2.545,.338,.553],tipRadius:.043,outerTipInset:.016},
-    design:{transmission:mercedesAutomatic},
+      frontSuspension:'multi',rearSteer:true,rearSteerName:'AMG rear-axle steering actuator',airSpring:true,adaptive:true,drilled:true,caliper:0xf6b819,tips:4,tip:[2.545,.338,.553],tipRadius:.043,outerTipInset:.016},
+    design:{transmission:mercedesAutomatic,caliper:gt63Caliper},
   },
   grgt:{
     base:-.54,floor:.228,style:'sedan',drive:'rwd',

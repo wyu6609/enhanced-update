@@ -80,6 +80,8 @@ export const desktopArtworkManifest={
     "passport",
     "pathfinder",
     "pilot",
+    "r34",
+    "r35",
     "raptor",
     "rav4",
     "rogue",

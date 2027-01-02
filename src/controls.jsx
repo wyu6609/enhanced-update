@@ -97,21 +97,24 @@ function AboutLinks(){
     <a href="https://wyu6609.github.io/AutoSchema3D/" target="_blank" rel="noopener noreferrer"><CarFront size={19} aria-hidden="true"/><span>{t('Original interface')}<small>AutoSchema3D V1</small></span><ArrowUpRight size={17} aria-label={t('Opens in a new tab')}/></a>
     <details className="modelCredits">
       <summary><Box size={19} aria-hidden="true"/>{t('Model credits')}<ChevronDown size={17} aria-hidden="true"/></summary>
-      <p>{t('Adapted from Sketchfab for AutoSchema3D. Select a model to see the original or its license to see the changes.')}</p>
+      <p>{t('Choose a model to view its source. License links include adaptation notes.')}</p>
       {modelCreditGroups.map(({make,credits})=>
         <section className="creditGroup" key={make} aria-label={make}>
           <h4 className="creditMake">{t(make)}</h4>
           <ul>
-            {credits.map(({id,title,author,source,terms,notice,via})=>
+            {credits.map(({id,title,author,source,terms,notice,via,local,sharedWith})=>
               <li key={id}>
                 <a className="modelSource" href={source} target="_blank" rel="noopener noreferrer">
-                  <span>{title}<small>{author}</small></span>
+                  <span>{title}
+                    <small>{local?t('Blender file · Creator and license unverified'):author}</small>
+                    {sharedWith&&<small>{t('Also used for {model}',{model:sharedWith})}</small>}
+                  </span>
                   <ArrowUpRight size={15} aria-label={t('Opens in a new tab')}/>
                 </a>
-                <div>
+                {!local&&<div>
                   <a href={'./'+notice} target="_blank" rel="noopener noreferrer">{terms}</a>
                   {via&&<a href={via} target="_blank" rel="noopener noreferrer">Visionless</a>}
-                </div>
+                </div>}
               </li>)}
           </ul>
         </section>)}
