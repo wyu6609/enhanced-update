@@ -3,6 +3,7 @@ import {explodedPitch} from './explodedPitch.js'
 import {refinePaint} from './model/panelNormals.js'
 import {Casting} from './cars/castings.js'
 import {coolantCoupler} from './cars/evCooling.js'
+import {juniperDetail} from './cars/teslaDetail.js'
 import {juniperHardware} from './cars/electricHardware.js'
 import {mechanismTime} from './operatingModes.js'
 import {brakePressure,pressureDirection} from './brakePressure.js'
@@ -633,6 +634,7 @@ export async function loadCar({renderer,scene,camera,profile,shadow,environment,
     materials.hydraulics=mesh.material
     mesh.userData={key:p.key,finish:'hydraulics'}
   }
+  juniperDetail(parts,profile,materials)
   // Measure the installed shell once, before doors or exploded offsets move it.
   const low=profile?.tier==='Low'
   for(const [group,p] of parts) {

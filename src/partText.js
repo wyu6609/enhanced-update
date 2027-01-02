@@ -3,6 +3,8 @@ import {uiLocale} from './uiText.js'
 // Short film callouts and selected assemblies use the same display text.
 // Columns are Simplified Chinese, Hindi and Bengali.
 const names={
+  "16 v battery and power distribution":["16 伏蓄电池与配电系统","16 वोल्ट बैटरी और विद्युत वितरण","১৬ ভোল্ট ব্যাটারি ও বিদ্যুৎ বিতরণ"],
+  "48 v battery and power distribution":["48 伏蓄电池与配电系统","48 वोल्ट बैटरी और विद्युत वितरण","৪৮ ভোল্ট ব্যাটারি ও বিদ্যুৎ বিতরণ"],
   "front inverter jacket, ports and motor cooling lines":["前逆变器冷却套、接口和电机冷却管路","अगले इन्वर्टर का शीतलन आवरण, पोर्ट और मोटर शीतलन पाइप","সামনের ইনভার্টারের শীতলীকরণ জ্যাকেট, পোর্ট ও মোটর শীতলীকরণ নল"],
   "rear inverter jacket, ports and motor cooling lines":["后逆变器冷却套、接口和电机冷却管路","पिछले इन्वर्टर का शीतलन आवरण, पोर्ट और मोटर शीतलन पाइप","পেছনের ইনভার্টারের শীতলীকরণ জ্যাকেট, পোর্ট ও মোটর শীতলীকরণ নল"],
   "front drive oil cooler and circulation pump":["前驱动单元油冷却器及循环泵","अगली ड्राइव का तेल शीतक और परिसंचरण पंप","সামনের ড্রাইভের তেল শীতলকারী ও সঞ্চালন পাম্প"],

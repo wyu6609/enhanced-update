@@ -83,6 +83,21 @@ test('Juniper uploads the shell with the assembled car and reuses its buffers fo
   }
   // The motor sensors, oil circuit and inverter terminals share the finish
   // of the coolant couplers. Check each attachment on its archived owner.
+  // Detail is baked once per original section, preserving the wheel, door
+  // and electrical pick keys across every separation and reassembly.
+  const trimFaces={
+    fl_caliper:304,fr_caliper:304,rl_caliper:304,rr_caliper:304,
+    fl_cover:344,fr_cover:344,rl_cover:344,rr_cover:344,
+    frontDoorL:372,frontDoorR:372,frontTouch:884,instrumentPanel:360,
+    screenFront:552,seatFrontL:936,seatFrontR:936,undertray:1064,
+    frunkBin:1960,front_inverter_lid:444,rear_inverter_lid:444,lowVoltage:696
+  }
+  const details=visible.filter(m=>m.userData.finish==='fittedTrim')
+  assert.equal(details.length,Object.keys(trimFaces).length)
+  assert.deepEqual(Object.fromEntries(details.map(m=>[m.userData.key,m.geometry.index.count/3])),trimFaces)
+  assert.equal(new Set(details.map(m=>m.material)).size,1)
+  const trimTriangles=Object.values(trimFaces).reduce((sum,n)=>sum+n,0)
+  const trimBuffers=details.map(m=>m.geometry.index.array)
   const driveFaces={front_case:4184,rear_case:5268,front_inverter:660,rear_inverter:660}
   const hardware=visible.filter(m=>m.userData.finish==='coupling')
   const drive=hardware.filter(m=>Object.hasOwn(driveFaces,m.userData.key))
@@ -97,6 +112,7 @@ test('Juniper uploads the shell with the assembled car and reuses its buffers fo
   const couplingTriangles=4*(4*16*4+3*12)
   for(const amount of [0,.18,.23,.25,.5,1,0]){
     draw(amount)
+    for(const [i,mesh] of details.entries())assert.equal(mesh.geometry.index.array,trimBuffers[i])
     let triangles=0
     for(const [i,m] of batches.entries()){
       assert.equal(m.geometry.index.array,buffers[i])
@@ -119,7 +135,7 @@ test('Juniper uploads the shell with the assembled car and reuses its buffers fo
     })
     assert.equal(hydraulicCount,8)
     const hidden=data.sections.filter(s=>s.key.startsWith('shell_') && amount<=.23)
-    assert.equal(triangles,driveTriangles+couplingTriangles+linerTriangles+(data.indices-archived+fitted-2667-hidden.reduce((n,s)=>n+s.count,0))/3)
+    assert.equal(triangles,driveTriangles+couplingTriangles+linerTriangles+trimTriangles+(data.indices-archived+fitted-2667-hidden.reduce((n,s)=>n+s.count,0))/3)
   }
   // Use both opaque instances and transparent surfaces when checking
   // actual clearances. The rear lamp used to cut through the cargo liner.

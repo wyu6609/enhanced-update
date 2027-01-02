@@ -218,7 +218,7 @@ export function electricShell({part},d,ends){
       box(suv?finish:paint,cx,cy,cz+Math.sign(cz)*.017,.168,.168,.016,.008)
     }
   }
-  interior({...b,controls:o=>electricControls({...o,dash:base+.164,h:belt(base+.164)},d),black,seal:gasket,trim:chrome,
+  interior({...b,captainChairs:van,controls:o=>electricControls({...o,dash:base+.164,h:belt(base+.164)},d),black,seal:gasket,trim:chrome,
     ground:d.clearance+.033,base:base+.517,axis:van?a:a-.324,deck,belt,rail,v:{seats:van?7:5,make:lexus?'Lexus':null},suv,W:W/2,H})
   ends(b,m,{f,r,fx,rx,base,top,deck,end,belt,roof,width,sill})
   b.finish()
