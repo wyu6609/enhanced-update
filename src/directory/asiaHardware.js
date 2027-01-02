@@ -63,12 +63,13 @@ export function asiaHardware(c){
   const rx=r.radiatorX??Math.min(c.front+.255,Math.min(...m.coolant.map(p=>p[0]))-.139)
   const ry=r.radiatorY??y+.038,w=r.radiatorWidth??c.width*.529
   const h=Math.min(.469,c.height*.271)
-  const bay={id,m,item,family,x,y,z,local,deck,top,end,v6,mx,hybrid,rx,ry,w,h,
+  const bay={id,m,item,low:c.low,family,x,y,z,local,deck,top,end,v6,mx,hybrid,rx,ry,w,h,
     fw:c.base-.079,bx:-a+dx,by,bz,edge}
   fuelAndIgnition(bay)
   distribution(bay)
   thermal(bay)
-  if(!existingDrive.has(id))beltDrive(bay)
+  if(c.design?.accessoryDrive)c.design.accessoryDrive(bay)
+  else if(!existingDrive.has(id))beltDrive(bay)
   if(!hybrid)starter(bay)
   if(!existingBattery.has(id))freshAir(bay)
   if(m.turbos)boostControl(bay)
@@ -131,7 +132,7 @@ function fuelAndIgnition({id,item,family,m,local,deck,end,top,v6,mx,fw,y}){
     }
     const solenoid=item((v6?(side>0?'Rear':'Front'):family)+' cam oil-control valves and sensor leads','valves',
       [side*.48,.49,side*.21-.24])
-    for(const s of pair){
+    for(const s of m.electricIntakeVTC?[1]:pair){
       const p=point(s*.054,deck+.076,-end-.061)
       solenoid.disk(alloy,p,mx?X:Z,.014,.051,16)
       solenoid.disk(copper,p,mx?X:Z,.016,.011,6)
@@ -202,12 +203,15 @@ function thermal({item,id,x,y,z,rx,ry,w,h,fw,m,mx,hybrid,by}){
   }
   if(m.transmission==='manual')return
   const cvt=m.transmission==='cvt',name=cvt?'CVT':hybrid?'Hybrid automatic':m.transmission==='dct'?'Dual-clutch':'Automatic'
-  const cooler=item(name+' fluid heat exchanger and return lines','gearbox',[-.449,.02,.428])
+  const cooler=item(m.warmerPort?'CVT warmer supply and return lines':name+' fluid heat exchanger and return lines','gearbox',[-.449,.02,.428])
   const oil=[x-.106,y+.086,.24]
-  cooler.box(iron,oil,[.059,.094,.118],.009)
-  for(let j=-4;j<=4;j++)cooler.box(steel,add(oil,Y,j*.009),[.063,.005,.122],.002)
+  if(!m.warmerPort){
+    cooler.box(iron,oil,[.059,.094,.118],.009)
+    for(let j=-4;j<=4;j++)cooler.box(steel,add(oil,Y,j*.009),[.063,.005,.122],.002)
+  }
   for(const s of pair){
-    const from=add(oil,Z,.031*s),to=[rx+.019,ry+.087*s,w*.51]
+    const from=m.warmerPort?m.warmerPort(s).map((v,i)=>m.origin[i]+v*.001):add(oil,Z,.031*s)
+    const to=[rx+.019,ry+.087*s,w*.51]
     cooler.path(s>0?rubber:alloy,[from,[x-.208,y+.142,.28+s*.026],
       [rx+.115,ry+.068*s,w*.441],to],.006,20)
     cooler.disk(steel,to,X,.011,.028,6)

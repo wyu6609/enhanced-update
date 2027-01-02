@@ -1,6 +1,12 @@
 // English source keys, then Simplified Chinese, Hindi and Bengali.
 // Keep vehicle names, trim codes and measured values in the source data.
 export const detailText = {
+  'Japan · V-spec':['日本 · V-spec','जापान · V-spec','জাপান · V-spec'],
+  'U.S. Premium · factory specifications':['美国 Premium 版 · 原厂规格','अमेरिकी Premium · कारखाने के आँकड़े','মার্কিন Premium · কারখানার তথ্য'],
+  'The diagram shows factory dimensions before the Liberty Walk conversion.':['图中尺寸为安装 Liberty Walk 套件前的原厂数据。','चित्र में Liberty Walk बदलाव से पहले की मूल माप हैं।','চিত্রে Liberty Walk পরিবর্তনের আগের মূল মাপ দেওয়া আছে।'],
+  'Front drive shaft':['前传动轴','अगला ड्राइव शाफ्ट','সামনের ড্রাইভ শ্যাফট'],
+  'Gear ratios':['各挡速比','गियर अनुपात','গিয়ার অনুপাত'],
+  'Front / rear brake pistons':['前 / 后制动活塞数','आगे / पीछे के ब्रेक पिस्टन','সামনে / পেছনে ব্রেক পিস্টন'],
   '{n}-speed sequential':['{n}速序列式','{n}-स्पीड सीक्वेंशियल','{n}-স্পিড সিকোয়েন্সিয়াল'],
   'Japan · WLTC':['日本 · WLTC','जापान · WLTC','জাপান · WLTC'],
   'GT3 · Power varies by regulation':['GT3 · 功率因赛事规则而异','GT3 · शक्ति रेस नियमों पर निर्भर है','GT3 · শক্তি রেসের নিয়ম অনুযায়ী বদলায়'],

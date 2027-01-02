@@ -9,6 +9,7 @@ const variable=new Set(['civic','accord','hrv','altima','murano','rogue','sentra
 // [launch ratio, cruise ratio, launch axle, cruise axle]. A dual-output
 // gearbox may feed different pinions even with one common crown wheel.
 const selections={
+  r34:[3.827,1],r35:[4.056,1.001],
   // The STO's odd-gear path uses Dana's combined axle reductions
   // for first and fifth. See docs/collection-internals.md.
   chiron:[3.176,1.057],divo:[3.176,1.057],sto:[15.332/4.8937,4.789/4.8937],

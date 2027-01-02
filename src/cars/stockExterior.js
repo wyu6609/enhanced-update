@@ -145,7 +145,8 @@ function labels(id){
     spare:['Liftgate spare wheel cover',[2.01,.53,0]],
     fuelDoor:['Fuel filler flap',[.72,.55,-1.43]],
     wing:['Retractable rear wing',[1.53,2.16,0]],
-    engineCover:[id==='g700'?'AMG V8 engine cover':'W16 engine cover',[.06,1.16,0],'engine'],
+    engineCover:[id==='gt63'?'M177 V8 engine cover and intake ducts':id==='g700'?'AMG V8 engine cover':'W16 engine cover',
+      id==='gt63'?[-.37,1.18,0]:[.06,1.16,0],'engine'],
     tailBar:['Center rear lamp',[1.72,.85,0]],
     windshield:['Windshield',[-.54,1.14,0]],
     backlight:['Rear glass',[.62,1.21,0]],
@@ -189,7 +190,12 @@ async function panels(id,archive){
     const maps=Object.fromEntries(g63Maps.map(key=>[key,key+'.webp']))
     return loadBody(id+'/body.bin',maps,textures=>materials(id,textures),archive)
   }
-  return {groups:await decodeBody(archive??await readFleet(id),materials(id))}
+  const [groups,detail]=await Promise.all([
+    decodeBody(archive??await readFleet(id),materials(id)),
+    id==='gt63'?import('./gt63Detail.js'):null
+  ])
+  detail?.fitGT63(groups)
+  return {groups}
 }
 
 // The STO's one-piece bonnet and fenders carry the whole nose. The archive
@@ -287,6 +293,7 @@ function install(id,part,groups){
   for(const [key,g] of groups){
     const [name,offset,system='body']=lookup[key]
     const root=part(name,system,offset)
+    if(id==='gt63'&&/^(frontPane|rearPane)/.test(key))root.userData.glassDrop=.008
     if(id==='santafe'&&key==='lid')root.userData.doorHinge=new T.Vector3(2.034,1.65,0)
     if(id==='g700'){
       if(key==='lid')root.userData.sideHinge=new T.Vector3(2.201,1.07,.60)

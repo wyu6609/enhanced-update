@@ -4,6 +4,7 @@ import {read,persist} from './storage.js'
 
 // The card renderer and interactive studio share these exact sRGB finishes.
 export const showroomColors={
+  r34:0x124ed0,r35:0xf4f3ef,
   chiron:0x087ac8,
   divo:0x414851,
   durango:0x861f30,
@@ -50,7 +51,7 @@ export function savePaint(id,color){
 // shaders. Standard paints get a tighter reflection from the base layer.
 // Physical paints use the Model S lacquer over the existing metallic base.
 function glossPaint(material){
-  if(!material.isMeshStandardMaterial)return
+  if(!material.isMeshStandardMaterial||material.userData.authoredFinish)return
   if(material.isMeshPhysicalMaterial){
     material.roughness=Math.min(material.roughness,.16)
     material.clearcoatRoughness=material.clearcoat?Math.min(material.clearcoatRoughness,.065):.065

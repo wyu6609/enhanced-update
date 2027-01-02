@@ -1,0 +1,7 @@
+Lamborghini Huracán STO
+Local Blender source: Lamborghini_Huracan_STO_full_model.blend
+Source SHA-256: 47a4be263e2b52810c1e45b57ab9d001b06609582f5d5171666f38ee1bf48852
+
+The supplied Blender file has no verified author or license information.
+AutoSchema3D adapted its body panels, materials and scale for the
+interactive vehicle and integrated illustrative mechanical assemblies.

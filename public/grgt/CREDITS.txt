@@ -1,0 +1,7 @@
+Toyota GR GT
+Local Blender source: Toyota_GR_2026_full_model.blend
+Source SHA-256: 93ed74594b57886ea0768fe36cf1444e440b5909c5324e5f3ea67d4fcfb97514
+
+The supplied Blender file has no verified author or license information.
+AutoSchema3D adapted its body panels, materials and scale for the
+interactive vehicle and integrated illustrative mechanical assemblies.

@@ -102,12 +102,35 @@ The `main` branch is protected. Every change must be merged through a pull reque
 
 ## Model credits
 
+### Blender source files
+
+These cars use supplied Blender files. Their creators and licenses remain unverified. The source notes identify each input by filename and SHA-256.
+
+| Vehicle and source notes | Blender file |
+|---|---|
+| [Bugatti Chiron](public/chiron/CREDITS.txt) | Bugatti_Chiron_full_model.blend |
+| [Bugatti Divo](public/divo/CREDITS.txt) | Bugatti_Divo_full_model.blend |
+| [Dodge Durango SRT Hellcat](public/durango/CREDITS.txt) | Dodge_Durango_Hellcat_full_model.blend |
+| [Hyundai IONIQ 5 N](public/ioniq5n/CREDITS.txt) | Hyundai_Ioniq_5_N_full_model.blend |
+| [Hyundai Veloster N](public/velostern/CREDITS.txt) | Hyundai_Veloster_N_full_model.blend |
+| [Lamborghini Huracán STO](public/sto/CREDITS.txt) | Lamborghini_Huracan_STO_full_model.blend |
+| [Mercedes-AMG GT 63 S 4-Door](public/gt63/CREDITS.txt) | Mercedes-Benz_AMG_GT_4-Door_full_model.blend |
+| [Subaru WRX](public/wrx/CREDITS.txt) | Subaru_WRX_full_model.blend |
+| [Toyota Camry TRD](public/camry/CREDITS.txt) | Toyota_Camry_TRD_full_model.blend |
+| [Toyota GR GT](public/grgt/CREDITS.txt) | Toyota_GR_2026_full_model.blend |
+| [Toyota GT86](public/gt86/CREDITS.txt) | Toyota_GT86_full_model.blend |
+
+### Sketchfab sources
+
 These Sketchfab models were adapted for AutoSchema3D. Changes include scaling, separating moving panels, adjusting materials and integrating mechanical assemblies. Each license link opens the corresponding attribution and modification notes. The same credits are available under **About AutoSchema3D**. The [IS 500 Ultimate Edition](docs/references/is500-ultimate.md) uses a second adaptation of DR1KING100K's IS 350, with a raised hood, extended nose, revised badges and a new lower rear valance.
 
 | Original model | Creator | License and notes |
 | --- | --- | --- |
 | [2021 Honda Accord](https://sketchfab.com/3d-models/2021-honda-accord-e742636e46814de5af1568542e7c9bdb) | Ddiaz Design | [CC BY-NC-SA 4.0](public/accord/CREDITS.txt) |
 | [2021 Porsche Taycan Turbo S Cross Turismo](https://sketchfab.com/3d-models/2021-porsche-taycan-turbo-s-cross-turismo-d5f64b488a9d4978b1665139935ed59e) | Ddiaz Design | [CC BY-NC-SA 4.0](public/taycanct/CREDITS.txt) |
+| [2024 Nissan Altima](https://sketchfab.com/3d-models/2024-nissan-altima-911fb81fe0e9417ba486cbfeb4376f58) | DogeAvalon2006 | [Sketchfab Standard](public/altima/CREDITS.txt) |
+| [Nissan GTR R34 Skyline - GT-R Skyline](https://sketchfab.com/3d-models/nissan-gtr-r34-skyline-gt-r-skyline-5eed440cfd094c5a8fdc9929eb43ab02) | Pooya_dh | [CC BY 4.0](public/r34/CREDITS.txt) |
+| [Nissan GTR R35 Liberty Walk](https://sketchfab.com/3d-models/nissan-gtr-r35-liberty-walk-6c207e792ecf48039d1ebbb4fb8e51bb) | Jan Esch | [CC BY 4.0](public/r35/CREDITS.txt) |
 | [2021 Nissan Sentra Sylphy ePower](https://sketchfab.com/3d-models/2021-nissan-sentra-sylphy-epower-92a9cabd5ae94cf1a745748652501307) | Ddiaz Design | [CC BY-NC-SA 4.0](public/sentra/CREDITS.md) |
 | [2024 Ford Mustang GT](https://sketchfab.com/3d-models/2024-ford-mustang-gt-16f0753d26a04a089223f2d9107a777f) | Ddiaz Design | [CC BY-NC-SA 4.0](public/mustang/CREDITS.md) |
 | [2021 Hyundai Elantra](https://sketchfab.com/3d-models/2021-hyundai-elantra-19ea8faf080140429e83fc6968fcfae1) | KOElkast1007 | [Sketchfab Standard](public/elantra/CREDITS.txt) |

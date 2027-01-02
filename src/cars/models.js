@@ -2,6 +2,10 @@ import {collectionModels} from './collectionModels.js'
 import {directoryModels} from '../directory/catalog.js'
 // Only metadata is resident at startup. Geometry is imported per vehicle.
 export const models={
+  r34:{make:'Nissan',name:'Nissan Skyline GT-R R34',title:'Nissan Skyline GT-R R34 V-spec',spec:'1999  ·  V-spec  ·  AWD',part:'i6',cockpit:true,hud:false,
+    systems:[['engine','RB26DETT 2.6 L straight-six'],['valves','DOHC valvetrain'],['boost','Twin turbochargers'],['intake','Six individual throttles'],['gearbox','Getrag 6-speed manual'],['drive','ATTESA E-TS Pro']]},
+  r35:{make:'Nissan',name:'Nissan GT-R R35 Liberty Walk',title:'Nissan GT-R R35 Liberty Walk',spec:'2017  ·  Premium  ·  LB-WORKS',part:'v6',cockpit:true,hud:false,
+    systems:[['engine','VR38DETT 3.8 L V6'],['valves','DOHC valvetrain'],['boost','Twin turbochargers'],['intake','Twin intake paths'],['gearbox','GR6 dual-clutch transaxle'],['drive','ATTESA E-TS']]},
   elantran:{cockpit:true,hud:false,make:'Hyundai',name:'Hyundai Elantra N',title:'Hyundai Elantra N',spec:'2024  ·  N  ·  6-speed manual',part:'i4',systems:[['engine','2.0L turbo engine'],['valves','Valvetrain'],['boost','Turbocharger'],['intake','Air intake'],['gearbox','6-speed manual'],['drive','Drivetrain']]},
   fk8:{cockpit:true,hud:false,make:'Honda',name:'Honda Civic Type R FK8',title:'Honda Civic Type R FK8',spec:'2021  ·  FK8  ·  6-speed manual',part:'i4',systems:[['engine','K20C1 engine'],['valves','Valvetrain'],['boost','Turbocharger'],['intake','Air intake'],['gearbox','6-speed manual'],['drive','Drivetrain']]},
   captiva:{cockpit:true,hud:false,make:'Chevrolet',name:'Chevrolet Captiva XL',title:'Chevrolet Captiva XL Premier',spec:'2024  ·  Premier  ·  1.5L Turbo CVT',part:'i4',systems:[['engine','1.5L engine'],['valves','Valvetrain'],['boost','Turbocharger'],['intake','Air intake'],['gearbox','CVT'],['drive','Drivetrain']]},

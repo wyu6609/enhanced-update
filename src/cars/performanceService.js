@@ -105,14 +105,18 @@ function closeAprons({id,make,crank,radiator}){
     for(let j=1;j<=3;j++)plate.box(satin,[x,y-.006,s*(.181+.102*j)],[len*.81,.008,.02],.004)
     const liner=make((s>0?'left':'right')+' inner arch and radiator side baffle','frame',[-.14,.085,.76*s])
     const end=id==='x6'?-1.044:id==='m2'?-.961:back
-    const z=s*w,l=end-front,mid=(front+end)/2
+    // The X290 headlight wraps around the outer edge of the cooling pack.
+    // Step both the upper wall and the lower return behind the lamp and
+    // intake vanes. The splash tray keeps its full forward reach.
+    const linerFront=id==='gt63'?-1.942:front
+    const z=s*w,l=end-linerFront,mid=(linerFront+end)/2
     liner.box(soft,[mid,y+.069,z],[l,.133,.012],.005)
     // Side closeouts run around the outside of the damper tower.
     const wheelX=id==='x6'?-1.4875:id==='explorer'?-1.513:id==='captiva'?-1.375:-1.49
     const upper=y+.245
     const pass=id==='captiva'?.611:(id==='g90'||id==='explorer')?.682:.639
     // The lamp pockets project behind the radiator on both S63 bodies.
-    const start=id==='x6'?-1.901:id==='f90'?-1.823:front
+    const start=id==='x6'?-1.901:id==='f90'?-1.823:linerFront
     const span=end-start,centre=(start+end)/2
     liner.box(nylon,[centre,(upper+top)/2,s*pass],[span-.052,top-upper,.012],.005)
     liner.bar(soft,[mid,y+.13,z],[mid,upper,s*pass],l-.052,.011)
@@ -217,7 +221,7 @@ function platePack(g,at,w,h){
   }
 }
 
-function chargeCooling({make,find,crank,radiator,family}){
+function chargeCooling({id,make,find,crank,radiator,family}){
   const [x,y]=radiator.mid
   const twin=family==='quad',blown=family==='predator'
   const width=twin?.642:family==='hellcat'?.724:.65
@@ -235,7 +239,13 @@ function chargeCooling({make,find,crank,radiator,family}){
   circle(6,a=>aux.disk(silver,add(pump,[.038*Math.sin(a),.071,.038*Math.cos(a)]),Y,.005,.012,6))
   const px=cooler?cooler.hi[2]-.03:width/2
   const end=add(ex,[.016,0,-px])
-  clipped(aux,[end,[x-.09,y-.048,pump[2]-.094],[x+.061,y-.083,pump[2]-.095],pump],.012)
+  // Follow the right end tank behind the GT's intake, clear of the
+  // condenser and the outer painted return below the headlight.
+  const feed=id==='gt63'
+    ? [end,[-2.206,.392,-.427],[-2.201,.397,-.516],[-2.187,.411,-.574],
+      [-2.109,.408,-.574],[-2.073,.397,-.521],pump]
+    : [end,[x-.09,y-.048,pump[2]-.094],[x+.061,y-.083,pump[2]-.095],pump]
+  clipped(aux,feed,.012)
   if(blown){
     const vent=make('blower bypass actuator, vacuum hose and return spring','boost',[.12,.53,.44])
     const lid=find(/intercooler lid/i)

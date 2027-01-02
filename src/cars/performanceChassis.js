@@ -46,7 +46,9 @@ function roadWheel({id,running:r,low,design,fit},{front,radius:R,rim:B,width:W,r
   const root=new T.Group(), wheel=new Casting()
   root.add(factoryTire({R,B,W,lip,size,low,tread:fit.tread}))
   if(design?.alloy){
-    root.add(design.alloy.clone())
+    root.add(typeof design.alloy==='function'
+      ? design.alloy({B,lip,low,fit,running:r,front})
+      : design.alloy.clone())
     return root
   }
   const bmw=r.style==='951M'||r.style==='818M'
@@ -77,41 +79,12 @@ function roadWheel({id,running:r,low,design,fit},{front,radius:R,rim:B,width:W,r
   return root
 }
 
-function brakes({item,running:r,low},{front,x,z,radius:y,brake:R,pistons,sign:d},s,label) {
-  const point=(dx,dy,dz)=>[x+dx,y+dy,s*(z+dz)]
-  const hub=point(0,0,0)
-  const vented=front||r.ventedRear
-  const disc=item(label+(vented?'ventilated rotor':'solid rotor'),'brakes',[d*.176,.013,s*.794],{pivot:hub,dir:Z})
-  const lug=r.lugRadius??(r.lugs===6 ? .069 : .056)
-  const bore=r.lugs===1?.035:.03
-  const hat=Math.max(R*.52,lug+.013)
-  // Use an open cup with a pierced face. The studs belong to the hub,
-  // so the disc keeps its bolt holes when separated from the flange.
-  disc.lathe(iron,hub,[0,0,s],[[hat-.007,-.012],[hat,-.012],[hat,.025],[hat-.007,.025],[hat-.007,-.012]],32)
-  disc.put(mountingFace(hat,bore,r.lugs,lug,.013,low),steel,point(0,0,s>0?.024:.037))
-  const n=low?30 : 52
-  const half=front?(r.rotorThickness??.03)/2:vented?(r.ventedRearThickness??r.rotorRearThickness??.03)/2:(r.rotorRearThickness??.012)/2
-  for(const k of vented?[-1,1]:[0]) {
-    const w=vented ? half*4/15 : .006
-    disc.lathe(r.discFinish??0x8b9197,point(0,0,k*(half-w)),Z,[[R*.463,-w],[R,-w],[R,w],[R*.463,w],[R*.463,-w]],n)
-  }
-  if(vented)circle(low?18 : 34,a=>{
-    disc.box(iron,point(.73*R*Math.cos(a),.73*R*Math.sin(a),0),[.51*R,.004,half],0,rot(Z,a+.142))
-  })
-  if(r.drilled)circle(low?12 : 22,a=>{
-    for(let j=0;j<3;j++) {
-      const b=a+.071*j, rad=R*(.667+j*.126)
-      disc.disk(slate,point(Math.cos(b)*rad,Math.sin(b)*rad,half+.0001),Z,.003,.0008,6)
-    }
-  })
-  const cal=item(label+pistons+'-piston brake caliper','brakes',[-d*.282,.171,s*.598])
-  const pads=item(label+'brake pads and backing plates','brakes',[-d*.211,-.114,s*.663])
+function standardCaliper({cal,pads,front,point,half,R,pistons,vented,r}){
   const direction=front?1 : -1
   const base=(h,w,rad=R-.024)=>point(direction*rad,h,w)
   const height=Math.min(R*.991,.168),faceWidth=vented?half:.006
   const fixed=pistons>=4
   const count=fixed?pistons/2:pistons
-  pads.userData.padCentre=hub[2]
   const padHalf=height*.39
   for(const face of sides){
     // The friction surface follows the swept annulus. Leave the disc free
@@ -149,6 +122,40 @@ function brakes({item,running:r,low},{front,x,z,radius:y,brake:R,pistons,sign:d}
   cal.disk(black,base(height*.41,-.069),Z,.006,.009,9)
   cal.disk(steel,base(.035,-.048),Z,.009,.033,8)
   cal.path(black,[base(.035,-.061),base(.084,-.102),point(.055,.131,-.192),point(.007,.119,-.238)],.005)
+}
+
+function brakes({item,running:r,low,design},{front,x,z,radius:y,brake:R,pistons,sign:d},s,label) {
+  const point=(dx,dy,dz)=>[x+dx,y+dy,s*(z+dz)]
+  const hub=point(0,0,0)
+  const vented=front||r.ventedRear
+  const disc=item(label+(vented?'ventilated rotor':'solid rotor'),'brakes',[d*.176,.013,s*.794],{pivot:hub,dir:Z})
+  const lug=r.lugRadius??(r.lugs===6 ? .069 : .056)
+  const bore=r.lugs===1?.035:.03
+  const hat=Math.max(R*.52,lug+.013)
+  // Use an open cup with a pierced face. The studs belong to the hub,
+  // so the disc keeps its bolt holes when separated from the flange.
+  disc.lathe(iron,hub,[0,0,s],[[hat-.007,-.012],[hat,-.012],[hat,.025],[hat-.007,.025],[hat-.007,-.012]],32)
+  disc.put(mountingFace(hat,bore,r.lugs,lug,.013,low),steel,point(0,0,s>0?.024:.037))
+  const n=low?30 : 52
+  const half=front?(r.rotorThickness??.03)/2:vented?(r.ventedRearThickness??r.rotorRearThickness??.03)/2:(r.rotorRearThickness??.012)/2
+  for(const k of vented?[-1,1]:[0]) {
+    const w=vented ? half*4/15 : .006
+    disc.lathe(r.discFinish??0x8b9197,point(0,0,k*(half-w)),Z,[[R*.463,-w],[R,-w],[R,w],[R*.463,w],[R*.463,-w]],n)
+  }
+  if(vented)circle(low?18 : 34,a=>{
+    disc.box(iron,point(.73*R*Math.cos(a),.73*R*Math.sin(a),0),[.51*R,.004,half],0,rot(Z,a+.142))
+  })
+  if(r.drilled)circle(low?12 : 22,a=>{
+    for(let j=0;j<3;j++) {
+      const b=a+.071*j, rad=R*(.667+j*.126)
+      disc.disk(slate,point(Math.cos(b)*rad,Math.sin(b)*rad,half+.0001),Z,.003,.0008,6)
+    }
+  })
+  const cal=item(label+pistons+'-piston brake caliper','brakes',[-d*.282,.171,s*.598])
+  const pads=item(label+'brake pads and backing plates','brakes',[-d*.211,-.114,s*.663])
+  pads.userData.padCentre=hub[2]
+  const buildCaliper=design?.caliper??standardCaliper
+  buildCaliper({cal,pads,front,point,half,R,pistons,vented,r,s,low})
   const flange=item(label+'hub flange and wheel studs','suspension',[d*.085,-.061,.526*s],{pivot:hub,dir:Z})
   flange.disk(steel,point(0,0,-.048),Z,R*.412,.055)
   flange.disk(iron,point(0,0,.011),Z,bore-.001,.066,24)

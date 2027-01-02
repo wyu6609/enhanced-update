@@ -1,0 +1,7 @@
+Hyundai IONIQ 5 N
+Local Blender source: Hyundai_Ioniq_5_N_full_model.blend
+Source SHA-256: 2bed9d10ad3f0e2ed82ee7fad940f1436481a24ed5fe85ba54593328bc2c7679
+
+The supplied Blender file has no verified author or license information.
+AutoSchema3D adapted its body panels, materials and scale for the
+interactive vehicle and integrated illustrative mechanical assemblies.

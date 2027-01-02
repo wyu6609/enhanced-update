@@ -1,0 +1,6 @@
+2024 Nissan Altima by DogeAvalon2006 (https://sketchfab.com/amirbuilds2000)
+https://sketchfab.com/3d-models/2024-nissan-altima-911fb81fe0e9417ba486cbfeb4376f58
+Sketchfab Standard (https://sketchfab.com/licenses)
+
+Adapted for AutoSchema3D with scaled and repacked body panels, lights, trim,
+working hinges, replacement mechanical assemblies and a 2.5 S cabin.

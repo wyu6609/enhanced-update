@@ -144,10 +144,12 @@ function fittings(c,{point,dz},id){
 }
 // Cylinders ride on the lid. The piston ends stay on the body, using
 // the same joint solver as the rear liftglass and Seal bonnet.
-function supports(hood,form,c,finish){
+function supports(hood,form,c,finish,id){
   const pivot=form.max.clone().setZ(0),axis=vec(Z)
   const angle=hood.userData.doorAngle??-.83
-  for(const lane of [15,14,13,12]){
+  // Route each X290 support inboard of the raised air spring top mount.
+  const lanes=id==='gt63'?[13,12]:[15,14,13,12]
+  for(const lane of lanes){
     const joints=[]
     for(const s of sides){
       const tip=form.point(10,lane*s,.024,.021),base=form.point(23,lane*s,.091,.02)
@@ -195,6 +197,8 @@ export function finishFleetExterior({parts,id}){
   if(id==='u9'||id==='seal')return
   const hood=parts.find(p=>p.system==='body'&&/\b(?:hood|bonnet)\b/i.test(p.name)&&
     !/latch|emblem|vent|scoop|extractor|roundel|liner|insulation|hinge|stay|strut/i.test(p.name))?.group
+  // A fitted inner panel replaces the universal pressing, not paint smoothing.
+  if(hood?.userData.fittedBonnet){finishPaint(parts);return}
   if(!hood||hood.getObjectByName('Bonnet inner pressing and retainers'))return
   const contour=hoodContour(hood)
   if(!contour)return
@@ -202,6 +206,6 @@ export function finishFleetExterior({parts,id}){
   const c=hoodFittings(contour,id)
   if(!c.parts.length)return
   const finish=new MeshStandardMaterial({vertexColors:true,side:DoubleSide,roughness:.58,metalness:.23})
-  if(gas.has(id)&&!hood.children.some(m=>m.userData.liftStay))supports(hood,contour,c,finish)
+  if(gas.has(id)&&!hood.children.some(m=>m.userData.liftStay))supports(hood,contour,c,finish,id)
   c.bake(hood,finish).name='Bonnet inner pressing and retainers'
 }

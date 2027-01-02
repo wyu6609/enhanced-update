@@ -1,0 +1,7 @@
+Subaru WRX
+Local Blender source: Subaru_WRX_full_model.blend
+Source SHA-256: 89843ba9d9287945c4865a925cd6b62787072bd0dd801387b0fe9e0a6bcc6e15
+
+The supplied Blender file has no verified author or license information.
+AutoSchema3D adapted its body panels, materials and scale for the
+interactive vehicle and integrated illustrative mechanical assemblies.
