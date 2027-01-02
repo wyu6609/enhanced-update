@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --test tests/*.test.js"
+    "test": "node --test tests/*.test.js",
+    "postbuild": "npm install --prefix .qa --ignore-scripts --no-audit --no-fund playwright-core@1.55.1 && node verify-switch.mjs"
   },
   "dependencies": {
     "lucide-react": "0.468.0",
