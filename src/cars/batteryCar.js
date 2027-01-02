@@ -118,9 +118,11 @@ const charging=({port:[x,y,z],portSlope,suv},id)=>item=>{
     // The charger and converter sit on the rear 8-in-1 unit.
     const feed=item('Rear charge inlet to power distribution unit','charging',[.372,.093,-.32])
     for(const t of [-1,1]){
-      const path=[[1.663+t*.047,.657,-.301],[1.663+t*.046,.704,-.419],
-        [x+t*.026,y-.019,-.621],[x+t*.021,y,z+.036]]
-      feed.path(0xeb6a10,path,.011,16)
+      // Stay below the luggage floor until past the right wheelhouse liner.
+      const path=[[1.663+t*.047,.657,-.301],[1.663+t*.046,.654,-.499],
+        [x+t*.041,.675,-.585],[x+t*.032,.789,-.639],
+        [x+t*.026,y-.019,-.702],[x+t*.021,y,z+.036]]
+      feed.path(0xeb6a10,path,.011,22)
       if(t>0)feed.userData.chargePath=path
     }
     return

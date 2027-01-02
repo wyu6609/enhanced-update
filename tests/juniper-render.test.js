@@ -77,6 +77,13 @@ test('Juniper uploads the shell with the assembled car and reuses its buffers fo
   assert.equal(liner.userData.key,'cargo')
   const linerTriangles=2*5*5*2+4
   assert.equal(liner.geometry.index.count,linerTriangles*3)
+  // Measured inner stamping, latch, stops and retainers share the hood
+  // transform but use a different finish from the outer paint batch.
+  const hoodLiner=visible.find(m=>m.userData.finish==='hoodTrim')
+  const hoodTriangles=2700
+  assert.equal(hoodLiner.userData.key,'hood')
+  assert.equal(hoodLiner.geometry.index.count,hoodTriangles*3)
+  const hoodBuffer=hoodLiner.geometry.index.array
   for(const [x,z,limit] of [[1.525,-.56,.876],[1.525,.56,.876],[2.067,.54,1.001],[1.075,.15,.414]]){
     const [hit]=new Raycaster(new Vector3(x,1.25,z),new Vector3(0,-1,0)).intersectObject(liner)
     assert.ok(hit?.point.y>limit,'Cargo liner must cover hardware at '+[x,z])
@@ -90,7 +97,7 @@ test('Juniper uploads the shell with the assembled car and reuses its buffers fo
     fl_cover:344,fr_cover:344,rl_cover:344,rr_cover:344,
     frontDoorL:372,frontDoorR:372,frontTouch:884,instrumentPanel:360,
     screenFront:552,seatFrontL:936,seatFrontR:936,undertray:1064,
-    frunkBin:1960,front_inverter_lid:444,rear_inverter_lid:444,lowVoltage:696
+    frunkBin:4016,front_inverter_lid:444,rear_inverter_lid:444,lowVoltage:696
   }
   const details=visible.filter(m=>m.userData.finish==='fittedTrim')
   assert.equal(details.length,Object.keys(trimFaces).length)
@@ -134,8 +141,9 @@ test('Juniper uploads the shell with the assembled car and reuses its buffers fo
       else triangles+=m.geometry.index.count/3
     })
     assert.equal(hydraulicCount,8)
+    assert.equal(hoodLiner.geometry.index.array,hoodBuffer)
     const hidden=data.sections.filter(s=>s.key.startsWith('shell_') && amount<=.23)
-    assert.equal(triangles,driveTriangles+couplingTriangles+linerTriangles+trimTriangles+(data.indices-archived+fitted-2667-hidden.reduce((n,s)=>n+s.count,0))/3)
+    assert.equal(triangles,driveTriangles+couplingTriangles+linerTriangles+hoodTriangles+trimTriangles+(data.indices-archived+fitted-2667-hidden.reduce((n,s)=>n+s.count,0))/3)
   }
   // Use both opaque instances and transparent surfaces when checking
   // actual clearances. The rear lamp used to cut through the cargo liner.
