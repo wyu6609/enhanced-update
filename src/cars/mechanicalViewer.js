@@ -1,3 +1,7 @@
+import {finishCargo} from './fleetCargo.js'
+import {finishFleetCabin} from './fleetCabinFinish.js'
+import {finishFleetDrive} from './fleetDriveFinish.js'
+import {finishFleetExterior} from './fleetExteriorFinish.js'
 import {packCasting} from './packCasting.js'
 import {createDivoBoost,secondPairAt} from './divoBoost.js'
 import {explodedPitch} from '../explodedPitch.js'
@@ -244,11 +248,16 @@ export async function mechanicalViewer({renderer,profile,scene,camera,shadow,gri
     signal?.throwIfAborted()
     install({id,parts,part,profile})
   }
+  finishFleetExterior({id,parts,part,profile})
+  finishFleetDrive({id,parts,part,profile})
+  finishFleetCabin({id,parts,part,profile})
+  finishCargo({id,parts,profile})
   progress(.9,'Preparing the X-ray view')
   // Measure the installed shell once, before doors or exploded offsets move it.
   const showroomBounds=new T.Box3()
   for(const p of parts) {
-    if(detail&&p.bounds)p.bounds.setFromObject(p.group)
+    // A preview may have measured a part before its final fittings were added.
+    if(p.bounds)p.bounds.setFromObject(p.group)
     else p.bounds??=new T.Box3().setFromObject(p.group)
     if(p.system==='body'||p.system==='wheels')showroomBounds.union(p.bounds)
     p.group.traverse(mesh=>{

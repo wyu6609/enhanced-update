@@ -4,6 +4,8 @@ import {refinePaint} from './model/panelNormals.js'
 import {Casting} from './cars/castings.js'
 import {coolantCoupler} from './cars/evCooling.js'
 import {juniperDetail} from './cars/teslaDetail.js'
+import {hoodContour} from './cars/hoodContour.js'
+import {hoodFittings} from './cars/fleetExteriorFinish.js'
 import {juniperHardware} from './cars/electricHardware.js'
 import {mechanismTime} from './operatingModes.js'
 import {brakePressure,pressureDirection} from './brakePressure.js'
@@ -483,6 +485,18 @@ export async function loadCar({renderer,scene,camera,profile,shadow,environment,
       }
       // The painted glass surround shares vertices with the pane.
       if(finish==='paint')refinePaint(g,materials[finish])
+      // Read the painted section while its original vertices are available.
+      // The stamped inner hood follows the same panel and pick key even
+      // after the outer skin enters the shared body paint batch.
+      if(group==='hood'&&finish==='paint'){
+        const contour=hoodContour(new T.Mesh(g,materials[finish]))
+        const casting=contour&&hoodFittings(contour,'juniper')
+        if(casting?.parts.length){
+          const inner=casting.merge()
+          materials.hoodTrim=new T.MeshStandardMaterial({vertexColors:true,metalness:.24,roughness:.55,side:T.DoubleSide})
+          trim.push(['hood',inner,'hoodTrim'])
+        }
+      }
       addSection(root,sectionBatches[indexInFile],part,g,materials[finish],finish)
       if(hidden){
         // A drag can redraw the preview between generator steps.

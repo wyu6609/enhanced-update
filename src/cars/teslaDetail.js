@@ -58,6 +58,58 @@ const rubber=0x171b1f,ink=0x0c1015,trim=0x343940,alu=0x9da6ae,cast=0x657079
 const blue=0x6ebedf,white=0xdae1e4,orange=0xd66624,red=0xb53c32
 const sides=[-1,1]
 
+// Model Y, 2025 refresh. Keep the exported lower bin, emergency switch
+// and tie-downs. Wrap its shoulder under the light bar and over the front
+// tower brace with a sloped, removable service panel (dimensions in mm).
+function juniperFrunk(g){
+  function ring(a,b,width,r,front,rear,tail=width){
+    const points=[]
+    for(let i=0;i<4;i++)for(let j=0;j<=6;j++){
+      const t=(i+j/6)*Math.PI/2
+      const near=i===1||i===2
+      const x=(near?a+r:b-r)+r*Math.cos(t)
+      const z=(i<2?1:-1)*((near?width:tail)-r)+r*Math.sin(t)
+      points.push([x,front+(rear-front)*(x-a)/(b-a),z])
+    }
+    return [...points,points[0]]
+  }
+  function span(color,...rows){
+    const face=new T.BufferGeometry(),index=[],n=rows[0].length
+    face.setAttribute('position',new T.Float32BufferAttribute(rows.flat(2),3))
+    for(let i=0;i<rows.length-1;i++)for(let j=0;j<n-1;j++){
+      const k=i*n+j
+      index.push(k,k+1,k+n,k+n,k+1,k+n+1)
+    }
+    face.setIndex(index)
+    face.computeVertexNormals()
+    g.put(face,color)
+  }
+  const lower=ring(-1820,-1495,324,45,778,778)
+  const step=ring(-1907,-1464,383,85,793,823)
+  const lip=ring(-1985,-1423,424,104,814,906)
+  const seal=ring(-2001,-1407,440,118,822,914)
+  const skirt=ring(-2012,-1396,451,125,807,901)
+  const surround=ring(-2175,-1290,514,69,751,961,591)
+  span(rubber,lower,step)
+  span(0x262c32,step,lip)
+  span(ink,lip,seal,skirt)
+  span(0x292f35,skirt,surround)
+  span(rubber,surround,ring(-2260,-1143,526,48,721,994,671))
+  for(const s of sides){
+    g.path(ink,[[-2161,752,490*s],[-1890,823,539*s],[-1580,897,566*s],[-1338,954,570*s]],7,12,6)
+    g.disk(rubber,[-2116,768,425*s],Y,35,9,16)
+    g.disk(ink,[-2116,774,425*s],Y,17,7,10)
+  }
+  // Recessed cowl grille, latch pocket and black washer-fluid cap.
+  g.box(ink,[-1277,964,0],[137,16,863],8,rot(Z,.17))
+  for(let j=-3;j<=3;j++)g.box(trim,[-1277,974,j*112],[94,6,104],3,rot(Z,.17))
+  g.box(rubber,[-2117,769,0],[108,19,169],9,rot(Z,.24))
+  g.box(ink,[-2117,778,0],[73,12,27],5,rot(Z,.24))
+  g.disk(ink,[-2099,781,304],Y,38,13,18)
+  g.disk(0x444a51,[-2099,790,304],Y,29,8,18)
+}
+
+
 // The archive, painted shell and powertrain have distinct owners. Bake onto
 // the existing owner to preserve separation vectors, picking and moving parts.
 function fittings(id,config,low,add){
@@ -87,6 +139,7 @@ function fittings(id,config,low,add){
 
   piece(three?'Front trunk liner':x?'Moulded front luggage tub':truck?'Front trunk liner':'Front luggage compartment','frunkBin',g=>{
     const [a,h,d,w,lamp,u,wall]=front
+    if(y)juniperFrunk(g)
     // The Highland tub has sidewalls but no closed floor above the cooler.
     if(three){
       g.box(trim,[-1841,620,0],[420,15,817],7)
